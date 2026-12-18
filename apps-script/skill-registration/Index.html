@@ -1,0 +1,1840 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ระบบ IDP กอง คบ.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f8fafc; --surface: #ffffff; --surface-subtle: #f1f5f9;
+    --text: #0f172a; --text-2: #334155; --muted: #64748b;
+    --line: #e2e8f0; --line-strong: #cbd5e1;
+    --primary: #2563eb; --primary-hover: #1d4ed8; --primary-soft: #eff6ff; --primary-border: #bfdbfe;
+    --green: #059669; --green-soft: #ecfdf5; --green-border: #a7f3d0;
+    --rose: #e11d48; --rose-soft: #fff1f2; --rose-border: #fecdd3;
+    --amber: #b45309; --amber-soft: #fffbeb; --amber-border: #fde68a;
+    --purple: #6d28d9; --purple-soft: #f5f3ff; --purple-border: #ddd6fe;
+    --sky: #0284c7; --sky-soft: #f0f9ff; --sky-border: #bae6fd;
+    --radius: 20px; --radius-md: 14px; --side: 244px; --ease: cubic-bezier(.2,.8,.2,1);
+    --shadow-sm: 0 1px 2px rgba(15,23,42,.04);
+    --shadow: 0 1px 3px rgba(15,23,42,.04), 0 8px 24px -12px rgba(15,23,42,.08);
+    --shadow-lg: 0 14px 36px -8px rgba(15,23,42,.18);
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 16px; -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Noto Sans Thai', -apple-system, sans-serif; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+  button, input, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid rgba(37,99,235,.45); outline-offset: 2px; }
+  svg.i { width: 1.2em; height: 1.2em; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.2em; }
+  .hidden { display: none !important; }
+
+  /* Sidebar */
+  .side { position: fixed; inset: 0 auto 0 0; width: var(--side); background: var(--surface); border-right: 1px solid var(--line); display: flex; flex-direction: column; padding: 22px 14px 18px; z-index: 25; }
+  .brand { display: flex; align-items: center; gap: 11px; padding: 4px 6px 18px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .logo { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: linear-gradient(135deg,#2563eb,#3b82f6); color: #fff; flex-shrink: 0; box-shadow: 0 4px 12px rgba(37,99,235,.24); }
+  .logo svg.i { width: 21px; height: 21px; }
+  .brand b { display: block; font-size: .98rem; font-weight: 700; color: var(--text); line-height: 1.3; }
+  .brand small { display: block; color: var(--muted); font-size: .76rem; margin-top: 1px; }
+  .side nav { display: flex; flex-direction: column; gap: 6px; }
+  .side nav button { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 14px; border: 1px solid transparent; background: transparent; border-radius: var(--radius-md); cursor: pointer; font-weight: 500; font-size: .95rem; color: var(--text-2); text-align: left; width: 100%; transition: all .18s var(--ease); }
+  .side nav button:hover { background: var(--surface-subtle); color: var(--text); }
+  .side nav button[aria-current="page"] { background: var(--primary-soft); border-color: var(--primary-border); color: var(--primary); font-weight: 600; }
+  .side nav button .lk { margin-left: auto; width: 16px; height: 16px; color: var(--muted); opacity: .75; }
+  .side .spacer { flex: 1; }
+  .me { background: var(--surface-subtle); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 12px 14px; font-size: .82rem; color: var(--muted); margin-bottom: 10px; }
+  .me b { display: block; font-size: .92rem; color: var(--text); margin-top: 2px; line-height: 1.35; }
+  .me button { background: none; border: 0; color: var(--primary); cursor: pointer; padding: 6px 0 0; font-size: .8rem; font-weight: 600; }
+  .me button:hover { text-decoration: underline; }
+  .me.admin-box { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber); }
+  .help-btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; border-radius: var(--radius-md); border: 1px solid var(--line); background: var(--surface); color: var(--text-2); font-weight: 600; cursor: pointer; font-size: .9rem; transition: all .18s var(--ease); }
+  .help-btn:hover { border-color: var(--line-strong); background: var(--surface-subtle); color: var(--text); }
+
+  /* Main (Full Width) */
+  .main { margin-left: var(--side); width: calc(100% - var(--side)); max-width: none; padding: 24px 32px 60px; min-height: 100vh; }
+  .page-head { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+  .page-head .ph-ico { width: 48px; height: 48px; border-radius: 15px; background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-border); display: grid; place-items: center; flex-shrink: 0; }
+  .page-head .ph-ico svg.i { width: 24px; height: 24px; }
+  .page-head .grow { flex: 1; min-width: 220px; }
+  h1 { font-size: 1.55rem; font-weight: 700; line-height: 1.3; margin: 0; color: var(--text); letter-spacing: -.01em; }
+  h2 { font-size: 1.12rem; font-weight: 700; margin: 0; color: var(--text); line-height: 1.4; }
+  .sub { margin: 2px 0 0; color: var(--muted); font-size: .92rem; }
+  .hint { color: var(--muted); font-size: .88rem; margin: 2px 0 0; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; margin-bottom: 20px; box-shadow: var(--shadow); }
+  .card-head { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+  .head-ico { width: 40px; height: 40px; border-radius: 12px; background: var(--primary-soft); color: var(--primary); display: grid; place-items: center; flex-shrink: 0; }
+
+  /* Stepper */
+  .stepper { display: inline-flex; align-items: center; gap: 6px; background: var(--surface); border: 1px solid var(--line); padding: 6px 12px; border-radius: 99px; font-size: .85rem; font-weight: 600; color: var(--muted); box-shadow: var(--shadow-sm); flex-wrap: wrap; }
+  .stepper .s { display: inline-flex; align-items: center; gap: 6px; padding: 2px 6px; border-radius: 99px; }
+  .stepper .dot { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-subtle); color: var(--muted); font-size: .78rem; font-weight: 700; }
+  .stepper .s.on { color: var(--primary); background: var(--primary-soft); padding-right: 12px; }
+  .stepper .s.on .dot { background: var(--primary); color: #fff; }
+  .stepper .s.done { color: var(--green); }
+  .stepper .s.done .dot { background: var(--green); color: #fff; }
+  .stepper .s.done .dot svg.i { width: 13px; height: 13px; stroke-width: 2.8; }
+  .stepper .bar-s { width: 14px; height: 1.5px; background: var(--line-strong); border-radius: 2px; }
+
+  /* Inputs & Buttons */
+  .select-wrap { position: relative; }
+  .select-wrap > svg.lead-i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; width: 19px; height: 19px; }
+  .select-wrap > svg.chev-i { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; width: 18px; height: 18px; }
+  input[type="text"], input[type="search"], input[type="password"], select.ctrl { width: 100%; min-height: 46px; padding: 9px 16px 9px 44px; border: 1.5px solid var(--line-strong); border-radius: 12px; background: var(--surface); font-size: .94rem; color: var(--text); transition: border-color .18s, box-shadow .18s; }
+  select.ctrl { appearance: none; -webkit-appearance: none; padding-right: 40px; cursor: pointer; }
+  input.plain { padding-left: 16px; }
+  input:focus, select.ctrl:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 4px rgba(37,99,235,.12); }
+  input::placeholder { color: #94a3b8; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 13px; border: 1.5px solid transparent; background: var(--primary); color: #fff; font-weight: 600; font-size: .96rem; cursor: pointer; text-decoration: none; transition: all .18s var(--ease); box-shadow: 0 2px 8px rgba(37,99,235,.2); }
+  .btn:hover:not([disabled]) { background: var(--primary-hover); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(37,99,235,.25); }
+  .btn[disabled] { background: #cbd5e1; color: #64748b; box-shadow: none; cursor: not-allowed; }
+  .btn.light { background: var(--surface); color: var(--text-2); border-color: var(--line-strong); box-shadow: none; }
+  .btn.light:hover:not([disabled]) { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); box-shadow: none; }
+  .btn.sm { min-height: 42px; padding: 0 15px; font-size: .88rem; border-radius: 11px; }
+  .btn-text { display: inline-flex; align-items: center; gap: 6px; background: var(--surface); border: 1.5px solid var(--line); color: var(--text-2); border-radius: 11px; cursor: pointer; font-weight: 600; min-height: 40px; padding: 0 14px; font-size: .88rem; transition: all .18s var(--ease); }
+  .btn-text:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 22px; }
+
+  /* Picker */
+  .quick-search { margin-bottom: 18px; }
+  .picker { display: grid; grid-template-columns: minmax(280px,380px) minmax(0,1fr); gap: 24px; align-items: start; }
+  .pk-col h3 { display: flex; align-items: center; gap: 10px; font-size: .96rem; font-weight: 700; margin: 0 0 12px; color: var(--text); }
+  .pk-col h3 .num { width: 26px; height: 26px; border-radius: 50%; background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-border); display: grid; place-items: center; font-size: .8rem; font-weight: 700; flex-shrink: 0; }
+  .g-list { display: flex; flex-direction: column; gap: 8px; }
+  .g-btn { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; min-height: 50px; padding: 10px 14px; border: 1.5px solid var(--line); background: var(--surface); border-radius: 13px; cursor: pointer; font-weight: 500; font-size: .92rem; color: var(--text); line-height: 1.38; transition: all .18s var(--ease); }
+  .g-btn:hover { border-color: var(--primary-border); background: #f8fbff; }
+  .g-btn svg.i { color: var(--primary); }
+  .g-btn[aria-pressed="true"] { border-color: var(--primary); background: var(--primary); color: #fff; font-weight: 600; box-shadow: 0 4px 12px rgba(37,99,235,.22); }
+  .g-btn[aria-pressed="true"] svg.i { color: #fff; }
+  .g-btn .cnt { margin-left: auto; font-size: .78rem; font-weight: 600; background: var(--surface-subtle); color: var(--muted); padding: 2px 10px; border-radius: 99px; white-space: nowrap; }
+  .g-btn[aria-pressed="true"] .cnt { background: rgba(255,255,255,.22); color: #fff; }
+  .g-btn.admin { border-style: dashed; margin-top: 6px; color: var(--muted); }
+  .g-btn.admin svg.i { color: var(--muted); }
+  .g-btn.admin[aria-pressed="true"] svg.i { color: #fff; }
+  .n-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(270px,1fr)); gap: 10px; }
+  .n-btn { display: flex; align-items: center; gap: 12px; text-align: left; min-height: 68px; padding: 10px 14px; border: 1.5px solid var(--line); background: var(--surface); border-radius: 13px; cursor: pointer; transition: all .18s var(--ease); }
+  .n-btn:hover { border-color: var(--primary); background: #f8fbff; transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: .95rem; color: var(--primary); background: var(--primary-soft); flex-shrink: 0; }
+  .n-btn .grow { flex: 1; min-width: 0; }
+  .n-btn .n { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-weight: 600; color: var(--text); font-size: .96rem; line-height: 1.35; }
+  .n-btn .p { display: block; font-size: .8rem; color: var(--muted); line-height: 1.35; margin-top: 2px; }
+  .n-btn .done-tag { display: inline-flex; align-items: center; gap: 4px; font-size: .75rem; font-weight: 600; color: var(--green); background: var(--green-soft); border: 1px solid var(--green-border); padding: 3px 10px; border-radius: 99px; white-space: nowrap; }
+  .n-btn .done-tag svg.i { width: 12px; height: 12px; stroke-width: 2.6; }
+  .lead-tag { display: inline-flex; align-items: center; gap: 3px; font-size: .7rem; font-weight: 700; color: var(--amber); background: var(--amber-soft); border: 1px solid var(--amber-border); padding: 1px 8px; border-radius: 99px; white-space: nowrap; }
+  .admin-panel { background: var(--bg); border: 1.5px solid var(--line); border-radius: 16px; padding: 20px; max-width: 480px; }
+  .admin-panel p { margin: 0 0 12px; font-size: .92rem; color: var(--text-2); }
+  .pin-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .pin-row .select-wrap { flex: 1; min-width: 210px; }
+
+  /* Step 2: Skills */
+  .step2-wrap { padding-bottom: 110px; }
+  .person-strip { display: flex; align-items: center; gap: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 18px; margin-bottom: 16px; flex-wrap: wrap; box-shadow: var(--shadow-sm); }
+  .person-strip .avatar { background: var(--green); color: #fff; width: 42px; height: 42px; }
+  .person-strip .grow { flex: 1; min-width: 200px; }
+  .person-strip .n { font-weight: 700; font-size: 1.08rem; color: var(--text); }
+  .meta-inline { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .88rem; color: var(--muted); margin-top: 2px; }
+  .meta-inline span { display: inline-flex; align-items: center; gap: 6px; }
+  .meta-inline svg.i { width: 16px; height: 16px; color: var(--primary); }
+  .role-pill { display: inline-flex; align-items: center; gap: 5px; font-size: .8rem; font-weight: 600; color: var(--amber); background: var(--amber-soft); border: 1px solid var(--amber-border); padding: 1px 10px; border-radius: 99px; }
+  .role-pill svg.i { width: 13px; height: 13px; color: var(--amber); }
+  .notice { display: flex; gap: 10px; align-items: flex-start; background: var(--amber-soft); border: 1px solid var(--amber-border); color: #92400e; border-radius: 14px; padding: 12px 16px; margin-bottom: 16px; font-size: .92rem; }
+  .notice svg.i { color: var(--amber); margin-top: 3px; }
+  .guide-banner { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; background: var(--surface); border: 1.5px solid var(--primary-border); border-left: 5px solid var(--primary); border-radius: 16px; padding: 18px 22px; margin-bottom: 20px; box-shadow: var(--shadow-sm); }
+  .guide-text { flex: 1; min-width: 280px; }
+  .guide-title { display: flex; align-items: center; gap: 8px; font-size: 1.06rem; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .guide-title svg.i { color: var(--primary); }
+  .guide-desc { margin: 0; font-size: .94rem; color: var(--text-2); line-height: 1.65; }
+  .guide-desc strong { color: var(--primary); font-weight: 700; }
+  .mandatory-box { display: flex; align-items: center; gap: 12px; background: var(--rose-soft); border: 1.5px solid var(--rose-border); border-radius: 14px; padding: 12px 16px; flex-shrink: 0; }
+  .mandatory-box .m-ico { width: 40px; height: 40px; border-radius: 11px; background: var(--rose); color: #fff; display: grid; place-items: center; flex-shrink: 0; }
+  .mandatory-box .m-title { font-weight: 700; font-size: .95rem; color: #9f1239; line-height: 1.3; }
+  .mandatory-box .m-sub { font-size: .8rem; color: #be123c; margin-top: 1px; }
+  .mandatory-box .m-tag { display: inline-flex; align-items: center; gap: 4px; background: #fff; color: var(--rose); border: 1px solid var(--rose-border); font-size: .76rem; font-weight: 700; padding: 4px 10px; border-radius: 99px; margin-left: 6px; white-space: nowrap; }
+  .sk-groups { display: grid; grid-template-columns: repeat(auto-fill,minmax(360px,1fr)); gap: 18px; align-items: stretch; }
+  .sg { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow-sm); transition: border-color .18s, box-shadow .18s; }
+  .sg:hover { border-color: var(--line-strong); box-shadow: var(--shadow); }
+  .sg.has-pick { border-color: var(--primary-border); }
+  .sg-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: #f8fafc; border-bottom: 1px solid var(--line); }
+  .ico { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; flex-shrink: 0; }
+  .ico svg.i { width: 20px; height: 20px; }
+  .sg-head .sg-titles { flex: 1; min-width: 0; }
+  .sg-head b { display: block; font-size: 1rem; font-weight: 700; color: var(--text); line-height: 1.3; }
+  .sg-head .sg-en { display: block; font-size: .78rem; color: var(--muted); line-height: 1.3; margin-top: 1px; }
+  .sg-head .sg-hint { display: block; font-size: .8rem; color: var(--primary); margin-top: 3px; }
+  .sg-badge { font-size: .76rem; font-weight: 700; background: var(--primary); color: #fff; padding: 3px 10px; border-radius: 99px; white-space: nowrap; }
+  .sk-list { display: flex; flex-direction: column; gap: 8px; padding: 14px; flex: 1; }
+  .sk { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 10px 14px; border: 1.5px solid var(--line); background: var(--surface); border-radius: 12px; cursor: pointer; text-align: left; transition: all .15s var(--ease); }
+  .sk:hover:not([disabled]) { border-color: var(--primary); background: #f8fbff; }
+  .sk .ck { width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--line-strong); display: grid; place-items: center; color: transparent; flex-shrink: 0; background: var(--surface); transition: all .15s; }
+  .sk .ck svg.i { width: 15px; height: 15px; stroke-width: 3; }
+  .sk .sk-text { flex: 1; min-width: 0; }
+  .sk .sk-th { display: block; font-size: .96rem; font-weight: 600; color: var(--text); line-height: 1.35; }
+  .sk .sk-en { display: block; font-size: .78rem; font-weight: 400; color: var(--muted); line-height: 1.3; margin-top: 1px; }
+  .sk .sk-picked { display: none; font-size: .74rem; font-weight: 700; color: var(--primary); background: #fff; border: 1px solid var(--primary-border); padding: 2px 9px; border-radius: 99px; white-space: nowrap; }
+  .sk[aria-pressed="true"] { background: var(--primary-soft); border-color: var(--primary); box-shadow: 0 2px 8px rgba(37,99,235,.12); }
+  .sk[aria-pressed="true"] .ck { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .sk[aria-pressed="true"] .sk-th { color: #1e40af; }
+  .sk[aria-pressed="true"] .sk-picked { display: inline-flex; }
+  .sk[disabled] { opacity: .45; cursor: not-allowed; background: var(--surface-subtle); }
+  .sg.other input { margin-top: 6px; min-height: 46px; }
+
+  /* Action Bar */
+  .action-bar { position: fixed; left: var(--side); right: 0; bottom: 0; z-index: 20; background: rgba(255,255,255,.96); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--line-strong); padding: 12px 32px; box-shadow: 0 -6px 24px rgba(15,23,42,.08); display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .bar-left { display: flex; align-items: center; gap: 12px; min-width: 240px; }
+  .bar-status { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0; }
+  .bar-status.ok { background: var(--green-soft); color: var(--green); }
+  .bar-status.need { background: var(--amber-soft); color: var(--amber); }
+  .counter .c { font-weight: 700; font-size: .96rem; color: var(--text); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .counter .m { font-size: .82rem; color: var(--muted); }
+  .dots { display: inline-flex; gap: 4px; align-items: center; }
+  .dots span { width: 18px; height: 6px; border-radius: 99px; background: var(--line); }
+  .dots span.req { background: var(--amber-border); }
+  .dots span.on { background: var(--primary); }
+  .sel-pills { flex: 1; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 200px; }
+  .sel-pill { display: inline-flex; align-items: center; gap: 6px; font-size: .82rem; font-weight: 600; padding: 5px 10px; border-radius: 99px; background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-border); }
+  .sel-pill.must { background: var(--rose-soft); color: #be123c; border-color: var(--rose-border); }
+  .sel-pill button { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 0; background: rgba(37,99,235,.15); color: var(--primary); cursor: pointer; padding: 0; }
+  .sel-pill button:hover { background: var(--primary); color: #fff; }
+  .sel-pill button svg.i { width: 11px; height: 11px; stroke-width: 2.8; }
+
+  /* Confirm, Done, Gate */
+  .pick-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill,minmax(320px,1fr)); gap: 12px; }
+  .pick-list li { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: var(--surface-subtle); border: 1px solid var(--line); border-radius: 14px; font-weight: 600; font-size: .96rem; color: var(--text); }
+  .pick-list .en { color: var(--muted); font-weight: 400; font-size: .82rem; display: block; }
+  .success { display: flex; align-items: center; gap: 18px; background: linear-gradient(135deg,#fff 0%,#ecfdf5 100%); border-color: var(--green-border); }
+  .success .big { width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; background: var(--green); color: #fff; flex-shrink: 0; box-shadow: 0 8px 20px rgba(5,150,105,.25); }
+  .success .big svg.i { width: 30px; height: 30px; stroke-width: 2.5; }
+  .success .grow { flex: 1; }
+  .empty { display: flex; gap: 10px; align-items: center; color: var(--muted); background: var(--surface-subtle); border: 1.5px dashed var(--line-strong); border-radius: 14px; padding: 18px 20px; font-size: .94rem; }
+  .empty svg.i { color: var(--primary); }
+  .gate .lock-big { width: 52px; height: 52px; border-radius: 15px; background: var(--primary-soft); color: var(--primary); display: grid; place-items: center; flex-shrink: 0; }
+  .gate .lock-big svg.i { width: 26px; height: 26px; }
+
+  /* Courses */
+  .sec-title { display: flex; align-items: center; gap: 12px; margin: 10px 0 14px; }
+  .tiles-skill { display: grid; grid-template-columns: repeat(auto-fill,minmax(270px,1fr)); gap: 16px; margin-bottom: 28px; }
+  .skill-tile { position: relative; display: flex; flex-direction: column; gap: 10px; text-align: left; cursor: pointer; background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 18px; box-shadow: var(--shadow-sm); transition: all .18s var(--ease); }
+  .skill-tile:hover { border-color: var(--primary); transform: translateY(-2px); box-shadow: var(--shadow); }
+  .skill-tile.mine { border-color: var(--primary-border); background: linear-gradient(155deg,#fff 30%,#eff6ff 100%); }
+  .skill-tile .t { font-weight: 700; font-size: 1rem; color: var(--text); line-height: 1.38; }
+  .skill-tile .cats { color: var(--muted); font-size: .82rem; flex: 1; line-height: 1.45; }
+  .skill-tile .foot { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
+  .mine-tag { position: absolute; top: 14px; right: 14px; display: inline-flex; align-items: center; gap: 4px; font-size: .74rem; font-weight: 600; color: var(--primary); background: #fff; border: 1px solid var(--primary-border); padding: 3px 10px; border-radius: 99px; }
+  .mine-tag svg.i { width: 12px; height: 12px; }
+  .count-pill { display: inline-flex; align-items: center; gap: 6px; font-size: .82rem; font-weight: 600; color: var(--text-2); background: var(--surface-subtle); padding: 4px 11px; border-radius: 99px; }
+  .count-pill svg.i { width: 14px; height: 14px; color: var(--primary); }
+  .go-arrow { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--primary-soft); color: var(--primary); transition: all .18s; }
+  .skill-tile:hover .go-arrow { background: var(--primary); color: #fff; }
+  .crumb { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
+  .filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px; margin-bottom: 14px; }
+  .filter-bar .chip { min-height: 36px; padding: 0 12px; font-size: .84rem; gap: 6px; }
+  .filter-bar .chip .cnt { padding: 0 6px; font-size: .72rem; }
+  .filter-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .filter-lbl { font-size: .84rem; font-weight: 700; color: var(--muted); }
+  .filter-row { gap: 6px; }
+  .chip { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px; border: 1.5px solid var(--line); background: var(--surface); border-radius: 99px; cursor: pointer; font-weight: 600; font-size: .86rem; color: var(--text-2); transition: all .16s; }
+  .chip:hover { border-color: var(--primary); color: var(--primary); }
+  .chip .cnt { font-size: .75rem; color: var(--muted); background: var(--surface-subtle); padding: 1px 8px; border-radius: 99px; }
+  .chip[aria-pressed="true"] { border-color: var(--primary); background: var(--primary); color: #fff; }
+  .chip[aria-pressed="true"] .cnt { background: rgba(255,255,255,.24); color: #fff; }
+  .chip.lv-beg[aria-pressed="true"] { background: var(--green); border-color: var(--green); }
+  .chip.lv-beg:not([aria-pressed="true"]) .dot { background: var(--green); }
+  .chip.lv-int:not([aria-pressed="true"]) .dot { background: #eab308; }
+  .chip .dot { width: 9px; height: 9px; border-radius: 50%; background: #fff; flex-shrink: 0; }
+  .chip.lv-int[aria-pressed="true"] { background: #ca8a04; border-color: #ca8a04; }
+  .civil-callout { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; background: linear-gradient(135deg,#fffbeb 0%,#fef3c7 100%); border: 1.5px solid #fcd34d; border-radius: 16px; padding: 14px 18px; margin-bottom: 18px; box-shadow: 0 6px 20px -10px rgba(180,83,9,.28); }
+  .civil-callout .cc-ico { width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(135deg,#f59e0b,#d97706); color: #fff; display: grid; place-items: center; flex-shrink: 0; }
+  .civil-callout .cc-body { flex: 1; min-width: 240px; }
+  .civil-callout b { display: block; color: #92400e; font-size: .96rem; }
+  .civil-callout span { display: block; color: #a16207; font-size: .84rem; margin-top: 2px; }
+  .cat-title { display: flex; align-items: center; gap: 8px; font-size: 1.04rem; font-weight: 700; margin: 24px 0 14px; color: var(--text); }
+  .cat-title svg.i { color: var(--primary); }
+  .cat-title .cnt { font-size: .78rem; color: var(--muted); background: var(--surface-subtle); border: 1px solid var(--line); padding: 1px 10px; border-radius: 99px; font-weight: 600; }
+  .courses { display: grid; grid-template-columns: repeat(auto-fill,minmax(330px,1fr)); gap: 20px 16px; }
+  .course { position: relative; display: flex; flex-direction: column; background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 20px 18px 18px; box-shadow: var(--shadow-sm); transition: all .18s; }
+  .course:hover { border-color: var(--line-strong); box-shadow: var(--shadow); }
+  .course.civil-rec { border-color: #fbbf24; background: linear-gradient(180deg,#fffdf5 0%,#fff 36%); box-shadow: 0 6px 22px -10px rgba(217,119,6,.25); margin-top: 10px; }
+  .rec-popup { position: absolute; top: -15px; left: 16px; display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg,#f59e0b,#d97706); color: #fff; font-size: .78rem; font-weight: 700; padding: 4px 12px; border-radius: 99px; box-shadow: 0 4px 12px rgba(217,119,6,.35); }
+  .rec-popup::after { content: ""; position: absolute; bottom: -5px; left: 18px; width: 10px; height: 10px; background: #d97706; transform: rotate(45deg); border-radius: 1px; z-index: -1; }
+  .rec-popup svg.i { width: 14px; height: 14px; fill: #fff; }
+  .course .t { font-weight: 700; font-size: 1rem; line-height: 1.45; margin-bottom: 10px; color: var(--text); }
+  .course.civil-rec .t { margin-top: 6px; }
+  .meta { display: grid; gap: 5px; color: var(--muted); font-size: .86rem; margin-bottom: 12px; }
+  .meta span { display: flex; align-items: center; gap: 8px; }
+  .meta svg.i { width: 16px; height: 16px; color: var(--primary); opacity: .85; }
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; font-size: .76rem; font-weight: 600; padding: 4px 11px; border-radius: 99px; background: var(--surface-subtle); color: var(--text-2); border: 1px solid transparent; }
+  .pill svg.i { width: 13px; height: 13px; }
+  .pill.lv-beg { background: var(--green-soft); color: var(--green); border-color: var(--green-border); }
+  .pill.lv-int { background: #fef9c3; color: #854d0e; border-color: #fde047; }
+  .pill.lv-other { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
+  .pill.cert { background: var(--sky-soft); color: var(--sky); border-color: var(--sky-border); }
+  .pill.end { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
+  details { margin-bottom: 12px; border-top: 1px solid var(--line); padding-top: 6px; }
+  summary { cursor: pointer; color: var(--primary); font-weight: 600; font-size: .86rem; min-height: 36px; display: flex; align-items: center; gap: 6px; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary .dn { margin-left: auto; transition: transform .2s; }
+  details[open] summary .dn { transform: rotate(180deg); }
+  details p { white-space: pre-line; margin: 4px 0 6px; font-size: .86rem; color: var(--text-2); line-height: 1.6; }
+  .course .btn { margin-top: auto; width: 100%; }
+
+  /* Dashboard */
+  .kpis { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 20px; }
+  .kpi { display: flex; align-items: center; gap: 14px; background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 18px 20px; box-shadow: var(--shadow-sm); text-align: left; width: 100%; transition: all .18s var(--ease); }
+  .kpi.clickable { cursor: pointer; }
+  .kpi.clickable:hover { border-color: var(--primary); transform: translateY(-2px); box-shadow: var(--shadow); }
+  .kpi .ico { width: 50px; height: 50px; border-radius: 14px; }
+  .kpi .ico svg.i { width: 24px; height: 24px; }
+  .kpi .v { font-size: 1.85rem; font-weight: 700; line-height: 1.1; color: var(--text); }
+  .kpi .l { color: var(--muted); font-size: .86rem; margin-top: 2px; }
+  .dash-grid { display: grid; grid-template-columns: 350px minmax(0,1fr); gap: 18px; align-items: stretch; margin-bottom: 20px; }
+  .dash-grid .card { margin-bottom: 0; }
+  .donut-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; padding-top: 4px; }
+  .donut { position: relative; width: 210px; height: 210px; }
+  .donut svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .donut circle.arc-btn { cursor: pointer; transition: opacity .15s, stroke-width .15s; }
+  .donut circle.arc-btn:hover { opacity: .85; stroke-width: 28; }
+  .donut .center { position: absolute; inset: 34px; border-radius: 50%; display: grid; place-items: center; text-align: center; cursor: pointer; transition: background .15s; }
+  .donut .center:hover { background: var(--surface-subtle); }
+  .donut .center b { display: block; font-size: 2.1rem; font-weight: 700; line-height: 1.1; color: var(--text); }
+  .donut .center span { font-size: .82rem; color: var(--muted); }
+  .donut .center small { display: block; font-size: .72rem; color: var(--primary); font-weight: 600; margin-top: 3px; }
+  .legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: .86rem; color: var(--text-2); }
+  .legend-btn { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-weight: 600; font-size: .84rem; transition: all .15s; }
+  .legend-btn:hover { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+  .sw { width: 18px; height: 18px; border-radius: 5px; display: grid; place-items: center; color: #fff; }
+  .sw svg.i { width: 11px; height: 11px; stroke-width: 2.8; }
+  .sw.ok { background: #10b981; }
+  .sw.no { background: #f43f5e; }
+  .gchart { display: grid; gap: 10px; margin-top: 14px; }
+  .grow-row { display: grid; grid-template-columns: minmax(190px,320px) minmax(0,1fr) 68px; gap: 14px; align-items: center; padding: 6px 8px; border-radius: 12px; transition: background .15s; }
+  .grow-row:hover { background: #f8fafc; }
+  .grow-row .gl-btn { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; font-size: .88rem; font-weight: 600; color: var(--text); line-height: 1.35; }
+  .grow-row .gl-btn:hover { color: var(--primary); text-decoration: underline; }
+  .grow-row .gv-btn { background: none; border: 0; padding: 0; cursor: pointer; font-weight: 700; font-size: .9rem; text-align: right; color: var(--text-2); }
+  .grow-row .gv-btn:hover { color: var(--primary); }
+  .stack { display: flex; gap: 0; height: 30px; border-radius: 8px; overflow: hidden; }
+  .stack button { display: flex; align-items: center; justify-content: center; border: 0; padding: 0 6px; cursor: pointer; color: #fff; font-size: .82rem; font-weight: 700; min-width: 0; border-radius: 0; transition: filter .15s; }
+  .stack button:hover { filter: brightness(1.08); }
+  .stack .ok { background: #10b981; }
+  .stack .no { background: #f43f5e; }
+  .pop-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(420px,1fr)); gap: 8px 28px; }
+  .hbar { display: grid; grid-template-columns: minmax(180px,270px) minmax(0,1fr) 60px; gap: 12px; align-items: center; padding: 6px 0; font-size: .88rem; }
+  .hbar .track { height: 18px; background: var(--surface-subtle); border-radius: 99px; overflow: hidden; }
+  .hbar .fill { height: 100%; background: linear-gradient(90deg,#3b82f6,#2563eb); border-radius: 99px; min-width: 6px; }
+  .hbar .gl { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 600; }
+  .hbar .gl .ico { width: 32px; height: 32px; border-radius: 9px; }
+  .hbar .gl .ico svg.i { width: 16px; height: 16px; }
+  .hbar b { text-align: right; color: var(--text-2); font-size: .86rem; }
+  .dash-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+  .dash-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+  .dash-controls .ctrl-search { flex: 1; min-width: 240px; }
+  .dash-controls .ctrl-group { min-width: 240px; max-width: 340px; flex: 0 1 300px; }
+  .pill-group { display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .f-pill { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 14px; border: 1.5px solid var(--line); background: var(--surface); border-radius: 11px; cursor: pointer; font-weight: 600; font-size: .86rem; color: var(--text-2); transition: all .15s; }
+  .f-pill:hover { border-color: var(--primary); color: var(--primary); }
+  .f-pill[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .f-pill.rose[aria-pressed="true"] { background: var(--rose); border-color: var(--rose); color: #fff; }
+  .f-pill.green[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: #fff; }
+  .group-section { margin-bottom: 24px; }
+  .group-section:last-child { margin-bottom: 0; }
+  .group-sec-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px; margin-bottom: 10px; background: var(--surface-subtle); border: 1px solid var(--line); border-radius: 12px; }
+  .group-sec-head h3 { margin: 0; font-size: .98rem; font-weight: 700; color: var(--text); flex: 1; }
+  .ratio { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; font-size: .8rem; white-space: nowrap; padding: 4px 10px; border-radius: 99px; }
+  .ratio.full { color: var(--green); background: var(--green-soft); border: 1px solid var(--green-border); }
+  .ratio.part { color: var(--rose); background: var(--rose-soft); border: 1px solid var(--rose-border); }
+  .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+  table.ans-table { width: 100%; border-collapse: collapse; font-size: .9rem; text-align: left; }
+  table.ans-table th { background: #f8fafc; color: var(--muted); font-weight: 700; font-size: .82rem; padding: 12px 14px; border-bottom: 1.5px solid var(--line); white-space: nowrap; }
+  table.ans-table td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--text); }
+  table.ans-table tr:last-child td { border-bottom: 0; }
+  table.ans-table tbody tr:hover { background: #f8fbff; }
+  .td-num { width: 48px; color: var(--muted); font-weight: 600; text-align: center; }
+  .td-name b { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: .94rem; color: var(--text); }
+  .td-name small { display: block; font-size: .78rem; color: var(--muted); margin-top: 2px; }
+  .td-group { font-size: .84rem; color: var(--text-2); max-width: 240px; }
+  .td-time { font-size: .8rem; color: var(--muted); white-space: nowrap; }
+  .status { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; font-weight: 600; font-size: .78rem; padding: 4px 11px; border-radius: 99px; white-space: nowrap; }
+  .status.ok { background: var(--green-soft); color: var(--green); border: 1px solid var(--green-border); }
+  .status.no { background: var(--rose-soft); color: var(--rose); border: 1px solid var(--rose-border); }
+  .ans-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ans-tag { display: inline-flex; align-items: center; gap: 5px; font-size: .8rem; font-weight: 600; padding: 4px 10px; border-radius: 8px; background: var(--primary-soft); color: #1e40af; border: 1px solid var(--primary-border); }
+  .ans-tag.must { background: var(--rose-soft); color: #be123c; border-color: var(--rose-border); }
+  .ans-tag.other { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
+  .ans-none { color: #94a3b8; font-size: .85rem; }
+
+  /* Modals & Misc */
+  .admin-links { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: var(--amber-soft); border: 1px solid var(--amber-border); border-radius: 14px; padding: 8px 12px; margin: -8px 0 16px; }
+  .admin-links .al-lbl { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: .84rem; color: var(--amber); margin-right: 4px; }
+  .admin-links a { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 14px; border-radius: 99px; background: #fff; border: 1px solid var(--amber-border); color: #92400e; font-weight: 600; font-size: .84rem; text-decoration: none; }
+  .admin-links a:hover { background: #fef3c7; }
+  .admin-links svg.i { width: 15px; height: 15px; }
+.celebrate .modal { max-width: 600px; text-align: center; align-items: center; padding: 30px 28px 22px; overflow-y: auto; }
+  .cb-sec { width: 100%; text-align: left; margin-top: 14px; }
+  .cb-h { display: flex; align-items: center; gap: 8px; font-size: .95rem; color: var(--text); margin-bottom: 8px; }
+  .cb-h svg.i { color: var(--primary); }
+  .cb-skills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cb-skills span { display: inline-flex; align-items: center; gap: 6px; background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-border); border-radius: 99px; padding: 4px 12px; font-size: .86rem; font-weight: 600; }
+  .cb-skills span.must { background: #fff1f2; color: #e11d48; border-color: #fecdd3; }
+  .cb-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .cb-steps li { display: flex; gap: 10px; align-items: flex-start; background: var(--surface-subtle); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: .9rem; color: var(--text-2); line-height: 1.5; }
+  .cb-steps li > span { width: 26px; height: 26px; border-radius: 50%; background: var(--primary); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: .82rem; flex-shrink: 0; }
+  .cb-steps li b { display: block; color: var(--text); }
+  .celebrate .cb-ico { width: 84px; height: 84px; border-radius: 50%; background: #10b981; color: #fff; display: grid; place-items: center; margin-bottom: 14px; box-shadow: 0 0 0 10px #d1fae5; animation: pop .45s cubic-bezier(.2,1.6,.4,1); }
+  .celebrate .cb-ico svg.i { width: 44px; height: 44px; stroke-width: 3; }
+  .celebrate h2 { font-size: 1.6rem; margin: 6px 0 6px; }
+  .celebrate p { margin: 0 0 6px; color: var(--text-2); font-size: 1.02rem; line-height: 1.6; }
+  .celebrate .btn-row { justify-content: center; margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; }
+  @keyframes pop { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  #fx { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 60; }
+  .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,.48); backdrop-filter: blur(4px); z-index: 50; display: grid; place-items: center; padding: 20px; }
+  .modal { background: var(--surface); border-radius: 24px; max-width: 860px; width: 100%; padding: 24px; box-shadow: 0 24px 60px rgba(15,23,42,.25); max-height: calc(100vh - 40px); display: flex; flex-direction: column; }
+  .modal-scroll { overflow-y: auto; padding-right: 4px; margin-top: 12px; }
+  .flow { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin: 18px 0; }
+  .flow .st { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 16px; font-size: .88rem; color: var(--text-2); }
+  .flow .st .n { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--text); margin-bottom: 6px; font-size: .95rem; }
+  .flow .st .n span { width: 26px; height: 26px; border-radius: 50%; background: var(--primary); color: #fff; display: grid; place-items: center; font-size: .8rem; flex-shrink: 0; }
+  .dm-list { display: flex; flex-direction: column; gap: 8px; }
+  .dm-row { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; padding: 12px 14px; background: var(--bg); border: 1px solid var(--line); border-radius: 13px; }
+  .dm-row .dm-info { flex: 1; min-width: 200px; }
+  .dm-row .dm-name { font-weight: 700; font-size: .95rem; color: var(--text); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .dm-row .dm-sub { font-size: .8rem; color: var(--muted); margin-top: 2px; }
+  .dm-row .dm-skills { width: 100%; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line-strong); }
+  .tip { position: fixed; z-index: 60; pointer-events: none; background: var(--text); color: #fff; padding: 7px 12px; border-radius: 10px; font-size: .82rem; font-weight: 500; box-shadow: var(--shadow-lg); }
+  .toast { position: fixed; left: 50%; top: 20px; transform: translateX(-50%); background: var(--text); color: #fff; padding: 12px 20px; border-radius: 14px; z-index: 70; font-weight: 500; font-size: .92rem; box-shadow: var(--shadow-lg); display: flex; gap: 10px; align-items: center; max-width: calc(100% - 32px); }
+  .loading { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 48px 0; color: var(--muted); font-size: .95rem; }
+  .spinner { width: 22px; height: 22px; border: 2.5px solid var(--line-strong); border-top-color: var(--primary); border-radius: 50%; animation: spin .75s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .error { display: flex; gap: 10px; align-items: flex-start; background: var(--rose-soft); border: 1px solid var(--rose-border); color: #be123c; border-radius: 14px; padding: 14px 16px; font-weight: 500; margin-top: 14px; font-size: .92rem; }
+  .fade { animation: fade .2s var(--ease); }
+  @keyframes fade { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+
+  /* Knowledge form */
+  .kf-wrap { max-width: 920px; }
+  .kf-prog { display: flex; align-items: center; gap: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 18px; margin-bottom: 20px; box-shadow: var(--shadow-sm); font-size: .9rem; color: var(--text-2); font-weight: 600; flex-wrap: wrap; }
+  .kf-prog .track { flex: 1; min-width: 160px; height: 8px; border-radius: 99px; background: var(--surface-subtle); overflow: hidden; }
+  .kf-prog .track i { display: block; height: 100%; width: 0; background: var(--primary); border-radius: 99px; transition: width .3s var(--ease); }
+  .kf-prog.full .track i { background: var(--green); }
+  .kf-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 20px; }
+  .kf-f { min-width: 0; }
+  .kf-f.wide { grid-column: 1 / -1; }
+  .kf-f > label { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: .94rem; color: var(--text); margin-bottom: 2px; }
+  .kf-f > label .req { color: var(--rose); }
+  .kf-f > label .ok { margin-left: auto; width: 18px; height: 18px; color: var(--green); stroke-width: 2.6; opacity: 0; transition: opacity .2s; }
+  .kf-f.done > label .ok { opacity: 1; }
+  .kf-f .hint { margin: 0 0 8px; font-size: .82rem; }
+  .kf-f textarea { width: 100%; min-height: 128px; padding: 12px 16px; border: 1.5px solid var(--line-strong); border-radius: 12px; background: var(--surface); font: inherit; color: var(--text); resize: vertical; line-height: 1.6; }
+  .kf-f textarea:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 4px rgba(37,99,235,.12); }
+  .kf-f textarea::placeholder { color: #94a3b8; }
+  .kf-f .kf-other { margin-top: 8px; }
+  .kf-f.err input, .kf-f.err select.ctrl, .kf-f.err textarea { border-color: var(--rose); box-shadow: 0 0 0 4px rgba(225,29,72,.10); }
+  .kf-f .emsg { display: none; color: #be123c; font-size: .82rem; font-weight: 500; margin-top: 6px; }
+  .kf-f.err .emsg { display: block; }
+  .kf-f select.ctrl { padding-left: 16px; }
+  .kf-date { display: grid; grid-template-columns: 82px 1fr 100px; gap: 8px; }
+  .kf-date select.ctrl { padding-left: 12px; padding-right: 30px; }
+  .kf-date .select-wrap > svg.chev-i { right: 10px; }
+  .kf-combo { position: relative; }
+  .kf-list { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 30; max-height: 280px; overflow: auto; margin: 0; padding: 6px; list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-lg); }
+  .kf-list li { padding: 9px 12px; border-radius: 10px; cursor: pointer; font-size: .92rem; line-height: 1.35; }
+  .kf-list li small { display: block; color: var(--muted); font-size: .78rem; }
+  .kf-list li:hover, .kf-list li.act { background: var(--primary-soft); color: var(--primary); }
+  .kf-list li.none { cursor: default; color: var(--muted); background: none; }
+  .kf-who { font-size: .82rem; margin-top: 6px; font-weight: 500; }
+  .kf-who.ok { color: var(--green); }
+  .kf-who.no { color: #be123c; }
+  .kf-actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-top: 4px; }
+  .kf-done { display: flex; gap: 14px; align-items: flex-start; background: var(--green-soft); border: 1px solid var(--green-border); color: #065f46; border-radius: 16px; padding: 16px 18px; margin-top: 16px; font-size: .94rem; }
+  .kf-done svg.i { color: var(--green); width: 24px; height: 24px; flex-shrink: 0; }
+  .kf-done a { color: var(--green); font-weight: 700; }
+  .kf-wait { display: flex; gap: 10px; align-items: center; background: var(--primary-soft); border: 1px solid var(--primary-border); color: var(--primary); border-radius: 14px; padding: 12px 16px; margin-top: 16px; font-size: .92rem; font-weight: 500; }
+  @media (max-width: 820px) { .kf-fields { grid-template-columns: 1fr; } .kf-actions .btn { width: 100%; } }
+  @media (max-width: 1080px) { .kpis { grid-template-columns: 1fr 1fr; } .dash-grid { grid-template-columns: 1fr; } .flow { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 820px) {
+    .side { position: sticky; top: 0; inset: auto; width: 100%; flex-direction: row; align-items: center; padding: 10px 12px; gap: 8px; border-right: 0; border-bottom: 1px solid var(--line); }
+    .brand { border: 0; margin: 0; padding: 0; }
+    .brand span:last-child, .side .spacer, .me { display: none; }
+    .side nav { flex-direction: row; flex: 1; gap: 4px; }
+    .side nav button { flex-direction: column; justify-content: center; gap: 2px; min-height: 48px; padding: 4px 6px; font-size: .74rem; text-align: center; }
+    .side nav button .lk { display: none; }
+    .help-btn { min-height: 44px; width: 44px; padding: 0; font-size: 0; flex-shrink: 0; }
+    .help-btn svg.i { font-size: 18px; }
+    .main { margin-left: 0; width: 100%; padding: 16px 14px 40px; }
+    .card { padding: 16px; }
+    .picker, .sk-groups, .pop-grid, .flow { grid-template-columns: 1fr; }
+    .grow-row, .hbar { grid-template-columns: 1fr auto; }
+    .grow-row > div, .hbar .track { grid-column: 1/-1; grid-row: 2; }
+    .action-bar { left: 0; padding: 12px 14px; gap: 10px; }
+    .bar-status, .sel-pills { display: none; }
+    .action-bar .btn { width: 100%; }
+    .step2-wrap { padding-bottom: 140px; }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V15M4 15V4c3-2 6 0 8 1s5 2 8 0v11c-3 2-6 0-8-1s-5-2-8 0z"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="15" rx="2"/><path d="M2 10h20M16 15h2"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></symbol>
+    <symbol id="i-team" viewBox="0 0 24 24"><circle cx="8.5" cy="12" r="5.5"/><circle cx="15.5" cy="12" r="5.5"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></symbol>
+    <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 2h6M10 2v7L4.5 19A2 2 0 0 0 6.3 22h11.4a2 2 0 0 0 1.8-3L14 9V2M7 15h10"/></symbol>
+    <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18M7 21h10M4 7h16M7 7l-3 7a3 3 0 0 0 6 0zM17 7l-3 7a3 3 0 0 0 6 0z"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/></symbol>
+    <symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M8.2 13.4 7 22l5-3 5 3-1.2-8.6"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+    <symbol id="i-signal" viewBox="0 0 24 24"><path d="M4 20v-4M10 20v-8M16 20V8M22 20V4"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M7 16v-5M12 16V8M17 16v-8"/></symbol>
+    <symbol id="i-pie" viewBox="0 0 24 24"><path d="M21.2 15.9A10 10 0 1 1 8 2.8"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+    <symbol id="i-grad" viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+    <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></symbol>
+    <symbol id="i-badge" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M15 8h2M15 12h2M7 16h10"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-5.9-2.4l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></symbol>
+  </defs>
+</svg>
+
+<aside class="side">
+  <div class="brand">
+    <span class="logo"><svg class="i"><use href="#i-grad"/></svg></span>
+    <span><b>ระบบ IDP กอง คบ.</b><small>แผนพัฒนารายบุคคล (IDP)</small></span>
+  </div>
+  <nav aria-label="เมนูหลัก">
+    <button type="button" data-page="register"><svg class="i"><use href="#i-hand"/></svg><span>เลือกทักษะ</span></button>
+    <button type="button" data-page="courses"><svg class="i"><use href="#i-book"/></svg><span>หลักสูตรแนะนำ</span><svg class="i lk" data-lock><use href="#i-lock"/></svg></button>
+    <button type="button" data-page="dashboard"><svg class="i"><use href="#i-chart"/></svg><span>แดชบอร์ด</span><svg class="i lk" data-lock><use href="#i-lock"/></svg></button>
+    <button type="button" data-page="knowledge"><svg class="i"><use href="#i-file"/></svg><span>บันทึกความรู้</span></button>
+  </nav>
+  <div class="spacer"></div>
+  <div class="me hidden" id="me-box"></div>
+  <button type="button" class="help-btn" id="help-open"><svg class="i"><use href="#i-info"/></svg>วิธีใช้งาน</button>
+</aside>
+
+<main class="main">
+  <section id="page-register" class="hidden">
+    <div class="page-head">
+      <span class="ph-ico"><svg class="i"><use href="#i-hand"/></svg></span>
+      <div class="grow"><h1>เลือกทักษะที่คุณอยากพัฒนา</h1><p class="sub">แผนพัฒนารายบุคคล (IDP) ประจำปีงบประมาณ 2570</p></div>
+      <div class="stepper" id="stepper"></div>
+    </div>
+    <div class="admin-links hidden" data-admin="register"></div>
+
+    <div id="st-1" class="card fade">
+      <div class="card-head"><span class="head-ico"><svg class="i"><use href="#i-user"/></svg></span>
+        <div><h2>ขั้นที่ 1: เลือกรายชื่อของคุณ</h2><p class="hint">พิมพ์ค้นหาชื่อได้ทันที หรือแตะเลือกกลุ่ม/ฝ่ายแล้วแตะชื่อของคุณ</p></div></div>
+      <div id="reg-picker"></div>
+      <div id="init-msg"></div>
+    </div>
+
+    <div id="st-2" class="step2-wrap fade hidden">
+      <div class="person-strip" id="person-strip"></div>
+      <div id="prev-note"></div>
+      <div class="guide-banner">
+        <div class="guide-text">
+          <div class="guide-title"><svg class="i"><use href="#i-info"/></svg>วิธีเลือกทักษะ (เลือกทั้งหมด 2 – 5 ทักษะ)</div>
+          <p class="guide-desc">ระบบเลือก <strong>ทักษะดิจิทัล</strong> เป็นทักษะบังคับไว้ให้แล้ว 1 ทักษะ · กรุณาแตะเลือกทักษะที่อยากพัฒนาเพิ่มเติมด้านล่าง <strong>อย่างน้อย 1 ทักษะ</strong> (เลือกเพิ่มได้สูงสุดรวม 5 ทักษะ)</p>
+        </div>
+        <div class="mandatory-box">
+          <span class="m-ico"><svg class="i"><use href="#i-monitor"/></svg></span>
+          <div><div class="m-title">ทักษะดิจิทัล (Digital Skills)</div><div class="m-sub">ทักษะบังคับ · เลือกให้อัตโนมัติ</div></div>
+          <span class="m-tag"><svg class="i" style="width:13px;height:13px"><use href="#i-lock"/></svg>เลือกแล้ว</span>
+        </div>
+      </div>
+      <div class="sk-groups" id="skill-list"></div>
+      <div class="action-bar" id="action-bar">
+        <div class="bar-left"><span class="bar-status" id="bar-status"></span><div class="counter" id="counter"></div></div>
+        <div class="sel-pills" id="selected-pills"></div>
+        <button type="button" class="btn" id="btn-next" disabled>ตรวจสอบและยืนยัน<svg class="i"><use href="#i-arrow"/></svg></button>
+      </div>
+    </div>
+
+    <div id="st-3" class="card fade hidden">
+      <div class="card-head"><span class="head-ico"><svg class="i"><use href="#i-send"/></svg></span>
+        <div><h2>ขั้นที่ 3: ตรวจสอบรายการก่อนส่ง</h2><p class="hint" id="cf-name"></p></div></div>
+      <ul class="pick-list" id="cf-skills"></ul>
+      <div class="btn-row">
+        <button type="button" class="btn" id="cf-send"><svg class="i"><use href="#i-send"/></svg><span>ยืนยันและส่งข้อมูล</span></button>
+        <button type="button" class="btn light" id="cf-back"><svg class="i"><use href="#i-back"/></svg>กลับไปแก้ไข</button>
+      </div>
+    </div>
+
+    <div id="st-4" class="fade hidden">
+      <div class="card success"><div class="big"><svg class="i"><use href="#i-check"/></svg></div>
+        <div class="grow"><h1>บันทึกข้อมูลเรียบร้อยแล้ว</h1><p class="sub" id="done-text"></p></div></div>
+      <div class="card">
+        <div class="card-head"><span class="head-ico"><svg class="i"><use href="#i-star"/></svg></span>
+          <div><h2>ทักษะที่คุณเลือก</h2><p class="hint">คุณสามารถเข้าดูเมนู "หลักสูตรแนะนำ" และ "แดชบอร์ด" ได้ทันที</p></div></div>
+        <ul class="pick-list" id="done-skills"></ul>
+        <div class="btn-row">
+          <button type="button" class="btn" id="done-courses"><svg class="i"><use href="#i-book"/></svg>ดูหลักสูตรแนะนำของฉัน<svg class="i"><use href="#i-arrow"/></svg></button>
+          <button type="button" class="btn light" id="done-again"><svg class="i"><use href="#i-users"/></svg>เลือกทักษะให้ท่านอื่น</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="page-courses" class="hidden">
+    <div class="page-head">
+      <span class="ph-ico"><svg class="i"><use href="#i-book"/></svg></span>
+      <div class="grow"><h1>หลักสูตรออนไลน์แนะนำ</h1><p class="sub">คัดสรรโดยทีม HRD · แตะกล่องทักษะเพื่อดูหลักสูตรที่เหมาะกับคุณ</p></div>
+    </div>
+    <div class="admin-links hidden" data-admin="courses"></div>
+    <div id="course-gate"></div>
+    <div id="course-main" class="hidden">
+      <div id="course-view"></div>
+    </div>
+  </section>
+
+  <section id="page-dashboard" class="hidden">
+    <div class="page-head">
+      <span class="ph-ico"><svg class="i"><use href="#i-chart"/></svg></span>
+      <div class="grow"><h1>ภาพรวมการเลือกทักษะ</h1><p class="sub" id="dash-updated">เฉพาะข้าราชการที่ยังปฏิบัติงานอยู่</p></div>
+    </div>
+    <div class="admin-links hidden" data-admin="dashboard"></div>
+    <div id="dash-gate"></div>
+    <div id="dash-body" class="hidden"></div>
+  </section>
+  <section id="page-knowledge" class="hidden">
+    <div class="page-head">
+      <span class="ph-ico"><svg class="i"><use href="#i-file"/></svg></span>
+      <div class="grow"><h1>แบบฟอร์มบันทึกความรู้ กอง คบ.</h1><p class="sub">สำหรับหลักสูตรที่ไม่มีใบประกาศ หรือเรื่องที่ศึกษาด้วยตนเอง · กรอกครบแล้วระบบจะบันทึกข้อมูลและสร้างไฟล์ PDF ให้ดาวน์โหลด</p></div>
+    </div>
+    <div class="admin-links hidden" data-admin="knowledge"></div>
+    <div id="kf-root" class="kf-wrap"></div>
+  </section>
+</main>
+
+ <div class="modal-bg celebrate hidden" id="celebrate" role="dialog" aria-modal="true" aria-labelledby="cb-title">
+  <div class="modal">
+    <div class="cb-ico"><svg class="i"><use href="#i-check"/></svg></div>
+    <h2 id="cb-title">ส่งสำเร็จ!</h2>
+    <p id="cb-text">ขอบคุณที่ช่วยตอบแบบสำรวจ</p>
+    <div class="cb-sec">
+      <b class="cb-h"><svg class="i"><use href="#i-star"/></svg>ทักษะที่คุณเลือก</b>
+      <div class="cb-skills" id="cb-skills"></div>
+    </div>
+    <div class="cb-sec">
+      <b class="cb-h"><svg class="i"><use href="#i-list"/></svg>ขั้นตอนต่อไป</b>
+      <ol class="cb-steps">
+        <li><span>1</span><div><b>เรียนหลักสูตรออนไลน์</b>ตามทักษะที่เลือก ดูได้ที่เมนู "หลักสูตรแนะนำ"</div></li>
+        <li><span>2</span><div><b>แนบใบประกาศ</b>เมื่อเรียนจบ นำใบประกาศมาแนบเป็นหลักฐาน</div></li>
+        <li><span>3</span><div><b>ถ้าหลักสูตรไม่มีใบประกาศ</b>ให้กรอกแบบฟอร์มบันทึกความรู้แทน (เมนู "แบบฟอร์มบันทึกความรู้")</div></li>
+      </ol>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn" id="cb-courses"><svg class="i"><use href="#i-book"/></svg>ดูหลักสูตรแนะนำ</button>
+      <a class="btn light hidden" id="cb-evidence" target="_blank" rel="noopener noreferrer"><svg class="i"><use href="#i-award"/></svg>แนบใบประกาศ</a>
+      <button type="button" class="btn light" id="cb-form"><svg class="i"><use href="#i-file"/></svg>แบบฟอร์มบันทึกความรู้</button>
+    </div>
+    <button type="button" class="btn-text" id="cb-close" style="margin-top:12px">ปิดหน้าต่างนี้</button>
+  </div>
+</div>
+<canvas id="fx" class="hidden" aria-hidden="true"></canvas>
+<div class="modal-bg hidden" id="help" role="dialog" aria-modal="true" aria-labelledby="help-title">
+  <div class="modal">
+    <div class="card-head" style="margin-bottom:8px">
+      <span class="head-ico"><svg class="i"><use href="#i-info"/></svg></span>
+      <h2 id="help-title" style="flex:1">วิธีใช้งานระบบ IDP กอง คบ.</h2>
+      <button type="button" class="btn-text" id="help-close"><svg class="i"><use href="#i-x"/></svg>ปิด</button>
+    </div>
+    <div class="flow">
+      <div class="st"><div class="n"><span>1</span>เลือกชื่อ</div>พิมพ์ค้นหาชื่อ หรือแตะกลุ่ม/ฝ่ายแล้วแตะชื่อของคุณ</div>
+      <div class="st"><div class="n"><span>2</span>เลือกทักษะ</div>ทักษะดิจิทัลถูกเลือกให้อัตโนมัติ แตะเลือกเพิ่มอย่างน้อย 1 ทักษะ (รวมไม่เกิน 5)</div>
+      <div class="st"><div class="n"><span>3</span>ยืนยัน</div>ตรวจทานรายการแล้วกด "ยืนยันและส่งข้อมูล" สามารถกลับมาแก้ไขภายหลังได้</div>
+      <div class="st"><div class="n"><span>4</span>เรียนออนไลน์</div>เปิดเมนู "หลักสูตรแนะนำ" เพื่อดูคอร์สที่ตรงกับทักษะของคุณ</div>
+    </div>
+    <p class="hint">หน้า "หลักสูตรแนะนำ" และ "แดชบอร์ด" จะปลดล็อกเมื่อคุณเลือกทักษะเรียบร้อยแล้ว ผู้ดูแลระบบแตะ "ผู้ดูแลระบบ (Admin)" แล้วกรอกรหัสผ่านได้เลย</p>
+  </div>
+</div>
+
+<div class="modal-bg hidden" id="dash-modal" role="dialog" aria-modal="true" aria-labelledby="dm-title">
+  <div class="modal">
+    <div class="card-head" style="margin-bottom:10px">
+      <span class="head-ico"><svg class="i"><use href="#i-users"/></svg></span>
+      <div style="flex:1;min-width:0"><h2 id="dm-title">รายชื่อบุคลากร</h2><p class="hint" id="dm-sub"></p></div>
+      <button type="button" class="btn-text" id="dm-close"><svg class="i"><use href="#i-x"/></svg>ปิด</button>
+    </div>
+    <div class="dash-controls" style="margin-bottom:4px" id="dm-controls"></div>
+    <div class="modal-scroll" id="dm-body"></div>
+  </div>
+</div>
+
+<div class="tip hidden" id="tip" role="tooltip"></div>
+<div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+  var START_PAGE = '<?= startPage ?>', OTHER = '__other__', STORE_KEY = 'idp_me_v1', ADMIN_STORE = 'idp_admin_v2';
+  var state = {
+    init: null, courses: null, dash: null, person: null, selected: [], otherText: '', step: 1,
+    courseSkill: -1, courseCat: '', courseLevel: '', me: '', admin: false, idx: null,
+    dashMode: 'group', dashStatus: 'all', dashGroup: '', dashQuery: '',
+  };
+  var SKILL_ICON = {
+    'เทคโนโลยี': 'i-monitor', 'การคิดวิเคราะห์': 'i-bulb', 'การสื่อสาร': 'i-chat', 'งาน คบส.': 'i-shield',
+    'ยุทธ-แผน-นโยบาย-คก-ตชว': 'i-target', 'Leadership': 'i-flag', 'HR': 'i-users', 'การเงิน-พัสดุ': 'i-wallet',
+    'งานธุรการ': 'i-file', 'Teamwork': 'i-team', 'KM': 'i-book', 'วิจัย': 'i-flask', 'จริยธรรม': 'i-scale',
+    'ความเสี่ยง': 'i-alert', 'ภาษาอังกฤษ': 'i-globe', 'อื่นๆ': 'i-pencil',
+  };
+  var TONES = [['#eff6ff','#2563eb'],['#ecfeff','#0891b2'],['#f0fdf4','#16a34a'],['#f5f3ff','#7c3aed'],['#fffbeb','#d97706'],['#f0f9ff','#0284c7']];
+  var MANDATORY_TONE = ['#fff1f2','#e11d48'];
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function icon(id, cls) {
+    var NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg');
+    s.setAttribute('class', 'i' + (cls ? ' ' + cls : '')); s.setAttribute('aria-hidden', 'true');
+    var u = document.createElementNS(NS, 'use'); u.setAttribute('href', '#' + id); s.appendChild(u); return s;
+  }
+  // สีประจำหมวดทักษะ (ไม่ซ้ำกัน) [พื้นอ่อน, สีหลัก]
+  var SKILL_TONE = {
+    'การคิดวิเคราะห์': ['#ecfeff', '#0891b2'], 'การสื่อสาร': ['#f0fdf4', '#16a34a'], 'งาน คบส.': ['#f1f5f9', '#475569'],
+    'ยุทธ-แผน-นโยบาย-คก-ตชว': ['#fffbeb', '#d97706'], 'Leadership': ['#eef2ff', '#4f46e5'], 'HR': ['#eff6ff', '#2563eb'],
+    'การเงิน-พัสดุ': ['#f7fee7', '#4d7c0f'], 'งานธุรการ': ['#fff7ed', '#c2410c'], 'Teamwork': ['#faf5ff', '#9333ea'],
+    'KM': ['#f0fdfa', '#0f766e'], 'วิจัย': ['#fdf2f8', '#db2777'], 'จริยธรรม': ['#f0f9ff', '#0284c7'],
+    'ความเสี่ยง': ['#fefce8', '#a16207'], 'ภาษาอังกฤษ': ['#fdf4ff', '#a21caf'], 'อื่นๆ': ['#fef2f2', '#dc2626'],
+  };
+  function toneFor(tab, m) { if (m) return MANDATORY_TONE; if (SKILL_TONE[tab]) return SKILL_TONE[tab]; var i = Object.keys(SKILL_ICON).indexOf(tab); return TONES[(i < 0 ? tab.length : i) % TONES.length]; }
+  function skillIcon(tab, m) { var t = toneFor(tab, m), d = el('span', 'ico'); d.style.background = t[0]; d.style.color = t[1]; d.appendChild(icon(SKILL_ICON[tab] || 'i-sparkle')); return d; }
+  function initials(name) { return name.trim().replace(/^[เแโใไ]/, '').charAt(0); }
+  function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
+  function txt(n, s) { n.appendChild(document.createTextNode(s)); return n; }
+
+  function rankOf(p) {
+    if (p.rank != null) return p.rank;
+    var pos = p.position || '', r = p.role || '';
+    if (pos.indexOf('ผู้เชี่ยวชาญ') >= 0 || r.indexOf('ผู้เชี่ยวชาญ') >= 0) return 1;
+    if (pos.indexOf('รองผู้อำนวยการ') >= 0 || r.indexOf('รองผู้อำนวยการ') >= 0) return 2;
+    if (pos.indexOf('ผู้ช่วยผู้อำนวยการ') >= 0 || r.indexOf('ผู้ช่วยผู้อำนวยการ') >= 0) return 3;
+    var parts = r.split(/[·\/\n]/).map(function (x) { return x.trim(); });
+    if (parts.indexOf('หัวหน้ากลุ่ม') >= 0 || parts.indexOf('หัวหน้าภาค') >= 0) return 4;
+    if (parts.indexOf('รองหัวหน้ากลุ่ม') >= 0) return 5;
+    return 6;
+  }
+  function sortPeople(arr) {
+    return arr.slice().sort(function (a, b) {
+      var ra = rankOf(a), rb = rankOf(b);
+      return ra !== rb ? ra - rb : a.name.localeCompare(b.name, 'th');
+    });
+  }
+  function leadBadge(p) {
+    var parts = String(p.role || '').split(/[·\/\n]/).map(function (x) { return x.trim(); });
+    if (parts.indexOf('หัวหน้าภาค') >= 0) return el('span', 'lead-tag', 'หัวหน้าภาค');
+    if (parts.indexOf('หัวหน้ากลุ่ม') >= 0) return el('span', 'lead-tag', String(p.group || '').indexOf('ภาค') >= 0 ? 'หัวหน้าภาค' : 'หัวหน้ากลุ่ม');
+    return null;
+  }
+  // ===== ข้อความรายชื่อแบบย่อ (สำหรับคัดลอกไปไลน์) =====
+  function firstName(n) { return String(n || '').trim().split(/\s+/)[0]; }
+  function surnameInitial(n) { var s = String(n || '').trim().split(/\s+/)[1] || ''; s = s.replace(/^[เแโใไ]/, ''); return s ? s.charAt(0) + '.' : ''; }
+  function execAbbr(p) {
+    var t = (p.position || '') + ' ' + (p.role || '');
+    if (t.indexOf('ผู้เชี่ยวชาญ') >= 0) return 'ผชช.';
+    if (t.indexOf('รองผู้อำนวยการ') >= 0) return 'รอง ผอ.';
+    if (t.indexOf('ผู้ช่วยผู้อำนวยการ') >= 0) return 'ผช.ผอ.';
+    return '';
+  }
+  function shortNameOf(p, allNames) {
+    var f = firstName(p.name), dup = allNames.filter(function (n) { return firstName(n) === f; }).length > 1;
+    return f + (dup ? ' ' + surnameInitial(p.name) : '');
+  }
+  function shortListText(header, people, mark) {
+    var all = (state.init && state.init.staff ? state.init.staff : people).map(function (x) { return x.name; });
+    var lines = [header], order = [], by = {};
+    people.forEach(function (p) { var g = p.group || ''; if (!by[g]) { by[g] = []; order.push(g); } by[g].push(p); });
+    order.forEach(function (g) {
+      var isExec = g.indexOf('ผู้บริหาร') >= 0;
+      lines.push('');
+      if (!isExec) lines.push(g);
+      by[g].forEach(function (p, i) {
+        var ab = isExec ? execAbbr(p) : '';
+        lines.push((i + 1) + '. ' + (ab ? ab + ' ' : '') + shortNameOf(p, all) + (mark && p.done ? ' ✓' : ''));
+      });
+    });
+    return lines.join('\n');
+  }
+  function normLevel(lv) {
+    var s = String(lv || '').trim();
+    if (!s) return '';
+    if (/^interm[ie]diate$/i.test(s)) return 'Intermediate';
+    if (/^beginner$/i.test(s)) return 'Beginner';
+    if (/^advanced$/i.test(s)) return 'Advanced';
+    return s;
+  }
+  var LEVEL_TH = { Beginner: 'ง่าย', Intermediate: 'กลาง', Advanced: 'ยาก' };
+  function levelText(lv) { return LEVEL_TH[lv] ? LEVEL_TH[lv] + ' (' + lv + ')' : lv; }
+  function levelClass(lv) { return lv === 'Beginner' ? 'lv-beg' : lv === 'Intermediate' ? 'lv-int' : 'lv-other'; }
+  function isCivilOnly(c) { return String(c.access || '').indexOf('ข้าราชการ') >= 0; }
+
+  function toast(msg, ic) {
+    var t = $('toast'); clear(t); t.appendChild(icon(ic || 'i-info')); txt(t, msg); t.classList.remove('hidden');
+    clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.add('hidden'); }, 3000);
+  }
+  function loading(c, msg) { clear(c); var d = el('div', 'loading'); d.appendChild(el('span', 'spinner')); txt(d, msg || 'กำลังโหลดข้อมูล…'); c.appendChild(d); }
+  function showError(c, err) {
+    clear(c); var d = el('div', 'error'); d.appendChild(icon('i-alert'));
+    d.appendChild(el('span', null, 'เกิดข้อผิดพลาด: ' + (err && err.message ? err.message : err) + ' กรุณารีเฟรชหน้าเว็บ หรือแจ้งทีม HRD'));
+    c.appendChild(d);
+  }
+  function call(fn, args, ok, fail) {
+    var r = google.script.run.withSuccessHandler(ok).withFailureHandler(fail || function (e) { toast('เกิดข้อผิดพลาด: ' + e.message, 'i-alert'); });
+    r[fn].apply(r, args || []);
+  }
+  function attachTip(node, text) {
+    node.addEventListener('mousemove', function (e) {
+      var t = $('tip'); t.textContent = text; t.classList.remove('hidden');
+      t.style.left = Math.min(e.clientX + 14, window.innerWidth - t.offsetWidth - 12) + 'px';
+      t.style.top = (e.clientY + 16) + 'px';
+    });
+    node.addEventListener('mouseleave', function () { $('tip').classList.add('hidden'); });
+  }
+  function store(v) { try { if (v) localStorage.setItem(STORE_KEY, v); else localStorage.removeItem(STORE_KEY); } catch (e) { } }
+  function stored() { try { return localStorage.getItem(STORE_KEY) || ''; } catch (e) { return ''; } }
+
+  function isRegistered(n) { return !!(state.init && n && state.init.registered[n]); }
+  function unlocked() { return !!state.admin || isRegistered(state.me); }
+  function setMe(n) { state.me = n; store(n); state.courseSkill = -1; refreshMe(); }
+  function setAdmin(on, links) {
+    state.admin = !!on; state.adminLinks = on ? (links || state.adminLinks || null) : null;
+    try {
+      if (on) sessionStorage.setItem(ADMIN_STORE, '1'); else sessionStorage.removeItem(ADMIN_STORE);
+      if (state.adminLinks) sessionStorage.setItem(ADMIN_STORE + '_links', JSON.stringify(state.adminLinks)); else sessionStorage.removeItem(ADMIN_STORE + '_links');
+    } catch (e) { }
+    state.courseSkill = -1; refreshMe();
+  }
+  function renderAdminLinks() {
+    document.querySelectorAll('[data-admin]').forEach(function (box) {
+      clear(box);
+      var links = state.admin && state.adminLinks ? state.adminLinks[box.getAttribute('data-admin')] : null;
+      box.classList.toggle('hidden', !(links && links.length));
+      if (!links) return;
+      var lb = el('span', 'al-lbl'); lb.appendChild(icon('i-shield')); txt(lb, 'ระบบหลังบ้าน:'); box.appendChild(lb);
+      links.forEach(function (l) {
+        if (!/^https:\/\//.test(l.url)) return;
+        var a = el('a'); a.href = l.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        a.appendChild(icon('i-table')); txt(a, l.label); a.appendChild(icon('i-ext')); box.appendChild(a);
+      });
+    });
+  }
+  function refreshMe() {
+    renderAdminLinks();
+    document.querySelectorAll('[data-lock]').forEach(function (l) { l.classList.toggle('hidden', unlocked()); });
+    var box = $('me-box'); clear(box); box.classList.remove('admin-box');
+    if (state.admin) {
+      box.classList.remove('hidden'); box.classList.add('admin-box');
+      txt(box, 'ผู้ดูแลระบบ'); box.appendChild(el('b', null, 'โหมดผู้ดูแล (Admin)'));
+      var a = el('button', null, 'ออกจากโหมดผู้ดูแล'); a.type = 'button';
+      a.addEventListener('click', function () { setAdmin(false); go(currentPage); }); box.appendChild(a);
+    } else if (isRegistered(state.me)) {
+      box.classList.remove('hidden'); txt(box, 'ใช้งานในชื่อ'); box.appendChild(el('b', null, state.me));
+      var b = el('button', null, 'เปลี่ยนผู้ใช้งาน'); b.type = 'button';
+      b.addEventListener('click', function () { setMe(''); go(currentPage); }); box.appendChild(b);
+    } else box.classList.add('hidden');
+  }
+
+  var currentPage = 'register';
+  function go(page) {
+    currentPage = page;
+    ['register', 'courses', 'dashboard', 'knowledge'].forEach(function (p) { $('page-' + p).classList.toggle('hidden', p !== page); });
+    document.querySelectorAll('.side nav button').forEach(function (b) {
+      if (b.dataset.page === page) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (page === 'courses') showCourses();
+    if (page === 'dashboard') showDashboard();
+    if (page === 'knowledge') showKnowledge();
+  }
+  document.querySelectorAll('.side nav button[data-page]').forEach(function (b) { b.addEventListener('click', function () { go(b.dataset.page); }); });
+  function openKnowledge() { $('celebrate').classList.add('hidden'); go('knowledge'); }
+  $('help-open').addEventListener('click', function () { $('help').classList.remove('hidden'); $('help-close').focus(); });
+  $('help-close').addEventListener('click', function () { $('help').classList.add('hidden'); });
+  $('help').addEventListener('click', function (e) { if (e.target === this) this.classList.add('hidden'); });
+  $('dm-close').addEventListener('click', function () { $('dash-modal').classList.add('hidden'); });
+  $('dash-modal').addEventListener('click', function (e) { if (e.target === this) this.classList.add('hidden'); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { $('help').classList.add('hidden'); $('dash-modal').classList.add('hidden'); } });
+
+  function groupsOf() {
+    var order = [], map = {};
+    state.init.staff.forEach(function (p) { if (!map[p.group]) { map[p.group] = []; order.push(p.group); } map[p.group].push(p); });
+    return { order: order, map: map };
+  }
+  var ADMIN_KEY = '__admin__';
+
+  function buildPicker(container, onPick) {
+    clear(container);
+    var g = groupsOf();
+    var sw = el('div', 'select-wrap quick-search'); sw.appendChild(icon('i-search', 'lead-i'));
+    var sInp = el('input'); sInp.type = 'search'; sInp.placeholder = 'พิมพ์ชื่อหรือนามสกุลเพื่อค้นหาอย่างรวดเร็ว...'; sInp.autocomplete = 'off';
+    sw.appendChild(sInp); container.appendChild(sw);
+    var sRes = el('div', 'hidden'); container.appendChild(sRes);
+
+    var wrap = el('div', 'picker'), left = el('div', 'pk-col'), right = el('div', 'pk-col');
+    var h1 = el('h3'); h1.appendChild(el('span', 'num', '1')); txt(h1, 'แตะเลือกกลุ่ม / ฝ่าย'); left.appendChild(h1);
+    var h2 = el('h3'); h2.appendChild(el('span', 'num', '2')); var h2t = el('span', null, 'แตะชื่อของคุณ'); h2.appendChild(h2t); right.appendChild(h2);
+    var list = el('div', 'g-list'); left.appendChild(list);
+    var names = el('div'); right.appendChild(names);
+    var current = '';
+
+    function personBtn(p, sub, tag) {
+      var b = el('button', 'n-btn'); b.type = 'button'; b.appendChild(el('span', 'avatar', initials(p.name)));
+      var mid = el('span', 'grow'), nm = el('span', 'n'); nm.appendChild(el('span', null, p.name));
+      var lb = leadBadge(p); if (lb) nm.appendChild(lb);
+      mid.appendChild(nm); if (sub) mid.appendChild(el('span', 'p', sub)); b.appendChild(mid);
+      if (tag) { var t = el('span', 'done-tag'); t.appendChild(icon('i-check')); txt(t, tag); b.appendChild(t); }
+      return b;
+    }
+
+    sInp.addEventListener('input', function () {
+      var q = sInp.value.trim().toLowerCase();
+      if (!q) { sRes.classList.add('hidden'); wrap.classList.remove('hidden'); return; }
+      wrap.classList.add('hidden'); sRes.classList.remove('hidden'); clear(sRes);
+      var matched = sortPeople(state.init.staff.filter(function (p) { return p.name.toLowerCase().indexOf(q) >= 0 || p.group.toLowerCase().indexOf(q) >= 0; }));
+      if (!matched.length) { var em = el('div', 'empty'); em.appendChild(icon('i-search')); em.appendChild(el('span', null, 'ไม่พบรายชื่อที่ตรงกับ "' + sInp.value.trim() + '"')); sRes.appendChild(em); return; }
+      var grid = el('div', 'n-grid fade');
+      matched.forEach(function (p) { var b = personBtn(p, p.group + ' · ' + p.position, isRegistered(p.name) ? 'ทำแล้ว' : ''); b.addEventListener('click', function () { onPick(p); }); grid.appendChild(b); });
+      sRes.appendChild(grid);
+    });
+
+    function groupBtn(key, label, n, ic, cls) {
+      var b = el('button', 'g-btn' + (cls ? ' ' + cls : '')); b.type = 'button'; b.dataset.key = key; b.setAttribute('aria-pressed', 'false');
+      b.appendChild(icon(ic)); b.appendChild(el('span', null, label));
+      if (n != null) b.appendChild(el('span', 'cnt', n + ' คน'));
+      b.addEventListener('click', function () { pickGroup(key); }); list.appendChild(b);
+    }
+    g.order.forEach(function (n) { groupBtn(n, n, g.map[n].length, 'i-building'); });
+    if (state.init.hasAdmin !== false) groupBtn(ADMIN_KEY, 'ผู้ดูแลระบบ (Admin)', null, 'i-shield', 'admin');
+
+    function showNames() {
+      clear(names);
+      if (!current) {
+        h2t.textContent = 'แตะชื่อของคุณ';
+        var e = el('div', 'empty'); e.appendChild(icon('i-hand')); e.appendChild(el('span', null, 'แตะเลือกกลุ่ม/ฝ่ายทางด้านซ้าย เพื่อแสดงรายชื่อบุคลากร')); names.appendChild(e); return;
+      }
+      if (current === ADMIN_KEY) { h2t.textContent = 'เข้าสู่โหมดผู้ดูแลระบบ'; renderAdminPinBox(names); return; }
+      h2t.textContent = 'แตะชื่อของคุณ (' + current + ')';
+      var grid = el('div', 'n-grid fade');
+      sortPeople(g.map[current]).forEach(function (p) {
+        var b = personBtn(p, p.position + (p.role ? ' · ' + p.role : ''), isRegistered(p.name) ? 'ทำแล้ว' : '');
+        b.addEventListener('click', function () { onPick(p); }); grid.appendChild(b);
+      });
+      names.appendChild(grid);
+    }
+    function pickGroup(key) {
+      current = key;
+      list.querySelectorAll('.g-btn').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.key === key ? 'true' : 'false'); });
+      showNames();
+      if (window.innerWidth <= 820 && names.scrollIntoView) names.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    wrap.appendChild(left); wrap.appendChild(right); container.appendChild(wrap);
+    if (g.order.length === 1) pickGroup(g.order[0]); else showNames();
+  }
+
+  function renderAdminPinBox(container) {
+    function tryPin(pin) {
+      call('verifyAdmin', [pin], function (ok) {
+        if (!ok) { toast('รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่', 'i-alert'); return; }
+        setAdmin(true); toast('เข้าสู่โหมดผู้ดูแลระบบเรียบร้อยแล้ว', 'i-shield');
+        go(currentPage === 'register' ? 'dashboard' : currentPage);
+        call('getAdminLinks', [pin], function (links) { if (links) setAdmin(true, links); }, function () { });
+      });
+    }
+    if (!state.init.adminPin) { tryPin(''); return; }
+    var panel = el('div', 'admin-panel fade');
+    panel.appendChild(el('p', null, 'กรอกรหัสผ่านผู้ดูแลระบบเพื่อเปิดดูหลักสูตรแนะนำและแดชบอร์ดภาพรวม'));
+    var row = el('div', 'pin-row'), w = el('div', 'select-wrap'); w.appendChild(icon('i-lock', 'lead-i'));
+    var inp = el('input'); inp.type = 'password'; inp.placeholder = 'กรอกรหัสผ่านผู้ดูแลระบบ...'; inp.autocomplete = 'off';
+    w.appendChild(inp); row.appendChild(w);
+    var goBtn = el('button', 'btn'); goBtn.type = 'button'; goBtn.appendChild(icon('i-arrow')); txt(goBtn, 'เข้าสู่ระบบ');
+    goBtn.addEventListener('click', function () { tryPin(inp.value); });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') tryPin(inp.value); });
+    row.appendChild(goBtn); panel.appendChild(row); container.appendChild(panel);
+    setTimeout(function () { inp.focus(); }, 30);
+  }
+
+  function renderStepper() {
+    var box = $('stepper'); clear(box);
+    ['เลือกชื่อ', 'เลือกทักษะ', 'ยืนยัน', 'เสร็จสิ้น'].forEach(function (label, i) {
+      var n = i + 1; if (i) box.appendChild(el('span', 'bar-s'));
+      var s = el('span', 's' + (n === state.step ? ' on' : n < state.step ? ' done' : '')), dot = el('span', 'dot');
+      if (n < state.step) dot.appendChild(icon('i-check')); else dot.textContent = n;
+      s.appendChild(dot); txt(s, label); box.appendChild(s);
+    });
+  }
+  function showStep(n) { state.step = n; renderStepper(); for (var i = 1; i <= 4; i++) $('st-' + i).classList.toggle('hidden', i !== n); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+  function loadInit() {
+    loading($('reg-picker'), 'กำลังโหลดรายชื่อบุคลากร…');
+    call('getInitData', [], function (data) {
+      state.init = data; state.idx = null;
+      var s = stored(); if (isRegistered(s)) state.me = s;
+      try {
+        if (sessionStorage.getItem(ADMIN_STORE) === '1') state.admin = true;
+        var sl = sessionStorage.getItem(ADMIN_STORE + '_links'); if (state.admin && sl) state.adminLinks = JSON.parse(sl);
+      } catch (e) { }
+      refreshMe(); buildPicker($('reg-picker'), choosePerson);
+      if (currentPage !== 'register') go(currentPage);
+    }, function (e) { clear($('reg-picker')); showError($('init-msg'), e); });
+  }
+
+  function otherPrefix() { return state.init.otherLabel + ':'; }
+  function skillIndex() {
+    if (state.idx) return state.idx;
+    var m = {}; m[state.init.mandatory.label] = { tab: state.init.mandatory.tab, cat: '', mandatory: true, group: '' };
+    state.init.groups.forEach(function (g) { g.items.forEach(function (it) { m[it.label] = { tab: g.tab, cat: it.cat, group: g.label }; }); });
+    state.idx = m; return m;
+  }
+  function splitEn(l) { var m = /^(.*?)\s*\(([^()]+)\)$/.exec(l); return m ? [m[1].trim(), m[2].trim()] : [l, '']; }
+  function labelNode(node, l) { var p = splitEn(l), lb = el('span', 'lb'); txt(lb, p[0]); if (p[1]) lb.appendChild(el('span', 'en', p[1])); node.appendChild(lb); return node; }
+
+  function personStrip(p) {
+    var box = $('person-strip'); clear(box);
+    var av = el('span', 'avatar'); av.appendChild(icon('i-check')); box.appendChild(av);
+    var mid = el('div', 'grow'); mid.appendChild(el('div', 'n', p.name));
+    var mi = el('div', 'meta-inline');
+    var a = el('span'); a.appendChild(icon('i-badge')); txt(a, p.position); mi.appendChild(a);
+    var b = el('span'); b.appendChild(icon('i-building')); txt(b, p.group); mi.appendChild(b);
+    if (p.role) { var rp = el('span', 'role-pill'); rp.appendChild(icon(p.role.indexOf('เขต') >= 0 && p.role.indexOf('หัวหน้า') < 0 ? 'i-pin' : 'i-star')); txt(rp, p.role); mi.appendChild(rp); }
+    mid.appendChild(mi); box.appendChild(mid);
+    var ch = el('button', 'btn-text'); ch.type = 'button'; ch.appendChild(icon('i-refresh')); txt(ch, 'เปลี่ยนชื่อ');
+    ch.addEventListener('click', function () { buildPicker($('reg-picker'), choosePerson); showStep(1); }); box.appendChild(ch);
+  }
+
+  function choosePerson(p) {
+    state.person = p; var prev = state.init.registered[p.name], idx = skillIndex();
+    state.selected = [state.init.mandatory.label]; state.otherText = '';
+    if (prev) prev.forEach(function (s) {
+      if (s.indexOf(otherPrefix()) === 0) { state.otherText = s.slice(otherPrefix().length).trim(); if (state.selected.indexOf(OTHER) < 0) state.selected.push(OTHER); }
+      else if (idx[s] && state.selected.indexOf(s) < 0) state.selected.push(s);
+    });
+    personStrip(p); var pn = $('prev-note'); clear(pn);
+    if (prev) { var n = el('div', 'notice'); n.appendChild(icon('i-info')); n.appendChild(el('span', null, 'คุณเคยลงทะเบียนเลือกทักษะไว้แล้ว ระบบดึงรายการเดิมมาให้ สามารถปรับแก้แล้วกดยืนยันเพื่อบันทึกใหม่ได้')); pn.appendChild(n); }
+    showStep(2); renderSkills(); updateBar();
+  }
+
+  function skillRow(key, label) {
+    var on = state.selected.indexOf(key) >= 0, b = el('button', 'sk'); b.type = 'button';
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (!on && state.selected.length >= state.init.max) b.disabled = true;
+    var ck = el('span', 'ck'); ck.appendChild(icon('i-check')); b.appendChild(ck);
+    var p = splitEn(label), tw = el('span', 'sk-text'); tw.appendChild(el('span', 'sk-th', p[0])); if (p[1]) tw.appendChild(el('span', 'sk-en', p[1]));
+    b.appendChild(tw); b.appendChild(el('span', 'sk-picked', 'เลือกแล้ว'));
+    b.addEventListener('click', function () {
+      var i = state.selected.indexOf(key);
+      if (i >= 0) state.selected.splice(i, 1); else if (state.selected.length < state.init.max) state.selected.push(key);
+      renderSkills(); updateBar();
+      if (key === OTHER && state.selected.indexOf(OTHER) >= 0) { var oi = $('other-input'); if (oi) oi.focus(); }
+    });
+    return b;
+  }
+
+  function renderSkills() {
+    var list = $('skill-list'); clear(list);
+    function groupCard(tab, label, hint, items, cls) {
+      var pc = items.filter(function (k) { return state.selected.indexOf(k) >= 0; }).length;
+      var c = el('div', 'sg' + (pc ? ' has-pick' : '') + (cls ? ' ' + cls : '')), h = el('div', 'sg-head');
+      var tn = toneFor(tab); h.style.background = tn[0]; h.style.borderBottomColor = tn[1] + '33'; h.style.boxShadow = 'inset 4px 0 0 ' + tn[1];
+      h.appendChild(skillIcon(tab)); var lp = splitEn(label), w = el('div', 'sg-titles');
+      var bt = el('b', null, lp[0]); bt.style.color = tn[1]; w.appendChild(bt); if (lp[1]) w.appendChild(el('span', 'sg-en', lp[1])); if (hint) w.appendChild(el('span', 'sg-hint', hint));
+      h.appendChild(w); if (pc) h.appendChild(el('span', 'sg-badge', 'เลือก ' + pc)); c.appendChild(h);
+      var rows = el('div', 'sk-list'); c.appendChild(rows); list.appendChild(c); return { card: c, rows: rows };
+    }
+    state.init.groups.forEach(function (g) {
+      var gc = groupCard(g.tab, g.label, g.hint, g.items.map(function (it) { return it.label; }));
+      g.items.forEach(function (it) { gc.rows.appendChild(skillRow(it.label, it.label)); });
+    });
+    var otherOn = state.selected.indexOf(OTHER) >= 0;
+    var oc = groupCard('อื่นๆ', 'ทักษะอื่นๆ (Others)', 'หากไม่มีในรายการ สามารถพิมพ์ระบุเองได้', [OTHER], 'other');
+    oc.rows.appendChild(skillRow(OTHER, 'ทักษะอื่นๆ ที่ต้องการพัฒนา (ระบุเอง)'));
+    if (otherOn) {
+      var inp = el('input', 'plain'); inp.type = 'text'; inp.id = 'other-input'; inp.maxLength = 200;
+      inp.placeholder = 'พิมพ์ชื่อทักษะที่อยากพัฒนาเพิ่มเติม...'; inp.value = state.otherText;
+      inp.addEventListener('input', function () { state.otherText = inp.value; updateBar(); }); oc.rows.appendChild(inp);
+    }
+  }
+
+  function updateBar() {
+    var n = state.selected.length, max = state.init.max, otherEmpty = state.selected.indexOf(OTHER) >= 0 && !state.otherText.trim(), ready = n >= 2 && !otherEmpty;
+    var st = $('bar-status'); clear(st); st.className = 'bar-status ' + (ready ? 'ok' : 'need'); st.appendChild(icon(ready ? 'i-check' : 'i-hand'));
+    var c = $('counter'); clear(c); var title, msg;
+    if (otherEmpty) { title = 'กรุณาพิมพ์ทักษะในช่อง "อื่นๆ"'; msg = 'หรือแตะยกเลิกหัวข้อทักษะอื่นๆ'; }
+    else if (n < 2) { title = 'เลือกเพิ่มอีกอย่างน้อย 1 ทักษะ'; msg = 'เลือกแล้ว ' + n + ' / ' + max + ' ทักษะ (ขั้นต่ำ 2)'; }
+    else if (n >= max) { title = 'ครบ ' + max + ' ทักษะแล้ว พร้อมส่ง'; msg = 'แตะ × เพื่อเปลี่ยนทักษะได้'; }
+    else { title = 'เลือกแล้ว ' + n + ' / ' + max + ' ทักษะ'; msg = 'พร้อมส่ง หรือเลือกเพิ่มได้อีก ' + (max - n) + ' ทักษะ'; }
+    var ct = el('div', 'c'); ct.appendChild(el('span', null, title));
+    var dots = el('span', 'dots'); for (var i = 0; i < max; i++) dots.appendChild(el('span', i < n ? 'on' : (i < 2 ? 'req' : '')));
+    ct.appendChild(dots); c.appendChild(ct); c.appendChild(el('div', 'm', msg));
+    $('btn-next').disabled = !ready;
+
+    var sp = $('selected-pills'); clear(sp);
+    state.selected.forEach(function (k, idx) {
+      var isMand = idx === 0, text = k === OTHER ? ('อื่นๆ: ' + (state.otherText.trim() || '...')) : splitEn(k)[0];
+      var pill = el('span', 'sel-pill' + (isMand ? ' must' : '')); if (isMand) pill.appendChild(icon('i-lock')); txt(pill, text);
+      if (!isMand) {
+        var rm = el('button'); rm.type = 'button'; rm.title = 'นำออก'; rm.appendChild(icon('i-x'));
+        rm.addEventListener('click', function () { var pos = state.selected.indexOf(k); if (pos > 0) { state.selected.splice(pos, 1); renderSkills(); updateBar(); } });
+        pill.appendChild(rm);
+      }
+      sp.appendChild(pill);
+    });
+  }
+
+  function skillItem(l) { if (l.indexOf(otherPrefix()) === 0) return { label: l, tab: 'อื่นๆ' }; var s = skillIndex()[l]; return { label: l, tab: s ? s.tab : 'อื่นๆ', mandatory: s && s.mandatory }; }
+  function finalLabels() { return state.selected.map(function (k) { return k === OTHER ? state.init.otherLabel + ': ' + state.otherText.trim() : k; }); }
+  function fillPickList(ul, labels) { clear(ul); labels.forEach(function (l) { var s = skillItem(l), li = el('li'); li.appendChild(skillIcon(s.tab, s.mandatory)); li.appendChild(labelNode(el('span'), s.label)); ul.appendChild(li); }); }
+
+  $('btn-next').addEventListener('click', function () { $('cf-name').textContent = state.person.name + ' · ' + state.person.group; fillPickList($('cf-skills'), finalLabels()); showStep(3); });
+  $('cf-back').addEventListener('click', function () { showStep(2); });
+  $('cf-send').addEventListener('click', function () {
+    var btn = $('cf-send'), lbl = btn.querySelector('span'); btn.disabled = true; lbl.textContent = 'กำลังบันทึก…';
+    var skills = state.selected.filter(function (k) { return k !== OTHER; }), other = state.selected.indexOf(OTHER) >= 0 ? state.otherText : '';
+    call('submitRegistration', [state.person.name, skills, other], function (res) {
+      btn.disabled = false; lbl.textContent = 'ยืนยันและส่งข้อมูล';
+      state.init.registered[res.name] = res.skills; state.dash = null; setMe(res.name);
+      $('done-text').textContent = 'คุณ' + res.name + ' บันทึกทักษะเรียบร้อยแล้วจำนวน ' + res.skills.length + ' ทักษะ';
+      fillPickList($('done-skills'), res.skills); showStep(4);
+      celebrate(res);
+    }, function (e) { btn.disabled = false; lbl.textContent = 'ยืนยันและส่งข้อมูล'; toast('บันทึกไม่สำเร็จ: ' + e.message, 'i-alert'); });
+  });
+  $('done-courses').addEventListener('click', function () { go('courses'); });
+  // ===== แบบฟอร์มบันทึกความรู้ กอง คบ. (ข้อมูลและการสร้าง PDF อยู่ในไฟล์ Knowledge.gs) =====
+  var KF = { data: null, loading: false, boxes: [], filledFor: '' };
+  var KF_SECTIONS = [
+    { id: 1, ico: 'i-user', title: 'ข้อมูลผู้บันทึก', sub: 'พิมพ์ชื่อแล้วเลือกจากรายการ ระบบจะเติมตำแหน่ง ระดับ และกลุ่มให้' },
+    { id: 2, ico: 'i-grad', title: 'ข้อมูลหลักสูตร / แหล่งความรู้', sub: 'หลักสูตรที่อบรม หรือเรื่องที่ศึกษาด้วยตนเอง' },
+    { id: 3, ico: 'i-bulb', title: 'สรุปความรู้ที่ได้รับ', sub: 'เขียนด้วยภาษาของคุณเอง สั้น ๆ แต่ได้ใจความ' },
+  ];
+  var TH_MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+  function kfKey(s) { return String(s || '').replace(/\s+/g, '').toLowerCase(); }
+  function showKnowledge() {
+    var root = $('kf-root');
+    if (KF.data) { kfPrefillMe(); return; }
+    if (KF.loading) return;
+    KF.loading = true; loading(root, 'กำลังโหลดแบบฟอร์ม…');
+    call('getKnowledgeInit', [], function (d) { KF.loading = false; KF.data = d; kfBuild(root); kfPrefillMe(); },
+      function (e) { KF.loading = false; showError(root, e); });
+  }
+  function kfSelect(name, options, placeholder) {
+    var w = el('div', 'select-wrap'), s = el('select', 'ctrl'); s.name = name;
+    var o0 = el('option', null, placeholder || '— เลือก —'); o0.value = ''; s.appendChild(o0);
+    options.forEach(function (o) { var op = el('option', null, o.label != null ? o.label : o); op.value = o.value != null ? o.value : o; s.appendChild(op); });
+    w.appendChild(s); w.appendChild(icon('i-down', 'chev-i')); return { wrap: w, sel: s };
+  }
+  function kfBuild(root) {
+    clear(root); KF.boxes = [];
+    var d = KF.data, people = {}; d.people.forEach(function (p) { people[kfKey(p.n)] = p; }); KF.people = people;
+    var prog = el('div', 'kf-prog'); prog.id = 'kf-prog';
+    var pl = el('span'); pl.id = 'kf-cnt'; prog.appendChild(pl);
+    var tr = el('div', 'track'); tr.appendChild(el('i')); prog.appendChild(tr); root.appendChild(prog);
+    var form = el('form'); form.noValidate = true; form.id = 'kf-form'; root.appendChild(form);
+    KF_SECTIONS.forEach(function (sec) {
+      var fs = d.fields.filter(function (f) { return f.section === sec.id; }); if (!fs.length) return;
+      var card = el('div', 'card'), head = el('div', 'card-head'), hi = el('span', 'head-ico'); hi.appendChild(icon(sec.ico)); head.appendChild(hi);
+      var ht = el('div'); ht.appendChild(el('h2', null, sec.title)); ht.appendChild(el('p', 'hint', sec.sub)); head.appendChild(ht); card.appendChild(head);
+      var grid = el('div', 'kf-fields'); card.appendChild(grid);
+      fs.forEach(function (f) { grid.appendChild(kfField(f)); });
+      form.appendChild(card);
+    });
+    var act = el('div', 'kf-actions');
+    var sub = el('button', 'btn'); sub.type = 'submit'; sub.id = 'kf-send'; sub.appendChild(icon('i-download')); sub.appendChild(el('span', null, 'สร้างและดาวน์โหลด PDF')); act.appendChild(sub);
+    var clr = el('button', 'btn light'); clr.type = 'button'; clr.id = 'kf-clear'; clr.appendChild(icon('i-x')); clr.appendChild(el('span', null, 'ล้างข้อมูล')); act.appendChild(clr);
+    form.appendChild(act);
+    var msg = el('div'); msg.id = 'kf-msg'; form.appendChild(msg);
+    form.addEventListener('input', kfRefresh);
+    form.addEventListener('change', kfRefresh);
+    form.addEventListener('submit', function (ev) { ev.preventDefault(); kfSubmit(); });
+    var armed = false;
+    clr.addEventListener('click', function () {
+      if (!armed) { armed = true; clr.lastChild.textContent = 'กดอีกครั้งเพื่อยืนยันการล้าง'; setTimeout(function () { armed = false; clr.lastChild.textContent = 'ล้างข้อมูล'; }, 3500); return; }
+      armed = false; clr.lastChild.textContent = 'ล้างข้อมูล'; kfReset();
+    });
+    document.addEventListener('click', function (e) { if (!e.target.closest('.kf-combo')) kfCloseList(); });
+    kfRefresh();
+  }
+  function kfField(f) {
+    var box = el('div', 'kf-f' + (f.type === 'textarea' ? ' wide' : '')); box.kf = f;
+    var id = 'kf-' + KF.boxes.length, lab = el('label'); lab.htmlFor = id; txt(lab, f.key); lab.appendChild(el('span', 'req', '*')); lab.appendChild(icon('i-check', 'ok')); box.appendChild(lab);
+    if (f.hint) box.appendChild(el('p', 'hint', f.hint));
+    if (f.type === 'person') {
+      var cb = el('div', 'kf-combo select-wrap'); cb.appendChild(icon('i-search', 'lead-i'));
+      var inp = el('input'); inp.type = 'text'; inp.id = id; inp.autocomplete = 'off'; inp.placeholder = f.ph || 'พิมพ์ชื่อเพื่อค้นหา';
+      inp.setAttribute('role', 'combobox'); inp.setAttribute('aria-expanded', 'false'); cb.appendChild(inp);
+      var ul = el('ul', 'kf-list hidden'); ul.setAttribute('role', 'listbox'); cb.appendChild(ul); box.appendChild(cb);
+      var who = el('div', 'kf-who'); box.appendChild(who);
+      box.get = function () { return inp.value.trim(); }; box.focusEl = inp; KF.nameBox = box;
+      inp.addEventListener('focus', function () { kfOpenList(); });
+      inp.addEventListener('input', function () { kfOpenList(); var p = kfCheckName(false); if (p) kfFillFrom(p); });
+      inp.addEventListener('blur', function () { setTimeout(function () { kfCloseList(); kfCheckName(true); kfRefresh(); }, 160); });
+      inp.addEventListener('keydown', function (e) {
+        var lis = ul.querySelectorAll('li[data-i]');
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault(); if (ul.classList.contains('hidden')) kfOpenList(); if (!lis.length) return;
+          KF.act = ((KF.act == null ? -1 : KF.act) + (e.key === 'ArrowDown' ? 1 : -1) + lis.length) % lis.length;
+          lis.forEach(function (li, j) { li.classList.toggle('act', j === KF.act); }); lis[KF.act].scrollIntoView({ block: 'nearest' });
+        } else if (e.key === 'Enter' && !ul.classList.contains('hidden')) {
+          e.preventDefault(); kfPick(KF.act != null && KF.act >= 0 ? KF.act : (KF.shown.length === 1 ? 0 : -1));
+        } else if (e.key === 'Escape') kfCloseList();
+      });
+      ul.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      ul.addEventListener('click', function (e) { var li = e.target.closest('li[data-i]'); if (li) kfPick(+li.getAttribute('data-i')); });
+      KF.nameIn = inp; KF.list = ul; KF.who = who;
+    } else if (f.type === 'select') {
+      var opts = f.options.slice(); opts.push({ value: OTHER, label: 'อื่นๆ (โปรดระบุ)' });
+      var ss = kfSelect(f.key, opts, '— กดเพื่อเลือก —'); ss.sel.id = id; box.appendChild(ss.wrap);
+      var ot = el('input', 'plain kf-other hidden'); ot.type = 'text'; ot.placeholder = 'พิมพ์' + f.key + 'ของคุณ'; box.appendChild(ot);
+      ss.sel.addEventListener('change', function () {
+        ot.classList.toggle('hidden', ss.sel.value !== OTHER); if (ss.sel.value === OTHER) ot.focus();
+        if (f.key === 'ตำแหน่ง') kfFromPos();
+      });
+      box.sel = ss.sel; box.other = ot; box.focusEl = ss.sel;
+      box.get = function () { return ss.sel.value === OTHER ? ot.value.trim() : ss.sel.value; };
+      box.set = function (v) {
+        var has = f.options.indexOf(v) >= 0;
+        if (!v) { ss.sel.value = ''; ot.value = ''; ot.classList.add('hidden'); }
+        else if (has) { ss.sel.value = v; ot.value = ''; ot.classList.add('hidden'); }
+        else { ss.sel.value = OTHER; ot.value = v; ot.classList.remove('hidden'); }
+      };
+    } else if (f.type === 'date') {
+      var row = el('div', 'kf-date'), days = [], yrs = [], y0 = new Date().getFullYear();
+      for (var i = 1; i <= 31; i++) days.push({ value: String(i), label: String(i) });
+      for (var y = y0 + 1; y >= y0 - 4; y--) yrs.push({ value: String(y), label: String(y + 543) });
+      var sd = kfSelect('', days, 'วัน'), sm = kfSelect('', TH_MONTHS.map(function (m, j) { return { value: String(j + 1), label: m }; }), 'เดือน'), sy = kfSelect('', yrs, 'ปี พ.ศ.');
+      sd.sel.id = id; sd.sel.setAttribute('aria-label', f.key + ' วัน'); sm.sel.setAttribute('aria-label', f.key + ' เดือน'); sy.sel.setAttribute('aria-label', f.key + ' ปี');
+      row.appendChild(sd.wrap); row.appendChild(sm.wrap); row.appendChild(sy.wrap); box.appendChild(row);
+      box.focusEl = sd.sel; box.parts = [sd.sel, sm.sel, sy.sel];
+      box.get = function () {
+        if (!sd.sel.value || !sm.sel.value || !sy.sel.value) return '';
+        var dd = +sd.sel.value, mm = +sm.sel.value, yy = +sy.sel.value, dt = new Date(yy, mm - 1, dd);
+        if (dt.getMonth() !== mm - 1) return 'invalid';
+        return yy + '-' + (mm < 10 ? '0' : '') + mm + '-' + (dd < 10 ? '0' : '') + dd;
+      };
+    } else {
+      var t = f.type === 'textarea' ? el('textarea') : el('input', 'plain');
+      if (f.type !== 'textarea') t.type = 'text'; else t.rows = 5;
+      t.id = id; t.placeholder = f.ph || ''; box.appendChild(t);
+      box.focusEl = t; box.get = function () { return t.value.trim(); };
+    }
+    box.appendChild(el('div', 'emsg'));
+    KF.boxes.push(box); return box;
+  }
+  function kfBox(key) { return KF.boxes.filter(function (b) { return b.kf.key === key; })[0]; }
+  function kfOpenList() {
+    var q = kfKey(KF.nameIn.value), ul = KF.list; clear(ul); KF.act = -1;
+    KF.shown = KF.data.people.filter(function (p) { return !q || kfKey(p.n).indexOf(q) >= 0; });
+    if (!KF.shown.length) { ul.appendChild(el('li', 'none', 'ไม่พบชื่อนี้ในฐานข้อมูล HRD กอง คบ. ลองพิมพ์แค่ชื่อจริง')); }
+    KF.shown.forEach(function (p, i) { var li = el('li', null, p.n); li.setAttribute('data-i', i); li.setAttribute('role', 'option'); if (p.p) li.appendChild(el('small', null, p.p)); ul.appendChild(li); });
+    ul.classList.remove('hidden'); KF.nameIn.setAttribute('aria-expanded', 'true');
+  }
+  function kfCloseList() { if (!KF.list) return; KF.list.classList.add('hidden'); KF.nameIn.setAttribute('aria-expanded', 'false'); }
+  function kfPick(i) { var p = KF.shown && KF.shown[i]; if (!p) return; KF.nameIn.value = p.n; kfCloseList(); kfCheckName(true); kfFillFrom(p); kfRefresh(); }
+  function kfCheckName(show) {
+    var v = KF.nameIn.value.trim(), p = KF.people[kfKey(v)], w = KF.who; w.className = 'kf-who'; w.textContent = '';
+    if (!v) return null;
+    if (p) { w.className = 'kf-who ok'; w.textContent = 'พบชื่อในฐานข้อมูล HRD กอง คบ.' + (p.p ? ' · ' + p.p : ''); return p; }
+    if (show) { w.className = 'kf-who no'; w.textContent = 'ไม่พบชื่อนี้ในฐานข้อมูล HRD กอง คบ. กรุณาเลือกจากรายการ (ถ้าไม่มีชื่อ ติดต่อกลุ่มพัฒนาระบบ)'; }
+    return null;
+  }
+  // เทียบข้อความจากทะเบียนกับตัวเลือก: ตรงเป๊ะก่อน ไม่งั้นเอาตัวเลือกที่ยาวที่สุดที่อยู่ในข้อความ
+  function kfBest(box, text, kind) {
+    var t = kfKey(text); if (!t || !box) return ''; var opts = box.kf.options, hit = '';
+    opts.forEach(function (o) { if (t === kfKey(o)) hit = o; });
+    if (!hit) opts.forEach(function (o) { var k = kfKey(o); if (t.indexOf(k) >= 0 && k.length > kfKey(hit).length) hit = o; });
+    if (!hit && kind === 'level' && t.indexOf('เชี่ยวชาญ') >= 0) hit = opts.filter(function (o) { return o.indexOf('เชี่ยวชาญ') >= 0; })[0] || '';
+    if (!hit && kind === 'group') {
+      var map = [['ตะวันออกเฉียงเหนือ', 'ตะวันออกเฉียงเหนือ'], ['อีสาน', 'ตะวันออกเฉียงเหนือ'], ['เหนือ', 'ภาคเหนือ'], ['กลาง', 'ภาคกลาง'], ['ใต้', 'ภาคใต้'], ['กทม', 'ภาคใต้'], ['ข้อมูล', 'กลุ่มข้อมูล'], ['ร้องเรียน', 'กลุ่มข้อมูล'], ['พัฒนาระบบ', 'พัฒนาระบบ'], ['บริหาร', 'ฝ่ายบริหาร']];
+      for (var i = 0; i < map.length && !hit; i++) if (t.indexOf(map[i][0]) >= 0) hit = opts.filter(function (o) { return o.indexOf(map[i][1]) >= 0; })[0] || '';
+    }
+    return hit;
+  }
+  function kfFillFrom(p) {
+    if (KF.filledFor === kfKey(p.n)) return; KF.filledFor = kfKey(p.n);
+    var pos = kfBox('ตำแหน่ง'), lv = kfBox('ระดับ'), gr = kfBox('กลุ่ม/ฝ่าย');
+    if (pos) pos.set(kfBest(pos, p.p, 'pos'));
+    if (lv) lv.set(kfBest(lv, p.r + ' ' + p.p, 'level'));
+    if (gr) gr.set(kfBest(gr, p.g, 'group'));
+    kfFromPos(); kfRefresh();
+  }
+  function kfFromPos() {
+    var pos = kfBox('ตำแหน่ง'); if (!pos) return; var v = pos.get();
+    var lv = (KF.data.levelByPos || {})[v], gr = (KF.data.groupByPos || {})[v];
+    if (lv && kfBox('ระดับ')) kfBox('ระดับ').set(lv);
+    if (gr && kfBox('กลุ่ม/ฝ่าย')) kfBox('กลุ่ม/ฝ่าย').set(gr);
+  }
+  function kfPrefillMe() {
+    if (!KF.nameIn || KF.nameIn.value.trim() || !state.me) return;
+    var p = KF.people[kfKey(state.me)]; if (!p) return;
+    KF.nameIn.value = p.n; kfCheckName(true); kfFillFrom(p); kfRefresh();
+  }
+  function kfCheck(box) {
+    var f = box.kf, v = box.get();
+    if (f.type === 'select' && box.sel.value === OTHER && !v) return 'กรุณาพิมพ์ระบุในช่อง "อื่นๆ"';
+    if (f.type === 'date' && v === 'invalid') return 'วันที่ไม่ถูกต้อง';
+    if (!v) return f.type === 'select' || f.type === 'date' ? 'กรุณาเลือกให้ครบ' : 'กรุณากรอกช่องนี้';
+    if (f.type === 'person' && !KF.people[kfKey(v)]) return 'ไม่พบชื่อในฐานข้อมูล HRD กอง คบ. กรุณาเลือกจากรายการ';
+    if (f.type === 'date') {
+      var dates = KF.boxes.filter(function (b) { return b.kf.type === 'date'; });
+      if (dates.length >= 2 && box === dates[1] && dates[0].get() && dates[0].get() !== 'invalid' && v < dates[0].get()) return 'วันที่สิ้นสุดต้องไม่ก่อนวันที่เริ่มอบรม';
+    }
+    return '';
+  }
+  function kfRefresh() {
+    var n = 0;
+    KF.boxes.forEach(function (b) { var ok = !kfCheck(b); b.classList.toggle('done', ok); if (ok) { n++; b.classList.remove('err'); } });
+    var total = KF.boxes.length, prog = $('kf-prog'); if (!prog) return;
+    $('kf-cnt').textContent = 'กรอกแล้ว ' + n + ' / ' + total + ' ช่อง';
+    prog.querySelector('.track i').style.width = (total ? n / total * 100 : 0) + '%';
+    prog.classList.toggle('full', n === total);
+    var send = $('kf-send'); if (send && !send.disabled) send.lastChild.textContent = n === total ? 'สร้างและดาวน์โหลด PDF' : 'สร้าง PDF (เหลืออีก ' + (total - n) + ' ช่อง)';
+  }
+  function kfReset() {
+    KF.boxes.forEach(function (b) {
+      b.classList.remove('err');
+      if (b.set) b.set(''); else if (b.parts) b.parts.forEach(function (s) { s.value = ''; }); else b.focusEl.value = '';
+    });
+    KF.filledFor = ''; kfCheckName(false); clear($('kf-msg')); kfRefresh(); window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function kfMsg(cls, ic, text) {
+    var m = $('kf-msg'); clear(m); var d = el('div', cls);
+    if (cls === 'kf-wait') d.appendChild(el('span', 'spinner')); else d.appendChild(icon(ic));
+    var sp = el('div'); txt(sp, text); d.appendChild(sp); m.appendChild(d); return sp;
+  }
+  function kfSubmit() {
+    var bad = null;
+    KF.boxes.forEach(function (b) {
+      var e = kfCheck(b); b.classList.remove('err');
+      if (e) { b.querySelector('.emsg').textContent = e; b.classList.add('err'); if (!bad) bad = b; }
+    });
+    if (bad) {
+      kfMsg('error', 'i-alert', 'ยังกรอกไม่ครบหรือไม่ถูกต้อง กรุณาตรวจช่องที่มีกรอบสีแดง');
+      bad.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(function () { (bad.other && !bad.other.classList.contains('hidden') ? bad.other : bad.focusEl).focus({ preventScroll: true }); }, 400);
+      return;
+    }
+    var data = {}; KF.boxes.forEach(function (b) { data[b.kf.key] = b.get(); });
+    var send = $('kf-send'); send.disabled = true; send.lastChild.textContent = 'กำลังสร้าง PDF…';
+    kfMsg('kf-wait', '', 'กำลังบันทึกข้อมูลและสร้างไฟล์ PDF โปรดรอสักครู่ (ประมาณ 5–15 วินาที)');
+    call('createPdf', [data], function (r) {
+      var bytes = atob(r.base64), arr = new Uint8Array(bytes.length);
+      for (var i = 0; i < bytes.length; i++) arr[i] = bytes.charCodeAt(i);
+      var url = URL.createObjectURL(new Blob([arr], { type: 'application/pdf' }));
+      var a = el('a'); a.href = url; a.download = r.name; document.body.appendChild(a); a.click(); a.remove();
+      var sp = kfMsg('kf-done', 'i-check', '');
+      sp.appendChild(el('b', null, 'บันทึกเรียบร้อยแล้ว ')); txt(sp, 'ไฟล์ PDF กำลังดาวน์โหลด ถ้าไฟล์ไม่ดาวน์โหลดเอง ');
+      var l = el('a', null, 'กดที่นี่'); l.href = url; l.download = r.name; sp.appendChild(l);
+      txt(sp, ' จากนั้นนำไฟล์ไปแนบในโฟลเดอร์เก็บหลักฐานของคุณ');
+      toast('บันทึกความรู้เรียบร้อยแล้ว', 'i-check');
+      send.disabled = false; kfRefresh();
+    }, function (e) {
+      kfMsg('error', 'i-alert', 'เกิดข้อผิดพลาด: ' + (e && e.message ? e.message : e));
+      send.disabled = false; kfRefresh();
+    });
+  }
+  // ===== ป็อปอัพส่งสำเร็จ + พลุ =====
+  function closeCelebrate() { $('celebrate').classList.add('hidden'); }
+  $('cb-close').addEventListener('click', closeCelebrate);
+  $('cb-courses').addEventListener('click', function () { closeCelebrate(); go('courses'); });
+  $('celebrate').addEventListener('click', function (e) { if (e.target === this) closeCelebrate(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeCelebrate(); });
+  $('cb-form').addEventListener('click', openKnowledge);
+  function celebrate(res) {
+    var name = res.name;
+    $('cb-text').textContent = 'ขอบคุณคุณ' + name + ' ที่ช่วยตอบแบบสำรวจ';
+    var sk = $('cb-skills'); clear(sk);
+    (res.skills || []).forEach(function (l, i) { sk.appendChild(el('span', i === 0 ? 'must' : '', splitEn(l)[0])); });
+    var ev = $('cb-evidence');
+    if (res.evidenceUrl && /^https:\/\//.test(res.evidenceUrl)) { ev.href = res.evidenceUrl; ev.classList.remove('hidden'); } else ev.classList.add('hidden');
+    $('cb-form').lastChild.textContent = 'แบบฟอร์มบันทึกความรู้';
+    $('celebrate').classList.remove('hidden'); $('cb-close').focus();
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    fireworks(2600);
+  }
+  function fireworks(ms) {
+    var cv = $('fx'), ctx = cv.getContext && cv.getContext('2d'); if (!ctx) return;
+    var dpr = window.devicePixelRatio || 1, W = window.innerWidth, H = window.innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); cv.classList.remove('hidden');
+    var COLORS = ['#f43f5e', '#f59e0b', '#10b981', '#3b82f6', '#a855f7', '#eab308', '#06b6d4'];
+    var parts = [], start = performance.now(), nextBurst = 0;
+    function burst() {
+      var x = W * (0.15 + Math.random() * 0.7), y = H * (0.12 + Math.random() * 0.35), c = COLORS[Math.floor(Math.random() * COLORS.length)];
+      for (var i = 0; i < 70; i++) {
+        var a = Math.PI * 2 * i / 70, v = 2.2 + Math.random() * 3.2;
+        parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, c: Math.random() < .3 ? '#fff7d6' : c, r: 2 + Math.random() * 1.6 });
+      }
+    }
+    function frame(t) {
+      var el2 = t - start;
+      if (el2 < ms && t >= nextBurst) { burst(); nextBurst = t + 260 + Math.random() * 220; }
+      ctx.clearRect(0, 0, W, H);
+      parts.forEach(function (p) {
+        p.vy += 0.05; p.vx *= 0.985; p.vy *= 0.985; p.x += p.vx; p.y += p.vy; p.life -= 0.012;
+        if (p.life <= 0) return;
+        ctx.globalAlpha = Math.max(p.life, 0); ctx.fillStyle = p.c;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      });
+      parts = parts.filter(function (p) { return p.life > 0; });
+      ctx.globalAlpha = 1;
+      if (el2 < ms || parts.length) requestAnimationFrame(frame);
+      else { ctx.clearRect(0, 0, W, H); cv.classList.add('hidden'); }
+    }
+    requestAnimationFrame(frame);
+  }
+  $('done-again').addEventListener('click', function () { state.person = null; buildPicker($('reg-picker'), choosePerson); showStep(1); });
+
+  function renderGate(container, purpose) {
+    clear(container);
+    var card = el('div', 'card gate fade'), head = el('div', 'card-head'), lb = el('span', 'lock-big'); lb.appendChild(icon('i-lock')); head.appendChild(lb);
+    var w = el('div'); w.appendChild(el('h2', null, 'เลือกชื่อของคุณเพื่อ' + purpose));
+    w.appendChild(el('p', 'hint', 'เปิดให้เข้าดูเมื่อเลือกทักษะเสร็จเรียบร้อยแล้ว (ผู้ดูแลระบบแตะ "ผู้ดูแลระบบ (Admin)" แล้วกรอกรหัส)'));
+    head.appendChild(w); card.appendChild(head);
+    var picker = el('div'); card.appendChild(picker); var msg = el('div'); msg.style.marginTop = '14px'; card.appendChild(msg); container.appendChild(card);
+    if (!state.init) { loading(picker, 'กำลังโหลดรายชื่อ…'); return; }
+    buildPicker(picker, function (p) {
+      clear(msg);
+      if (isRegistered(p.name)) { setMe(p.name); go(currentPage); return; }
+      var n = el('div', 'notice'); n.appendChild(icon('i-info')); n.appendChild(el('span', null, 'คุณ' + p.name + ' ยังไม่ได้เลือกทักษะ กรุณาเลือกทักษะก่อนเพื่อปลดล็อกหน้านี้')); msg.appendChild(n);
+      var b = el('button', 'btn'); b.type = 'button'; b.appendChild(icon('i-hand')); txt(b, 'ไปหน้าเลือกทักษะ'); b.appendChild(icon('i-arrow'));
+      b.addEventListener('click', function () { go('register'); choosePerson(p); }); msg.appendChild(b);
+    });
+  }
+
+  // ===== หน้า 2: หลักสูตร =====
+  function showCourses() {
+    if (!unlocked()) { $('course-main').classList.add('hidden'); renderGate($('course-gate'), 'ดูหลักสูตรแนะนำ'); return; }
+    clear($('course-gate')); $('course-main').classList.remove('hidden');
+    if (state.courses) { renderCourseView(); return; }
+    loading($('course-view'), 'กำลังโหลดหลักสูตรแนะนำ…');
+    call('getCourses', [], function (d) { state.courses = d; renderCourseView(); }, function (e) { showError($('course-view'), e); });
+  }
+  function renderCourseView() {
+    if (state.courseSkill < 0) return renderSkillTiles();
+    renderSkillDetail(state.courses[state.courseSkill]);
+  }
+  function skillTile(s, i, mine) {
+    var b = el('button', 'skill-tile' + (mine ? ' mine' : '')); b.type = 'button';
+    if (mine) { var mt = el('span', 'mine-tag'); mt.appendChild(icon('i-star')); txt(mt, 'ทักษะของคุณ'); b.appendChild(mt); }
+    b.appendChild(skillIcon(s.tab, s.mandatory)); b.appendChild(el('span', 't', splitEn(s.label)[0]));
+    b.appendChild(el('span', 'cats', s.categories.map(function (c) { return c.name; }).join(' · ')));
+    var foot = el('span', 'foot'), cp = el('span', 'count-pill'); cp.appendChild(icon('i-book')); txt(cp, s.total + ' หลักสูตร'); foot.appendChild(cp);
+    var ga = el('span', 'go-arrow'); ga.appendChild(icon('i-arrow')); foot.appendChild(ga); b.appendChild(foot);
+    b.addEventListener('click', function () { state.courseSkill = i; state.courseCat = ''; state.courseLevel = ''; renderCourseView(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    return b;
+  }
+  function renderSkillTiles() {
+    var box = $('course-view'); clear(box);
+    var mySkills = state.admin ? [] : (state.init.registered[state.me] || []), idx = skillIndex(), tabPos = {}, mine = [];
+    state.courses.forEach(function (s, i) { tabPos[s.tab] = i; });
+    mySkills.forEach(function (l) {
+      var s = idx[l]; if (!s || tabPos[s.tab] == null) return;
+      var course = state.courses[tabPos[s.tab]], n = course.total;
+      if (s.cat) { var c = course.categories.filter(function (x) { return x.name === s.cat; })[0]; n = c ? c.courses.length : 0; }
+      if (n) mine.push({ label: l, tab: s.tab, cat: s.cat, mandatory: s.mandatory, group: s.group, n: n, i: tabPos[s.tab] });
+    });
+    function head(ic, title, hint) {
+      var t = el('div', 'sec-title'), hi = el('span', 'head-ico'); hi.appendChild(icon(ic)); t.appendChild(hi);
+      var w = el('div'); w.appendChild(el('h2', null, title)); w.appendChild(el('p', 'hint', hint)); t.appendChild(w); box.appendChild(t);
+      var grid = el('div', 'tiles-skill fade'); box.appendChild(grid); return grid;
+    }
+    if (mine.length) {
+      var g1 = head('i-star', 'หลักสูตรแนะนำสำหรับคุณ', 'คัดตามทักษะที่คุณ' + state.me + ' เลือกไว้ แตะการ์ดเพื่อดูรายละเอียด');
+      mine.forEach(function (m) {
+        var b = el('button', 'skill-tile mine'); b.type = 'button';
+        var mt = el('span', 'mine-tag'); mt.appendChild(icon('i-star')); txt(mt, 'ทักษะของคุณ'); b.appendChild(mt);
+        b.appendChild(skillIcon(m.tab, m.mandatory)); b.appendChild(el('span', 't', splitEn(m.label)[0]));
+        b.appendChild(el('span', 'cats', m.mandatory ? 'ทักษะบังคับ' : m.group));
+        var foot = el('span', 'foot'), cp = el('span', 'count-pill'); cp.appendChild(icon('i-book')); txt(cp, m.n + ' หลักสูตร'); foot.appendChild(cp);
+        var ga = el('span', 'go-arrow'); ga.appendChild(icon('i-arrow')); foot.appendChild(ga); b.appendChild(foot);
+        b.addEventListener('click', function () { state.courseSkill = m.i; state.courseCat = m.cat; state.courseLevel = ''; renderCourseView(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+        g1.appendChild(b);
+      });
+    }
+    var other = mySkills.filter(function (s) { return s.indexOf(otherPrefix()) === 0; })[0];
+    if (other) { var e = el('div', 'empty'); e.style.marginBottom = '22px'; e.appendChild(icon('i-pencil')); e.appendChild(el('span', null, '"' + other + '" — ทีม HRD จะจัดหาหลักสูตรที่เหมาะสมและแจ้งให้ทราบต่อไป')); box.appendChild(e); }
+    if (state.courses.length) {
+      var g2 = head('i-layers', 'หลักสูตรแนะนำทั้งหมด', 'เลือกดูหลักสูตรออนไลน์ตามหมวดทักษะ');
+      state.courses.forEach(function (s, i) { g2.appendChild(skillTile(s, i, false)); });
+    } else { var n = el('div', 'empty'); n.appendChild(icon('i-info')); n.appendChild(el('span', null, 'ยังไม่มีหลักสูตรที่ระบุว่า "แนะนำ" ในฐานข้อมูล')); box.appendChild(n); }
+  }
+
+  function renderSkillDetail(s) {
+    var box = $('course-view'); clear(box);
+    var wrap = el('div', 'fade'), crumb = el('div', 'crumb');
+    var back = el('button', 'btn-text'); back.type = 'button'; back.appendChild(icon('i-back')); txt(back, 'กลับหน้ารวม');
+    back.addEventListener('click', function () { state.courseSkill = -1; state.courseCat = ''; state.courseLevel = ''; renderCourseView(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    crumb.appendChild(back); crumb.appendChild(skillIcon(s.tab, s.mandatory));
+    var hd = el('div'); hd.appendChild(el('h2', null, splitEn(s.label)[0])); hd.appendChild(el('p', 'hint', s.total + ' หลักสูตรแนะนำ')); crumb.appendChild(hd); wrap.appendChild(crumb);
+
+    var levelCounts = {}, levelOrder = [], civilCount = 0;
+    s.categories.forEach(function (cat) {
+      if (state.courseCat && cat.name !== state.courseCat) return;
+      cat.courses.forEach(function (c) {
+        if (isCivilOnly(c)) civilCount++;
+        var lv = normLevel(c.level); if (!lv) return;
+        if (!levelCounts[lv]) { levelCounts[lv] = 0; levelOrder.push(lv); }
+        levelCounts[lv]++;
+      });
+    });
+    var lvRank = { Beginner: 1, Intermediate: 2, Advanced: 3 };
+    levelOrder.sort(function (a, b) { return (lvRank[a] || 9) - (lvRank[b] || 9); });
+    if (state.courseLevel && !levelCounts[state.courseLevel]) state.courseLevel = '';
+
+    if (s.categories.length > 1 || levelOrder.length > 0) {
+      var fb = el('div', 'filter-bar');
+      if (s.categories.length > 1) {
+        var r1 = el('div', 'filter-row'); r1.appendChild(el('span', 'filter-lbl', 'หมวด:'));
+        [{ name: '', label: 'ทั้งหมด', n: s.total }].concat(s.categories.map(function (c) { return { name: c.name, label: c.name, n: c.courses.length }; })).forEach(function (c) {
+          var b = el('button', 'chip'); b.type = 'button'; b.setAttribute('aria-pressed', state.courseCat === c.name ? 'true' : 'false');
+          txt(b, c.label); b.appendChild(el('span', 'cnt', String(c.n)));
+          b.addEventListener('click', function () { state.courseCat = c.name; state.courseLevel = ''; renderCourseView(); }); r1.appendChild(b);
+        });
+        fb.appendChild(r1);
+      }
+      if (levelOrder.length > 0) {
+        var r2 = el('div', 'filter-row'); r2.appendChild(el('span', 'filter-lbl', 'ระดับ:'));
+        var totalInView = s.categories.reduce(function (acc, cat) { return acc + (!state.courseCat || cat.name === state.courseCat ? cat.courses.length : 0); }, 0);
+        var allLv = el('button', 'chip'); allLv.type = 'button'; allLv.setAttribute('aria-pressed', !state.courseLevel ? 'true' : 'false');
+        txt(allLv, 'ทุกระดับ'); allLv.appendChild(el('span', 'cnt', String(totalInView)));
+        allLv.addEventListener('click', function () { state.courseLevel = ''; renderCourseView(); }); r2.appendChild(allLv);
+        levelOrder.forEach(function (lv) {
+          var b = el('button', 'chip ' + levelClass(lv)); b.type = 'button'; b.setAttribute('aria-pressed', state.courseLevel === lv ? 'true' : 'false');
+          if (LEVEL_TH[lv]) b.appendChild(el('span', 'dot')); txt(b, LEVEL_TH[lv] || lv); b.appendChild(el('span', 'cnt', String(levelCounts[lv])));
+          b.addEventListener('click', function () { state.courseLevel = lv; renderCourseView(); }); r2.appendChild(b);
+        });
+        fb.appendChild(r2);
+      }
+      wrap.appendChild(fb);
+    }
+
+    if (false) {
+      var cc = el('div', 'civil-callout'), ci = el('span', 'cc-ico'); ci.appendChild(icon('i-star')); cc.appendChild(ci);
+      var cb = el('div', 'cc-body');
+      cb.appendChild(el('b', null, 'แนะนำเป็นพิเศษสำหรับข้าราชการ (' + civilCount + ' หลักสูตร)'));
+      cb.appendChild(el('span', null, 'หลักสูตรที่มีป้าย "แนะนำให้เรียน" สีทองด้านบน เป็นหลักสูตรเฉพาะข้าราชการ แนะนำให้ลงทะเบียนเรียนก่อนครับ'));
+      cc.appendChild(cb); wrap.appendChild(cc);
+    }
+
+    var shownAny = 0;
+    s.categories.forEach(function (cat) {
+      if (state.courseCat && cat.name !== state.courseCat) return;
+      var list = cat.courses.filter(function (c) { return !state.courseLevel || normLevel(c.level) === state.courseLevel; });
+      if (!list.length) return;
+      shownAny++;
+      list = list.slice().sort(function (a, b) { return (isCivilOnly(b) ? 1 : 0) - (isCivilOnly(a) ? 1 : 0); });
+      wrap.appendChild(catTitle(cat.name, list.length));
+      var grid = el('div', 'courses'); list.forEach(function (c) { grid.appendChild(courseCard(c, cat.name)); }); wrap.appendChild(grid);
+    });
+    if (!shownAny) { var em = el('div', 'empty'); em.appendChild(icon('i-info')); em.appendChild(el('span', null, 'ไม่พบหลักสูตรในระดับที่เลือก')); wrap.appendChild(em); }
+    box.appendChild(wrap);
+  }
+  function catTitle(name, n) { var h = el('div', 'cat-title'); h.appendChild(icon('i-layers')); txt(h, name); h.appendChild(el('span', 'cnt', String(n))); return h; }
+  function renderSearch(q) {
+    var box = $('course-view'); clear(box); var shown = 0;
+    state.courses.forEach(function (s) {
+      s.categories.forEach(function (cat) {
+        var items = cat.courses.filter(function (c) {
+          return c.name.toLowerCase().indexOf(q) >= 0 || c.provider.toLowerCase().indexOf(q) >= 0 || cat.name.toLowerCase().indexOf(q) >= 0 || s.label.toLowerCase().indexOf(q) >= 0 || normLevel(c.level).toLowerCase().indexOf(q) >= 0;
+        });
+        if (!items.length) return;
+        items.sort(function (a, b) { return (isCivilOnly(b) ? 1 : 0) - (isCivilOnly(a) ? 1 : 0); });
+        box.appendChild(catTitle(s.label + ' › ' + cat.name, items.length));
+        var grid = el('div', 'courses'); items.forEach(function (c) { grid.appendChild(courseCard(c, cat.name)); shown++; }); box.appendChild(grid);
+      });
+    });
+    if (!shown) { var n = el('div', 'empty'); n.appendChild(icon('i-search')); n.appendChild(el('span', null, 'ไม่พบหลักสูตรที่ตรงกับ "' + q + '"')); box.appendChild(n); }
+  }
+
+  function courseCard(c, catName) {
+    var civil = isCivilOnly(c), d = el('div', 'course' + (civil ? ' civil-rec' : ''));
+    if (civil) { var pop = el('span', 'rec-popup'); pop.appendChild(icon('i-star')); txt(pop, 'แนะนำ'); d.appendChild(pop); }
+    d.appendChild(el('div', 't', c.name));
+    var meta = el('div', 'meta');
+    function m(ic, t) { if (!t) return; var s = el('span'); s.appendChild(icon(ic)); s.appendChild(el('span', null, t)); meta.appendChild(s); }
+    m('i-building', c.provider); m('i-layers', catName); d.appendChild(meta);
+    var pills = el('div', 'pills');
+    function p(cls, ic, t) { var s = el('span', 'pill ' + cls); s.appendChild(icon(ic)); txt(s, t); pills.appendChild(s); }
+    var lv = normLevel(c.level); if (lv) p(levelClass(lv), 'i-signal', 'ระดับ' + levelText(lv));
+    if (c.cert && c.cert.indexOf('มี') === 0) p('cert', 'i-award', c.cert);
+    if (pills.childNodes.length) d.appendChild(pills);
+    if (c.about) {
+      var det = el('details'), sm = el('summary'); sm.appendChild(icon('i-info')); txt(sm, 'เกี่ยวกับหลักสูตร'); sm.appendChild(icon('i-down', 'dn'));
+      det.appendChild(sm); det.appendChild(el('p', null, c.about)); d.appendChild(det);
+    }
+    if (c.link) { var a = el('a', 'btn sm'); a.href = c.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; txt(a, 'เปิดหลักสูตร'); a.appendChild(icon('i-ext')); d.appendChild(a); }
+    return d;
+  }
+
+  // ===== หน้า 3: แดชบอร์ด =====
+  function showDashboard() {
+    if (!unlocked()) { $('dash-body').classList.add('hidden'); renderGate($('dash-gate'), 'ดูแดชบอร์ดภาพรวม'); return; }
+    clear($('dash-gate')); $('dash-body').classList.remove('hidden');
+    if (state.dash) renderDashboard(); else loading($('dash-body'), 'กำลังโหลดข้อมูลแดชบอร์ด…');
+    call('getDashboard', [], function (d) { state.dash = d; renderDashboard(); }, function (e) { showError($('dash-body'), e); });
+  }
+  function kpi(ic, bg, fg, v, l, onClick) {
+    var t = el(onClick ? 'button' : 'div', 'kpi' + (onClick ? ' clickable' : ''));
+    if (onClick) { t.type = 'button'; t.addEventListener('click', onClick); }
+    var i = el('span', 'ico'); i.style.background = bg; i.style.color = fg; i.appendChild(icon(ic)); t.appendChild(i);
+    var w = el('div'); w.appendChild(el('div', 'v', v)); w.appendChild(el('div', 'l', l)); t.appendChild(w); return t;
+  }
+  function smallBtn(ic, text, cls) { var b = el('button', 'btn sm light ' + (cls || '')); b.type = 'button'; b.appendChild(icon(ic)); txt(b, text); return b; }
+  function cardHead(ic, title, hint) {
+    var h = el('div', 'card-head'), hi = el('span', 'head-ico'); hi.appendChild(icon(ic)); h.appendChild(hi);
+    var w = el('div'); w.appendChild(el('h2', null, title)); if (hint) w.appendChild(el('p', 'hint', hint)); h.appendChild(w); return h;
+  }
+  function legendButtons(onPick) {
+    var lg = el('div', 'legend');
+    [['ok', 'i-check', 'ตอบแล้ว', 'done'], ['no', 'i-x', 'ยังไม่ตอบ', 'todo']].forEach(function (x) {
+      var b = el('button', 'legend-btn'); b.type = 'button';
+      var sw = el('span', 'sw ' + x[0]); sw.appendChild(icon(x[1])); b.appendChild(sw); txt(b, x[2]);
+      b.addEventListener('click', function () { onPick(x[3]); }); lg.appendChild(b);
+    });
+    return lg;
+  }
+  function renderSkillTags(skills) {
+    if (!skills || !skills.length) return el('span', 'ans-none', 'ยังไม่ตอบ');
+    var wrap = el('div', 'ans-tags'), mandLabel = state.init ? state.init.mandatory.label : 'ทักษะดิจิทัล', oPref = state.init ? otherPrefix() : 'อื่นๆ:';
+    skills.forEach(function (s) {
+      var isMand = s === mandLabel || s.indexOf('ทักษะดิจิทัล') === 0, isOther = s.indexOf(oPref) === 0;
+      var tag = el('span', 'ans-tag' + (isMand ? ' must' : isOther ? ' other' : '')); if (isMand) tag.appendChild(icon('i-lock'));
+      txt(tag, splitEn(s)[0]); wrap.appendChild(tag);
+    });
+    return wrap;
+  }
+  function openDashModal(title, people, initialFilter, showGroup) {
+    var filter = initialFilter || 'all', allSorted = showGroup ? people.slice() : sortPeople(people);
+    var doneCount = allSorted.filter(function (p) { return p.done; }).length, todoCount = allSorted.length - doneCount;
+    $('dm-title').textContent = title;
+    $('dm-sub').textContent = 'ทั้งหมด ' + allSorted.length + ' คน · ตอบแล้ว ' + doneCount + ' คน · ยังไม่ตอบ ' + todoCount + ' คน';
+    function draw() {
+      var ctrls = $('dm-controls'); clear(ctrls); var pg = el('div', 'pill-group');
+      [{ k: 'all', label: 'ทั้งหมด (' + allSorted.length + ')', cls: '' }, { k: 'todo', label: 'ยังไม่ตอบ (' + todoCount + ')', cls: 'rose' }, { k: 'done', label: 'ตอบแล้ว (' + doneCount + ')', cls: 'green' }].forEach(function (it) {
+        var b = el('button', 'f-pill ' + it.cls); b.type = 'button'; b.setAttribute('aria-pressed', filter === it.k ? 'true' : 'false'); b.textContent = it.label;
+        b.addEventListener('click', function () { filter = it.k; draw(); }); pg.appendChild(b);
+      });
+      ctrls.appendChild(pg);
+      var list = allSorted.filter(function (p) { return filter === 'todo' ? !p.done : filter === 'done' ? p.done : true; });
+      var cp = smallBtn('i-copy', 'คัดลอกรายชื่อชุดนี้'); cp.style.marginLeft = 'auto';
+      cp.addEventListener('click', function () {
+        var lm = { all: 'ทั้งหมด', todo: 'ยังไม่ตอบ', done: 'ตอบแล้ว' };
+        copyText(shortListText(title + ' (' + lm[filter] + ' ' + list.length + ' คน)' + (filter === 'all' ? ' ✓ = ตอบแล้ว' : ''), list, filter === 'all'));
+      });
+      ctrls.appendChild(cp);
+      var body = $('dm-body'); clear(body);
+      if (!list.length) { var em = el('div', 'empty'); em.appendChild(icon('i-check')); em.appendChild(el('span', null, filter === 'todo' ? 'ทุกคนตอบครบแล้ว' : 'ไม่มีรายชื่อในสถานะนี้')); body.appendChild(em); return; }
+      var wrap = el('div', 'dm-list');
+      list.forEach(function (p) {
+        var row = el('div', 'dm-row'); row.appendChild(el('span', 'avatar', initials(p.name)));
+        var info = el('div', 'dm-info'), nm = el('div', 'dm-name'); nm.appendChild(el('span', null, p.name));
+        var lb = leadBadge(p); if (lb) nm.appendChild(lb); info.appendChild(nm);
+        var sp = [p.position]; if (p.role) sp.push(p.role); if (showGroup) sp.push(p.group); info.appendChild(el('div', 'dm-sub', sp.join(' · '))); row.appendChild(info);
+        var st = el('span', 'status ' + (p.done ? 'ok' : 'no')); st.appendChild(icon(p.done ? 'i-check' : 'i-x')); txt(st, p.done ? 'ตอบแล้ว' : 'ยังไม่ตอบ'); row.appendChild(st);
+        if (p.done && p.skills && p.skills.length) { var sk = el('div', 'dm-skills'); sk.appendChild(renderSkillTags(p.skills)); row.appendChild(sk); }
+        wrap.appendChild(row);
+      });
+      body.appendChild(wrap);
+    }
+    draw(); $('dash-modal').classList.remove('hidden');
+  }
+  function donut(done, total, onPick) {
+    var NS = 'http://www.w3.org/2000/svg', r = 78, C = 2 * Math.PI * r, wrap = el('div', 'donut');
+    var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 200 200');
+    function arc(color, len, offset, tipText, fk) {
+      var c = document.createElementNS(NS, 'circle'); c.setAttribute('class', 'arc-btn');
+      c.setAttribute('cx', 100); c.setAttribute('cy', 100); c.setAttribute('r', r);
+      c.setAttribute('fill', 'none'); c.setAttribute('stroke', color); c.setAttribute('stroke-width', 24);
+      c.setAttribute('stroke-dasharray', Math.max(len, 0) + ' ' + C); c.setAttribute('stroke-dashoffset', -offset);
+      c.addEventListener('click', function () { onPick(fk); }); svg.appendChild(c); attachTip(c, tipText + ' (คลิกเพื่อดูรายชื่อ)');
+    }
+    var gap = done && done < total ? 3 : 0, doneLen = total ? C * done / total : 0;
+    if (total === 0) arc('#e2e8f0', C, 0, 'ยังไม่มีข้อมูล', 'all');
+    if (done) arc('#10b981', doneLen - gap, 0, 'ตอบแล้ว ' + done + ' คน', 'done');
+    if (total - done) arc('#f43f5e', C - doneLen - gap, doneLen, 'ยังไม่ตอบ ' + (total - done) + ' คน', 'todo');
+    wrap.appendChild(svg);
+    var center = el('div', 'center'), inner = el('div');
+    inner.appendChild(el('b', null, (total ? Math.round(done * 100 / total) : 0) + '%'));
+    inner.appendChild(el('span', null, 'ตอบแล้ว ' + done + '/' + total + ' คน'));
+    inner.appendChild(el('small', null, 'คลิกดูรายชื่อ'));
+    center.appendChild(inner); center.addEventListener('click', function () { onPick('all'); }); wrap.appendChild(center); return wrap;
+  }
+  function copyText(text) {
+    function done() { toast('คัดลอกรายชื่อแล้ว นำไปวางในไลน์ได้เลย', 'i-copy'); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done); });
+    else fallbackCopy(text, done);
+  }
+  function fallbackCopy(text, done) {
+    var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { toast('ไม่สามารถคัดลอกได้', 'i-alert'); }
+    document.body.removeChild(ta);
+  }
+
+  function renderDashboard() {
+    var d = state.dash, body = $('dash-body'); clear(body);
+    var up = $('dash-updated'); clear(up); txt(up, 'อัปเดตล่าสุด ' + d.updated + ' น. · เฉพาะข้าราชการที่ยังปฏิบัติงานอยู่');
+    var pct = d.total ? Math.round(d.done * 100 / d.total) : 0, allPeople = [];
+    d.groups.forEach(function (g) {
+      sortPeople(g.people).forEach(function (p) { allPeople.push({ name: p.name, position: p.position, role: p.role, rank: p.rank, group: p.group || g.group, done: p.done, time: p.time, skills: p.skills || [] }); });
+    });
+
+    var kpis = el('div', 'kpis fade');
+    kpis.appendChild(kpi('i-users', '#eff6ff', '#2563eb', d.total, 'ข้าราชการทั้งหมด (คน)', function () { openDashModal('ภาพรวมทั้งกอง', allPeople, 'all', true); }));
+    kpis.appendChild(kpi('i-check', '#ecfdf5', '#059669', d.done, 'ตอบแล้ว (คน)', function () { openDashModal('ภาพรวมทั้งกอง', allPeople, 'done', true); }));
+    kpis.appendChild(kpi('i-x', '#fff1f2', '#e11d48', d.total - d.done, 'ยังไม่ตอบ (คน)', function () { openDashModal('ภาพรวมทั้งกอง', allPeople, 'todo', true); }));
+    kpis.appendChild(kpi('i-pie', '#f0f9ff', '#0284c7', pct + '%', 'ความคืบหน้ารวม'));
+    body.appendChild(kpis);
+
+    var grid = el('div', 'dash-grid fade'), c1 = el('div', 'card');
+    c1.appendChild(cardHead('i-pie', 'ภาพรวมทั้งกอง', 'คลิกที่กราฟหรือป้ายด้านล่างเพื่อดูรายชื่อ'));
+    var dw = el('div', 'donut-wrap');
+    dw.appendChild(donut(d.done, d.total, function (f) { openDashModal('ภาพรวมทั้งกอง', allPeople, f, true); }));
+    dw.appendChild(legendButtons(function (f) { openDashModal('ภาพรวมทั้งกอง', allPeople, f, true); }));
+    c1.appendChild(dw); grid.appendChild(c1);
+
+    var c2 = el('div', 'card');
+    c2.appendChild(cardHead('i-chart', 'ความคืบหน้ารายกลุ่ม', 'คลิกที่แท่งสีเขียว / สีแดง หรือชื่อกลุ่มเพื่อดูรายชื่อผู้ตอบและยังไม่ตอบ'));
+    c2.appendChild(legendButtons(function (f) { openDashModal('ภาพรวมทั้งกอง', allPeople, f, true); }));
+    var maxG = Math.max.apply(null, d.groups.map(function (g) { return g.total; }).concat([1])), gc = el('div', 'gchart');
+    d.groups.forEach(function (g) {
+      var row = el('div', 'grow-row');
+      var gl = el('button', 'gl-btn', g.group); gl.type = 'button'; gl.addEventListener('click', function () { openDashModal(g.group, g.people, 'all', false); }); row.appendChild(gl);
+      var stack = el('div', 'stack'); stack.style.width = Math.max(g.total / maxG * 100, 10) + '%';
+      if (g.done) { var a = el('button', 'ok', String(g.done)); a.type = 'button'; a.style.flex = g.done; a.addEventListener('click', function () { openDashModal(g.group, g.people, 'done', false); }); attachTip(a, g.group + ': ตอบแล้ว ' + g.done + ' คน (คลิกดูรายชื่อ)'); stack.appendChild(a); }
+      if (g.total - g.done) { var b = el('button', 'no', String(g.total - g.done)); b.type = 'button'; b.style.flex = g.total - g.done; b.addEventListener('click', function () { openDashModal(g.group, g.people, 'todo', false); }); attachTip(b, g.group + ': ยังไม่ตอบ ' + (g.total - g.done) + ' คน (คลิกดูรายชื่อ)'); stack.appendChild(b); }
+      var ws = el('div'); ws.appendChild(stack); row.appendChild(ws);
+      var gv = el('button', 'gv-btn', g.done + '/' + g.total); gv.type = 'button'; gv.addEventListener('click', function () { openDashModal(g.group, g.people, 'all', false); }); row.appendChild(gv);
+      gc.appendChild(row);
+    });
+    c2.appendChild(gc); grid.appendChild(c2); body.appendChild(grid);
+
+    if (d.popular && d.popular.length) {
+      var pc = el('div', 'card fade'); pc.appendChild(cardHead('i-star', 'ทักษะยอดนิยมที่มีผู้เลือก', 'จัดอันดับตามจำนวนบุคลากรที่เลือกพัฒนา'));
+      var maxC = d.popular[0].count, idx = state.init ? skillIndex() : {}, pgrid = el('div', 'pop-grid');
+      d.popular.forEach(function (p) {
+        var r = el('div', 'hbar'), gl = el('span', 'gl'), si = idx[p.skill];
+        gl.appendChild(skillIcon(si ? si.tab : 'อื่นๆ', si && si.mandatory)); gl.appendChild(el('span', null, splitEn(p.skill)[0])); r.appendChild(gl);
+        var tr = el('div', 'track'), f = el('div', 'fill'); f.style.width = (p.count / maxC * 100) + '%'; tr.appendChild(f); r.appendChild(tr);
+        attachTip(f, p.skill + ': ' + p.count + ' คน'); r.appendChild(el('b', null, p.count + ' คน')); pgrid.appendChild(r);
+      });
+      pc.appendChild(pgrid); body.appendChild(pc);
+    }
+
+    var panel = el('div', 'card fade'), pHead = el('div', 'dash-panel-head'), pTitle = el('div', 'card-head'); pTitle.style.marginBottom = '0';
+    var hi = el('span', 'head-ico'); hi.appendChild(icon('i-table')); pTitle.appendChild(hi);
+    var tw = el('div'); tw.appendChild(el('h2', null, 'สถานะการตอบและรายละเอียดทักษะที่เลือก')); tw.appendChild(el('p', 'hint', 'แสดงรายชื่อ สถานะการตอบ และทักษะที่แต่ละคนเลือกไว้ครบในหน้าเดียว')); pTitle.appendChild(tw); pHead.appendChild(pTitle);
+
+    var actRow = el('div', 'pill-group'), cpBtn = smallBtn('i-copy', 'คัดลอกรายชื่อที่ยังไม่ตอบ');
+    cpBtn.addEventListener('click', function () {
+      var todo = [];
+      d.groups.forEach(function (g) { sortPeople(g.people).forEach(function (p) { if (!p.done) todo.push({ name: p.name, position: p.position, role: p.role, group: p.group || g.group, done: false }); }); });
+      copyText(shortListText('รายชื่อผู้ที่ยังไม่ได้เลือกทักษะ IDP (' + todo.length + ' คน)', todo, false));
+    });
+    var refBtn = smallBtn('i-refresh', 'รีเฟรช'); refBtn.addEventListener('click', function () { state.dash = null; showDashboard(); });
+    actRow.appendChild(cpBtn); actRow.appendChild(refBtn); pHead.appendChild(actRow); panel.appendChild(pHead);
+
+    var ctrls = el('div', 'dash-controls'), sw = el('div', 'select-wrap ctrl-search'); sw.appendChild(icon('i-search', 'lead-i'));
+    var sInp = el('input'); sInp.type = 'search'; sInp.value = state.dashQuery; sInp.placeholder = 'ค้นหาชื่อ ตำแหน่ง กลุ่ม หรือชื่อทักษะ...';
+    sInp.addEventListener('input', function () { state.dashQuery = sInp.value; renderTable(); }); sw.appendChild(sInp); ctrls.appendChild(sw);
+
+    var gw = el('div', 'select-wrap ctrl-group'); gw.appendChild(icon('i-building', 'lead-i'));
+    var gSel = el('select', 'ctrl'), optAll = el('option', null, 'ทุกกลุ่ม / ฝ่าย (' + d.total + ' คน)'); optAll.value = ''; gSel.appendChild(optAll);
+    d.groups.forEach(function (g) { var o = el('option', null, g.group + ' (' + g.done + '/' + g.total + ')'); o.value = g.group; if (state.dashGroup === g.group) o.selected = true; gSel.appendChild(o); });
+    gSel.addEventListener('change', function () { state.dashGroup = gSel.value; renderTable(); }); gw.appendChild(gSel); gw.appendChild(icon('i-down', 'chev-i')); ctrls.appendChild(gw);
+
+    var stGroup = el('div', 'pill-group');
+    [{ k: 'all', label: 'ทั้งหมด (' + d.total + ')', cls: '' }, { k: 'todo', label: 'ยังไม่ตอบ (' + (d.total - d.done) + ')', cls: 'rose' }, { k: 'done', label: 'ตอบแล้ว (' + d.done + ')', cls: 'green' }].forEach(function (it) {
+      var b = el('button', 'f-pill ' + it.cls); b.type = 'button'; b.dataset.st = it.k; b.textContent = it.label;
+      b.addEventListener('click', function () { state.dashStatus = it.k; syncBtns(); renderTable(); }); stGroup.appendChild(b);
+    });
+    ctrls.appendChild(stGroup); panel.appendChild(ctrls);
+
+    var subBar = el('div', 'dash-controls'), lbl = el('span', 'hint', 'รูปแบบการเรียง:'); lbl.style.fontWeight = '600'; lbl.style.color = 'var(--text-2)'; subBar.appendChild(lbl);
+    [{ k: 'group', ic: 'i-building', label: 'เรียงตามกลุ่ม / ฝ่าย' }, { k: 'name', ic: 'i-users', label: 'เรียงตามรายชื่อ (ก–ฮ)' }].forEach(function (m) {
+      var b = el('button', 'f-pill'); b.type = 'button'; b.dataset.mode = m.k; b.appendChild(icon(m.ic)); txt(b, m.label);
+      b.addEventListener('click', function () { state.dashMode = m.k; syncBtns(); renderTable(); }); subBar.appendChild(b);
+    });
+    panel.appendChild(subBar);
+    var content = el('div'); panel.appendChild(content); body.appendChild(panel);
+
+    function syncBtns() {
+      stGroup.querySelectorAll('.f-pill').forEach(function (b) { b.setAttribute('aria-pressed', state.dashStatus === b.dataset.st ? 'true' : 'false'); });
+      subBar.querySelectorAll('.f-pill').forEach(function (b) { b.setAttribute('aria-pressed', state.dashMode === b.dataset.mode ? 'true' : 'false'); });
+    }
+    function matchPerson(p, gName) {
+      if (state.dashGroup && gName !== state.dashGroup) return false;
+      if (state.dashStatus === 'todo' && p.done) return false;
+      if (state.dashStatus === 'done' && !p.done) return false;
+      var q = state.dashQuery.trim().toLowerCase(); if (!q) return true;
+      var inSkill = (p.skills || []).some(function (s) { return s.toLowerCase().indexOf(q) >= 0; });
+      return p.name.toLowerCase().indexOf(q) >= 0 || p.position.toLowerCase().indexOf(q) >= 0 || gName.toLowerCase().indexOf(q) >= 0 || inSkill;
+    }
+    function buildTable(people, showGroupCol) {
+      var wrap = el('div', 'table-wrap'), tbl = el('table', 'ans-table'), thead = el('thead'), hr = el('tr');
+      hr.appendChild(el('th', 'td-num', '#')); hr.appendChild(el('th', null, 'ชื่อ - สกุล / ตำแหน่ง'));
+      if (showGroupCol) hr.appendChild(el('th', null, 'กลุ่ม / ฝ่าย'));
+      hr.appendChild(el('th', null, 'สถานะ')); hr.appendChild(el('th', null, 'ทักษะที่เลือกพัฒนา')); hr.appendChild(el('th', null, 'อัปเดตล่าสุด'));
+      thead.appendChild(hr); tbl.appendChild(thead);
+      var tbody = el('tbody');
+      people.forEach(function (p, i) {
+        var tr = el('tr'); tr.appendChild(el('td', 'td-num', String(i + 1)));
+        var tdName = el('td', 'td-name'), bName = el('b'); bName.appendChild(el('span', null, p.name));
+        var lb = leadBadge(p); if (lb) bName.appendChild(lb); tdName.appendChild(bName);
+        tdName.appendChild(el('small', null, p.position + (p.role ? ' · ' + p.role : ''))); tr.appendChild(tdName);
+        if (showGroupCol) tr.appendChild(el('td', 'td-group', p.group));
+        var tdSt = el('td'), st = el('span', 'status ' + (p.done ? 'ok' : 'no')); st.appendChild(icon(p.done ? 'i-check' : 'i-x')); txt(st, p.done ? 'ตอบแล้ว' : 'ยังไม่ตอบ'); tdSt.appendChild(st); tr.appendChild(tdSt);
+        var tdSk = el('td'); tdSk.appendChild(renderSkillTags(p.skills)); tr.appendChild(tdSk);
+        tr.appendChild(el('td', 'td-time', p.time || '—')); tbody.appendChild(tr);
+      });
+      tbl.appendChild(tbody); wrap.appendChild(tbl); return wrap;
+    }
+    function renderTable() {
+      clear(content);
+      if (state.dashMode === 'group') {
+        var box = el('div', 'fade'), shown = 0;
+        d.groups.forEach(function (g) {
+          var people = sortPeople(g.people.filter(function (p) { return matchPerson(p, g.group); })); if (!people.length) return;
+          shown++; var sec = el('div', 'group-section'), sh = el('div', 'group-sec-head');
+          sh.appendChild(icon('i-building')); sh.appendChild(el('h3', null, g.group));
+          var ra = el('span', 'ratio ' + (g.done === g.total ? 'full' : 'part')); txt(ra, 'ตอบแล้ว ' + g.done + '/' + g.total + ' คน'); sh.appendChild(ra);
+          sec.appendChild(sh); sec.appendChild(buildTable(people, false)); box.appendChild(sec);
+        });
+        if (!shown) { var em = el('div', 'empty'); em.appendChild(icon('i-info')); em.appendChild(el('span', null, 'ไม่พบข้อมูลตามเงื่อนไขที่เลือก')); content.appendChild(em); }
+        else content.appendChild(box);
+      } else {
+        var list = allPeople.filter(function (p) { return matchPerson(p, p.group); }).slice().sort(function (a, b) { return a.name.localeCompare(b.name, 'th'); });
+        if (!list.length) { var em2 = el('div', 'empty'); em2.appendChild(icon('i-info')); em2.appendChild(el('span', null, 'ไม่พบข้อมูลตามเงื่อนไขที่เลือก')); content.appendChild(em2); }
+        else { var w2 = el('div', 'fade'); w2.appendChild(buildTable(list, true)); content.appendChild(w2); }
+      }
+    }
+    syncBtns(); renderTable();
+  }
+
+  renderStepper(); refreshMe(); go(START_PAGE); loadInit();
+</script>
+</body>
+</html>

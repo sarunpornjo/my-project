@@ -72,7 +72,7 @@ var FIELDS = [
 
 /** หน้าแบบฟอร์มบันทึกความรู้ — เปิดจากเมนูของระบบ IDP (?page=knowledge) */
 function knowledgePage_() {
-  var t = HtmlService.createTemplateFromFile('Knowledge');
+  var t = HtmlService.createTemplateFromFile('KnowledgeForm');
   t.appUrl = ScriptApp.getService().getUrl();
   t.fields = FIELDS;
   t.boot = JSON.stringify({

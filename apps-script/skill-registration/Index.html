@@ -4,7 +4,7 @@
 <base target="_top">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ระบบเลือกทักษะ IDP</title>
+<title>ระบบ IDP กอง คบ.</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -487,12 +487,13 @@
 <aside class="side">
   <div class="brand">
     <span class="logo"><svg class="i"><use href="#i-grad"/></svg></span>
-    <span><b>ระบบเลือกทักษะ IDP</b><small>แผนพัฒนารายบุคคล กอง คบ.</small></span>
+    <span><b>ระบบ IDP กอง คบ.</b><small>แผนพัฒนารายบุคคล (IDP)</small></span>
   </div>
   <nav aria-label="เมนูหลัก">
     <button type="button" data-page="register"><svg class="i"><use href="#i-hand"/></svg><span>เลือกทักษะ</span></button>
     <button type="button" data-page="courses"><svg class="i"><use href="#i-book"/></svg><span>หลักสูตรแนะนำ</span><svg class="i lk" data-lock><use href="#i-lock"/></svg></button>
     <button type="button" data-page="dashboard"><svg class="i"><use href="#i-chart"/></svg><span>แดชบอร์ด</span><svg class="i lk" data-lock><use href="#i-lock"/></svg></button>
+    <button type="button" id="nav-knowledge"><svg class="i"><use href="#i-file"/></svg><span>แบบฟอร์มบันทึกความรู้</span></button>
   </nav>
   <div class="spacer"></div>
   <div class="me hidden" id="me-box"></div>
@@ -599,7 +600,7 @@
       <ol class="cb-steps">
         <li><span>1</span><div><b>เรียนหลักสูตรออนไลน์</b>ตามทักษะที่เลือก ดูได้ที่เมนู "หลักสูตรแนะนำ"</div></li>
         <li><span>2</span><div><b>แนบใบประกาศ</b>เมื่อเรียนจบ นำใบประกาศมาแนบเป็นหลักฐาน</div></li>
-        <li><span>3</span><div><b>ถ้าหลักสูตรไม่มีใบประกาศ</b>ให้กรอกแบบฟอร์มบันทึกความรู้แทน</div></li>
+        <li><span>3</span><div><b>ถ้าหลักสูตรไม่มีใบประกาศ</b>ให้กรอกแบบฟอร์มบันทึกความรู้แทน (เมนู "แบบฟอร์มบันทึกความรู้")</div></li>
       </ol>
     </div>
     <div class="btn-row">
@@ -615,7 +616,7 @@
   <div class="modal">
     <div class="card-head" style="margin-bottom:8px">
       <span class="head-ico"><svg class="i"><use href="#i-info"/></svg></span>
-      <h2 id="help-title" style="flex:1">วิธีใช้งานระบบเลือกทักษะ IDP</h2>
+      <h2 id="help-title" style="flex:1">วิธีใช้งานระบบ IDP กอง คบ.</h2>
       <button type="button" class="btn-text" id="help-close"><svg class="i"><use href="#i-x"/></svg>ปิด</button>
     </div>
     <div class="flow">
@@ -822,7 +823,19 @@
     if (page === 'courses') showCourses();
     if (page === 'dashboard') showDashboard();
   }
-  document.querySelectorAll('.side nav button').forEach(function (b) { b.addEventListener('click', function () { go(b.dataset.page); }); });
+  document.querySelectorAll('.side nav button[data-page]').forEach(function (b) { b.addEventListener('click', function () { go(b.dataset.page); }); });
+  var APP_URL = '<?= appUrl ?>';
+  function knowledgeUrl() {
+    var ext = state.init && state.init.knowledgeFormUrl;
+    if (ext && /^https:\/\//.test(ext)) return ext;
+    return /^https:\/\//.test(APP_URL) ? APP_URL + '?page=knowledge' : '';
+  }
+  function openKnowledge() {
+    var u = knowledgeUrl();
+    if (!u) { toast('ยังเปิดแบบฟอร์มไม่ได้ กรุณาลองใหม่', 'i-info'); return; }
+    window.open(u, '_top');
+  }
+  $('nav-knowledge').addEventListener('click', openKnowledge);
   $('help-open').addEventListener('click', function () { $('help').classList.remove('hidden'); $('help-close').focus(); });
   $('help-close').addEventListener('click', function () { $('help').classList.add('hidden'); });
   $('help').addEventListener('click', function (e) { if (e.target === this) this.classList.add('hidden'); });
@@ -1079,11 +1092,7 @@
   $('cb-courses').addEventListener('click', function () { closeCelebrate(); go('courses'); });
   $('celebrate').addEventListener('click', function (e) { if (e.target === this) closeCelebrate(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeCelebrate(); });
-  $('cb-form').addEventListener('click', function () {
-    var u = state.init && state.init.knowledgeFormUrl;
-    if (u && /^https:\/\//.test(u)) window.open(u, '_blank', 'noopener');
-    else toast('แบบฟอร์มบันทึกความรู้จะเปิดให้ใช้งานเร็วๆ นี้', 'i-info');
-  });
+  $('cb-form').addEventListener('click', openKnowledge);
   function celebrate(res) {
     var name = res.name;
     $('cb-text').textContent = 'ขอบคุณคุณ' + name + ' ที่ช่วยตอบแบบสำรวจ';
@@ -1091,8 +1100,7 @@
     (res.skills || []).forEach(function (l, i) { sk.appendChild(el('span', i === 0 ? 'must' : '', splitEn(l)[0])); });
     var ev = $('cb-evidence');
     if (res.evidenceUrl && /^https:\/\//.test(res.evidenceUrl)) { ev.href = res.evidenceUrl; ev.classList.remove('hidden'); } else ev.classList.add('hidden');
-    var fu = state.init && state.init.knowledgeFormUrl;
-    $('cb-form').lastChild.textContent = fu ? 'แบบฟอร์มบันทึกความรู้' : 'แบบฟอร์มบันทึกความรู้ (เร็วๆ นี้)';
+    $('cb-form').lastChild.textContent = 'แบบฟอร์มบันทึกความรู้';
     $('celebrate').classList.remove('hidden'); $('cb-close').focus();
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     fireworks(2600);

@@ -1,7 +1,7 @@
 /**
  * แบบฟอร์มบันทึกความรู้ กอง คบ. (เป็นส่วนหนึ่งของระบบ IDP กอง คบ.)
- * ไฟล์นี้วางเป็นไฟล์สคริปต์แยก ชื่อ Knowledge.gs ในโปรเจกต์เดียวกับ Code.gs
- * หน้าเว็บใช้ไฟล์ HTML ชื่อ "Knowledge"
+ * ไฟล์นี้วางเป็นไฟล์สคริปต์แยก ชื่อ Knowledge ในโปรเจกต์เดียวกับ Code.gs
+ * หน้าเว็บอยู่ในเมนู "บันทึกความรู้" ของ Index.html แล้ว ไม่ต้องมีไฟล์ HTML แยก
  */
 var TEMPLATE_ID = '1_AoKOUDrjSx8o3n4mDvAPeVhHlNaIQj1y7ABccCgmFk';
 
@@ -69,21 +69,6 @@ var FIELDS = [
   {key: 'สิ่งที่ได้เรียนรู้', type: 'textarea', section: 3, icon: 'Light bulb/3D/light_bulb_3d.png', hint: 'สรุปเนื้อหาสำคัญเป็นข้อ ๆ ได้', ph: '1. ...\n2. ...\n3. ...'},
   {key: 'การนำความรู้ไปใช้ประโยชน์/ประโยชน์ที่ได้รับ', type: 'textarea', section: 3, icon: 'Rocket/3D/rocket_3d.png', hint: 'จะนำไปใช้กับงานของตนเองหรือหน่วยงานอย่างไร', ph: 'เช่น นำไปปรับขั้นตอนการ...'}
 ];
-
-/** หน้าแบบฟอร์มบันทึกความรู้ — เปิดจากเมนูของระบบ IDP (?page=knowledge) */
-function knowledgePage_() {
-  var t = HtmlService.createTemplateFromFile('KnowledgeForm');
-  t.appUrl = ScriptApp.getService().getUrl();
-  t.fields = FIELDS;
-  t.boot = JSON.stringify({
-    people: rosterPublic_(),
-    levelByPos: LEVEL_BY_POS,
-    groupByPos: GROUP_BY_POS
-  }).replace(/</g, '\\u003c');
-  return t.evaluate().setTitle('แบบฟอร์มบันทึกความรู้ กอง คบ.')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
-    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
-}
 
 /* ===================== ทะเบียนรายชื่อ ===================== */
 function nameKey_(s) { return String(s || '').replace(/\s+/g, '').toLowerCase(); }

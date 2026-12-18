@@ -21,8 +21,6 @@ const CONFIG = {
   EXCLUDE_POSITION_PREFIX: ['ผู้อำนวยการ'],
   ROLE_KEYWORDS: ['หัวหน้า', 'เขต', 'ผู้ช่วยผู้อำนวยการ'],
   ADMIN_PIN: '', // ใส่รหัสผู้ดูแลเฉพาะในสำเนาที่ติดตั้ง (อย่าเก็บรหัสจริงใน GitHub)
-  // ลิงก์แบบฟอร์มบันทึกความรู้ภายนอก (ไม่บังคับ) — เว้นว่างไว้ = ใช้แท็บ "แบบฟอร์มบันทึกความรู้" ในระบบนี้
-  KNOWLEDGE_FORM_URL: '',
   NO_GROUP_LABEL: 'ผู้บริหาร / ไม่สังกัดกลุ่ม',
 };
 
@@ -117,9 +115,8 @@ function hrdSS_() { return SpreadsheetApp.openById(CONFIG.HRD_SPREADSHEET_ID); }
 
 function doGet(e) {
   const page = (e && e.parameter && e.parameter.page) || 'register';
-  if (page === 'knowledge') return knowledgePage_();   // แบบฟอร์มบันทึกความรู้ (ไฟล์ Knowledge.gs)
   const t = HtmlService.createTemplateFromFile('Index');
-  t.startPage = ['register', 'courses', 'dashboard'].indexOf(page) >= 0 ? page : 'register';
+  t.startPage = ['register', 'courses', 'dashboard', 'knowledge'].indexOf(page) >= 0 ? page : 'register';
   t.appUrl = ScriptApp.getService().getUrl();
   return t.evaluate()
     .setTitle('ระบบ IDP กอง คบ.')
@@ -378,7 +375,7 @@ function getInitData() {
   return {
     staff: staff, mandatory: { label: skillLabel_(CONFIG.MANDATORY_TAB), tab: CONFIG.MANDATORY_TAB },
     groups: skillGroups_(), registered: registered, max: CONFIG.MAX_SKILLS, otherLabel: CONFIG.OTHER_LABEL,
-    hasAdmin: true, adminPin: !!CONFIG.ADMIN_PIN, knowledgeFormUrl: CONFIG.KNOWLEDGE_FORM_URL || '',
+    hasAdmin: true, adminPin: !!CONFIG.ADMIN_PIN,
   };
 }
 
@@ -401,6 +398,30 @@ function getAdminLinks(pin) {
     register: [regLink, staffLink, backupLink],
     courses: [courseLink],
     dashboard: [regLink, staffLink, backupLink],
+    knowledge: knowledgeLinks_(),
+  };
+}
+
+function knowledgeLinks_() {
+  try {
+    if (typeof getSheet_ !== 'function') return [];
+    const sh = getSheet_();
+    return [{ label: 'ชีทคำตอบแบบฟอร์มบันทึกความรู้', url: sh.getParent().getUrl() + '#gid=' + sh.getSheetId() }];
+  } catch (e) { return []; }
+}
+
+/** ข้อมูลสำหรับหน้า "แบบฟอร์มบันทึกความรู้" (ตัวแปร FIELDS ฯลฯ อยู่ในไฟล์สคริปต์ Knowledge) */
+function getKnowledgeInit() {
+  if (typeof FIELDS === 'undefined' || typeof rosterPublic_ !== 'function') {
+    throw new Error('ยังไม่ได้เพิ่มไฟล์สคริปต์ Knowledge ในโปรเจกต์ Apps Script');
+  }
+  return {
+    fields: FIELDS.map(function (f) {
+      return { key: f.key, type: f.type, section: f.section, hint: f.hint || '', ph: f.ph || '', options: f.options || [] };
+    }),
+    people: rosterPublic_(),
+    levelByPos: typeof LEVEL_BY_POS !== 'undefined' ? LEVEL_BY_POS : {},
+    groupByPos: typeof GROUP_BY_POS !== 'undefined' ? GROUP_BY_POS : {},
   };
 }
 

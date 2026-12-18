@@ -411,6 +411,46 @@
   .fade { animation: fade .2s var(--ease); }
   @keyframes fade { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
 
+  /* Knowledge form */
+  .kf-wrap { max-width: 920px; }
+  .kf-prog { display: flex; align-items: center; gap: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 18px; margin-bottom: 20px; box-shadow: var(--shadow-sm); font-size: .9rem; color: var(--text-2); font-weight: 600; flex-wrap: wrap; }
+  .kf-prog .track { flex: 1; min-width: 160px; height: 8px; border-radius: 99px; background: var(--surface-subtle); overflow: hidden; }
+  .kf-prog .track i { display: block; height: 100%; width: 0; background: var(--primary); border-radius: 99px; transition: width .3s var(--ease); }
+  .kf-prog.full .track i { background: var(--green); }
+  .kf-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 20px; }
+  .kf-f { min-width: 0; }
+  .kf-f.wide { grid-column: 1 / -1; }
+  .kf-f > label { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: .94rem; color: var(--text); margin-bottom: 2px; }
+  .kf-f > label .req { color: var(--rose); }
+  .kf-f > label .ok { margin-left: auto; width: 18px; height: 18px; color: var(--green); stroke-width: 2.6; opacity: 0; transition: opacity .2s; }
+  .kf-f.done > label .ok { opacity: 1; }
+  .kf-f .hint { margin: 0 0 8px; font-size: .82rem; }
+  .kf-f textarea { width: 100%; min-height: 128px; padding: 12px 16px; border: 1.5px solid var(--line-strong); border-radius: 12px; background: var(--surface); font: inherit; color: var(--text); resize: vertical; line-height: 1.6; }
+  .kf-f textarea:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 4px rgba(37,99,235,.12); }
+  .kf-f textarea::placeholder { color: #94a3b8; }
+  .kf-f .kf-other { margin-top: 8px; }
+  .kf-f.err input, .kf-f.err select.ctrl, .kf-f.err textarea { border-color: var(--rose); box-shadow: 0 0 0 4px rgba(225,29,72,.10); }
+  .kf-f .emsg { display: none; color: #be123c; font-size: .82rem; font-weight: 500; margin-top: 6px; }
+  .kf-f.err .emsg { display: block; }
+  .kf-f select.ctrl { padding-left: 16px; }
+  .kf-date { display: grid; grid-template-columns: 82px 1fr 100px; gap: 8px; }
+  .kf-date select.ctrl { padding-left: 12px; padding-right: 30px; }
+  .kf-date .select-wrap > svg.chev-i { right: 10px; }
+  .kf-combo { position: relative; }
+  .kf-list { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 30; max-height: 280px; overflow: auto; margin: 0; padding: 6px; list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-lg); }
+  .kf-list li { padding: 9px 12px; border-radius: 10px; cursor: pointer; font-size: .92rem; line-height: 1.35; }
+  .kf-list li small { display: block; color: var(--muted); font-size: .78rem; }
+  .kf-list li:hover, .kf-list li.act { background: var(--primary-soft); color: var(--primary); }
+  .kf-list li.none { cursor: default; color: var(--muted); background: none; }
+  .kf-who { font-size: .82rem; margin-top: 6px; font-weight: 500; }
+  .kf-who.ok { color: var(--green); }
+  .kf-who.no { color: #be123c; }
+  .kf-actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-top: 4px; }
+  .kf-done { display: flex; gap: 14px; align-items: flex-start; background: var(--green-soft); border: 1px solid var(--green-border); color: #065f46; border-radius: 16px; padding: 16px 18px; margin-top: 16px; font-size: .94rem; }
+  .kf-done svg.i { color: var(--green); width: 24px; height: 24px; flex-shrink: 0; }
+  .kf-done a { color: var(--green); font-weight: 700; }
+  .kf-wait { display: flex; gap: 10px; align-items: center; background: var(--primary-soft); border: 1px solid var(--primary-border); color: var(--primary); border-radius: 14px; padding: 12px 16px; margin-top: 16px; font-size: .92rem; font-weight: 500; }
+  @media (max-width: 820px) { .kf-fields { grid-template-columns: 1fr; } .kf-actions .btn { width: 100%; } }
   @media (max-width: 1080px) { .kpis { grid-template-columns: 1fr 1fr; } .dash-grid { grid-template-columns: 1fr; } .flow { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 820px) {
     .side { position: sticky; top: 0; inset: auto; width: 100%; flex-direction: row; align-items: center; padding: 10px 12px; gap: 8px; border-right: 0; border-bottom: 1px solid var(--line); }
@@ -455,6 +495,7 @@
     <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></symbol>
     <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
@@ -493,7 +534,7 @@
     <button type="button" data-page="register"><svg class="i"><use href="#i-hand"/></svg><span>เลือกทักษะ</span></button>
     <button type="button" data-page="courses"><svg class="i"><use href="#i-book"/></svg><span>หลักสูตรแนะนำ</span><svg class="i lk" data-lock><use href="#i-lock"/></svg></button>
     <button type="button" data-page="dashboard"><svg class="i"><use href="#i-chart"/></svg><span>แดชบอร์ด</span><svg class="i lk" data-lock><use href="#i-lock"/></svg></button>
-    <button type="button" id="nav-knowledge"><svg class="i"><use href="#i-file"/></svg><span>แบบฟอร์มบันทึกความรู้</span></button>
+    <button type="button" data-page="knowledge"><svg class="i"><use href="#i-file"/></svg><span>บันทึกความรู้</span></button>
   </nav>
   <div class="spacer"></div>
   <div class="me hidden" id="me-box"></div>
@@ -583,6 +624,14 @@
     <div class="admin-links hidden" data-admin="dashboard"></div>
     <div id="dash-gate"></div>
     <div id="dash-body" class="hidden"></div>
+  </section>
+  <section id="page-knowledge" class="hidden">
+    <div class="page-head">
+      <span class="ph-ico"><svg class="i"><use href="#i-file"/></svg></span>
+      <div class="grow"><h1>แบบฟอร์มบันทึกความรู้ กอง คบ.</h1><p class="sub">สำหรับหลักสูตรที่ไม่มีใบประกาศ หรือเรื่องที่ศึกษาด้วยตนเอง · กรอกครบแล้วระบบจะบันทึกข้อมูลและสร้างไฟล์ PDF ให้ดาวน์โหลด</p></div>
+    </div>
+    <div class="admin-links hidden" data-admin="knowledge"></div>
+    <div id="kf-root" class="kf-wrap"></div>
   </section>
 </main>
 
@@ -815,27 +864,17 @@
   var currentPage = 'register';
   function go(page) {
     currentPage = page;
-    ['register', 'courses', 'dashboard'].forEach(function (p) { $('page-' + p).classList.toggle('hidden', p !== page); });
+    ['register', 'courses', 'dashboard', 'knowledge'].forEach(function (p) { $('page-' + p).classList.toggle('hidden', p !== page); });
     document.querySelectorAll('.side nav button').forEach(function (b) {
       if (b.dataset.page === page) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (page === 'courses') showCourses();
     if (page === 'dashboard') showDashboard();
+    if (page === 'knowledge') showKnowledge();
   }
   document.querySelectorAll('.side nav button[data-page]').forEach(function (b) { b.addEventListener('click', function () { go(b.dataset.page); }); });
-  var APP_URL = '<?= appUrl ?>';
-  function knowledgeUrl() {
-    var ext = state.init && state.init.knowledgeFormUrl;
-    if (ext && /^https:\/\//.test(ext)) return ext;
-    return /^https:\/\//.test(APP_URL) ? APP_URL + '?page=knowledge' : '';
-  }
-  function openKnowledge() {
-    var u = knowledgeUrl();
-    if (!u) { toast('ยังเปิดแบบฟอร์มไม่ได้ กรุณาลองใหม่', 'i-info'); return; }
-    window.open(u, '_top');
-  }
-  $('nav-knowledge').addEventListener('click', openKnowledge);
+  function openKnowledge() { $('celebrate').classList.add('hidden'); go('knowledge'); }
   $('help-open').addEventListener('click', function () { $('help').classList.remove('hidden'); $('help-close').focus(); });
   $('help-close').addEventListener('click', function () { $('help').classList.add('hidden'); });
   $('help').addEventListener('click', function (e) { if (e.target === this) this.classList.add('hidden'); });
@@ -1086,6 +1125,238 @@
     }, function (e) { btn.disabled = false; lbl.textContent = 'ยืนยันและส่งข้อมูล'; toast('บันทึกไม่สำเร็จ: ' + e.message, 'i-alert'); });
   });
   $('done-courses').addEventListener('click', function () { go('courses'); });
+  // ===== แบบฟอร์มบันทึกความรู้ กอง คบ. (ข้อมูลและการสร้าง PDF อยู่ในไฟล์ Knowledge.gs) =====
+  var KF = { data: null, loading: false, boxes: [], filledFor: '' };
+  var KF_SECTIONS = [
+    { id: 1, ico: 'i-user', title: 'ข้อมูลผู้บันทึก', sub: 'พิมพ์ชื่อแล้วเลือกจากรายการ ระบบจะเติมตำแหน่ง ระดับ และกลุ่มให้' },
+    { id: 2, ico: 'i-grad', title: 'ข้อมูลหลักสูตร / แหล่งความรู้', sub: 'หลักสูตรที่อบรม หรือเรื่องที่ศึกษาด้วยตนเอง' },
+    { id: 3, ico: 'i-bulb', title: 'สรุปความรู้ที่ได้รับ', sub: 'เขียนด้วยภาษาของคุณเอง สั้น ๆ แต่ได้ใจความ' },
+  ];
+  var TH_MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+  function kfKey(s) { return String(s || '').replace(/\s+/g, '').toLowerCase(); }
+  function showKnowledge() {
+    var root = $('kf-root');
+    if (KF.data) { kfPrefillMe(); return; }
+    if (KF.loading) return;
+    KF.loading = true; loading(root, 'กำลังโหลดแบบฟอร์ม…');
+    call('getKnowledgeInit', [], function (d) { KF.loading = false; KF.data = d; kfBuild(root); kfPrefillMe(); },
+      function (e) { KF.loading = false; showError(root, e); });
+  }
+  function kfSelect(name, options, placeholder) {
+    var w = el('div', 'select-wrap'), s = el('select', 'ctrl'); s.name = name;
+    var o0 = el('option', null, placeholder || '— เลือก —'); o0.value = ''; s.appendChild(o0);
+    options.forEach(function (o) { var op = el('option', null, o.label != null ? o.label : o); op.value = o.value != null ? o.value : o; s.appendChild(op); });
+    w.appendChild(s); w.appendChild(icon('i-down', 'chev-i')); return { wrap: w, sel: s };
+  }
+  function kfBuild(root) {
+    clear(root); KF.boxes = [];
+    var d = KF.data, people = {}; d.people.forEach(function (p) { people[kfKey(p.n)] = p; }); KF.people = people;
+    var prog = el('div', 'kf-prog'); prog.id = 'kf-prog';
+    var pl = el('span'); pl.id = 'kf-cnt'; prog.appendChild(pl);
+    var tr = el('div', 'track'); tr.appendChild(el('i')); prog.appendChild(tr); root.appendChild(prog);
+    var form = el('form'); form.noValidate = true; form.id = 'kf-form'; root.appendChild(form);
+    KF_SECTIONS.forEach(function (sec) {
+      var fs = d.fields.filter(function (f) { return f.section === sec.id; }); if (!fs.length) return;
+      var card = el('div', 'card'), head = el('div', 'card-head'), hi = el('span', 'head-ico'); hi.appendChild(icon(sec.ico)); head.appendChild(hi);
+      var ht = el('div'); ht.appendChild(el('h2', null, sec.title)); ht.appendChild(el('p', 'hint', sec.sub)); head.appendChild(ht); card.appendChild(head);
+      var grid = el('div', 'kf-fields'); card.appendChild(grid);
+      fs.forEach(function (f) { grid.appendChild(kfField(f)); });
+      form.appendChild(card);
+    });
+    var act = el('div', 'kf-actions');
+    var sub = el('button', 'btn'); sub.type = 'submit'; sub.id = 'kf-send'; sub.appendChild(icon('i-download')); sub.appendChild(el('span', null, 'สร้างและดาวน์โหลด PDF')); act.appendChild(sub);
+    var clr = el('button', 'btn light'); clr.type = 'button'; clr.id = 'kf-clear'; clr.appendChild(icon('i-x')); clr.appendChild(el('span', null, 'ล้างข้อมูล')); act.appendChild(clr);
+    form.appendChild(act);
+    var msg = el('div'); msg.id = 'kf-msg'; form.appendChild(msg);
+    form.addEventListener('input', kfRefresh);
+    form.addEventListener('change', kfRefresh);
+    form.addEventListener('submit', function (ev) { ev.preventDefault(); kfSubmit(); });
+    var armed = false;
+    clr.addEventListener('click', function () {
+      if (!armed) { armed = true; clr.lastChild.textContent = 'กดอีกครั้งเพื่อยืนยันการล้าง'; setTimeout(function () { armed = false; clr.lastChild.textContent = 'ล้างข้อมูล'; }, 3500); return; }
+      armed = false; clr.lastChild.textContent = 'ล้างข้อมูล'; kfReset();
+    });
+    document.addEventListener('click', function (e) { if (!e.target.closest('.kf-combo')) kfCloseList(); });
+    kfRefresh();
+  }
+  function kfField(f) {
+    var box = el('div', 'kf-f' + (f.type === 'textarea' ? ' wide' : '')); box.kf = f;
+    var id = 'kf-' + KF.boxes.length, lab = el('label'); lab.htmlFor = id; txt(lab, f.key); lab.appendChild(el('span', 'req', '*')); lab.appendChild(icon('i-check', 'ok')); box.appendChild(lab);
+    if (f.hint) box.appendChild(el('p', 'hint', f.hint));
+    if (f.type === 'person') {
+      var cb = el('div', 'kf-combo select-wrap'); cb.appendChild(icon('i-search', 'lead-i'));
+      var inp = el('input'); inp.type = 'text'; inp.id = id; inp.autocomplete = 'off'; inp.placeholder = f.ph || 'พิมพ์ชื่อเพื่อค้นหา';
+      inp.setAttribute('role', 'combobox'); inp.setAttribute('aria-expanded', 'false'); cb.appendChild(inp);
+      var ul = el('ul', 'kf-list hidden'); ul.setAttribute('role', 'listbox'); cb.appendChild(ul); box.appendChild(cb);
+      var who = el('div', 'kf-who'); box.appendChild(who);
+      box.get = function () { return inp.value.trim(); }; box.focusEl = inp; KF.nameBox = box;
+      inp.addEventListener('focus', function () { kfOpenList(); });
+      inp.addEventListener('input', function () { kfOpenList(); var p = kfCheckName(false); if (p) kfFillFrom(p); });
+      inp.addEventListener('blur', function () { setTimeout(function () { kfCloseList(); kfCheckName(true); kfRefresh(); }, 160); });
+      inp.addEventListener('keydown', function (e) {
+        var lis = ul.querySelectorAll('li[data-i]');
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault(); if (ul.classList.contains('hidden')) kfOpenList(); if (!lis.length) return;
+          KF.act = ((KF.act == null ? -1 : KF.act) + (e.key === 'ArrowDown' ? 1 : -1) + lis.length) % lis.length;
+          lis.forEach(function (li, j) { li.classList.toggle('act', j === KF.act); }); lis[KF.act].scrollIntoView({ block: 'nearest' });
+        } else if (e.key === 'Enter' && !ul.classList.contains('hidden')) {
+          e.preventDefault(); kfPick(KF.act != null && KF.act >= 0 ? KF.act : (KF.shown.length === 1 ? 0 : -1));
+        } else if (e.key === 'Escape') kfCloseList();
+      });
+      ul.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      ul.addEventListener('click', function (e) { var li = e.target.closest('li[data-i]'); if (li) kfPick(+li.getAttribute('data-i')); });
+      KF.nameIn = inp; KF.list = ul; KF.who = who;
+    } else if (f.type === 'select') {
+      var opts = f.options.slice(); opts.push({ value: OTHER, label: 'อื่นๆ (โปรดระบุ)' });
+      var ss = kfSelect(f.key, opts, '— กดเพื่อเลือก —'); ss.sel.id = id; box.appendChild(ss.wrap);
+      var ot = el('input', 'plain kf-other hidden'); ot.type = 'text'; ot.placeholder = 'พิมพ์' + f.key + 'ของคุณ'; box.appendChild(ot);
+      ss.sel.addEventListener('change', function () {
+        ot.classList.toggle('hidden', ss.sel.value !== OTHER); if (ss.sel.value === OTHER) ot.focus();
+        if (f.key === 'ตำแหน่ง') kfFromPos();
+      });
+      box.sel = ss.sel; box.other = ot; box.focusEl = ss.sel;
+      box.get = function () { return ss.sel.value === OTHER ? ot.value.trim() : ss.sel.value; };
+      box.set = function (v) {
+        var has = f.options.indexOf(v) >= 0;
+        if (!v) { ss.sel.value = ''; ot.value = ''; ot.classList.add('hidden'); }
+        else if (has) { ss.sel.value = v; ot.value = ''; ot.classList.add('hidden'); }
+        else { ss.sel.value = OTHER; ot.value = v; ot.classList.remove('hidden'); }
+      };
+    } else if (f.type === 'date') {
+      var row = el('div', 'kf-date'), days = [], yrs = [], y0 = new Date().getFullYear();
+      for (var i = 1; i <= 31; i++) days.push({ value: String(i), label: String(i) });
+      for (var y = y0 + 1; y >= y0 - 4; y--) yrs.push({ value: String(y), label: String(y + 543) });
+      var sd = kfSelect('', days, 'วัน'), sm = kfSelect('', TH_MONTHS.map(function (m, j) { return { value: String(j + 1), label: m }; }), 'เดือน'), sy = kfSelect('', yrs, 'ปี พ.ศ.');
+      sd.sel.id = id; sd.sel.setAttribute('aria-label', f.key + ' วัน'); sm.sel.setAttribute('aria-label', f.key + ' เดือน'); sy.sel.setAttribute('aria-label', f.key + ' ปี');
+      row.appendChild(sd.wrap); row.appendChild(sm.wrap); row.appendChild(sy.wrap); box.appendChild(row);
+      box.focusEl = sd.sel; box.parts = [sd.sel, sm.sel, sy.sel];
+      box.get = function () {
+        if (!sd.sel.value || !sm.sel.value || !sy.sel.value) return '';
+        var dd = +sd.sel.value, mm = +sm.sel.value, yy = +sy.sel.value, dt = new Date(yy, mm - 1, dd);
+        if (dt.getMonth() !== mm - 1) return 'invalid';
+        return yy + '-' + (mm < 10 ? '0' : '') + mm + '-' + (dd < 10 ? '0' : '') + dd;
+      };
+    } else {
+      var t = f.type === 'textarea' ? el('textarea') : el('input', 'plain');
+      if (f.type !== 'textarea') t.type = 'text'; else t.rows = 5;
+      t.id = id; t.placeholder = f.ph || ''; box.appendChild(t);
+      box.focusEl = t; box.get = function () { return t.value.trim(); };
+    }
+    box.appendChild(el('div', 'emsg'));
+    KF.boxes.push(box); return box;
+  }
+  function kfBox(key) { return KF.boxes.filter(function (b) { return b.kf.key === key; })[0]; }
+  function kfOpenList() {
+    var q = kfKey(KF.nameIn.value), ul = KF.list; clear(ul); KF.act = -1;
+    KF.shown = KF.data.people.filter(function (p) { return !q || kfKey(p.n).indexOf(q) >= 0; });
+    if (!KF.shown.length) { ul.appendChild(el('li', 'none', 'ไม่พบชื่อนี้ในฐานข้อมูล HRD กอง คบ. ลองพิมพ์แค่ชื่อจริง')); }
+    KF.shown.forEach(function (p, i) { var li = el('li', null, p.n); li.setAttribute('data-i', i); li.setAttribute('role', 'option'); if (p.p) li.appendChild(el('small', null, p.p)); ul.appendChild(li); });
+    ul.classList.remove('hidden'); KF.nameIn.setAttribute('aria-expanded', 'true');
+  }
+  function kfCloseList() { if (!KF.list) return; KF.list.classList.add('hidden'); KF.nameIn.setAttribute('aria-expanded', 'false'); }
+  function kfPick(i) { var p = KF.shown && KF.shown[i]; if (!p) return; KF.nameIn.value = p.n; kfCloseList(); kfCheckName(true); kfFillFrom(p); kfRefresh(); }
+  function kfCheckName(show) {
+    var v = KF.nameIn.value.trim(), p = KF.people[kfKey(v)], w = KF.who; w.className = 'kf-who'; w.textContent = '';
+    if (!v) return null;
+    if (p) { w.className = 'kf-who ok'; w.textContent = 'พบชื่อในฐานข้อมูล HRD กอง คบ.' + (p.p ? ' · ' + p.p : ''); return p; }
+    if (show) { w.className = 'kf-who no'; w.textContent = 'ไม่พบชื่อนี้ในฐานข้อมูล HRD กอง คบ. กรุณาเลือกจากรายการ (ถ้าไม่มีชื่อ ติดต่อกลุ่มพัฒนาระบบ)'; }
+    return null;
+  }
+  // เทียบข้อความจากทะเบียนกับตัวเลือก: ตรงเป๊ะก่อน ไม่งั้นเอาตัวเลือกที่ยาวที่สุดที่อยู่ในข้อความ
+  function kfBest(box, text, kind) {
+    var t = kfKey(text); if (!t || !box) return ''; var opts = box.kf.options, hit = '';
+    opts.forEach(function (o) { if (t === kfKey(o)) hit = o; });
+    if (!hit) opts.forEach(function (o) { var k = kfKey(o); if (t.indexOf(k) >= 0 && k.length > kfKey(hit).length) hit = o; });
+    if (!hit && kind === 'level' && t.indexOf('เชี่ยวชาญ') >= 0) hit = opts.filter(function (o) { return o.indexOf('เชี่ยวชาญ') >= 0; })[0] || '';
+    if (!hit && kind === 'group') {
+      var map = [['ตะวันออกเฉียงเหนือ', 'ตะวันออกเฉียงเหนือ'], ['อีสาน', 'ตะวันออกเฉียงเหนือ'], ['เหนือ', 'ภาคเหนือ'], ['กลาง', 'ภาคกลาง'], ['ใต้', 'ภาคใต้'], ['กทม', 'ภาคใต้'], ['ข้อมูล', 'กลุ่มข้อมูล'], ['ร้องเรียน', 'กลุ่มข้อมูล'], ['พัฒนาระบบ', 'พัฒนาระบบ'], ['บริหาร', 'ฝ่ายบริหาร']];
+      for (var i = 0; i < map.length && !hit; i++) if (t.indexOf(map[i][0]) >= 0) hit = opts.filter(function (o) { return o.indexOf(map[i][1]) >= 0; })[0] || '';
+    }
+    return hit;
+  }
+  function kfFillFrom(p) {
+    if (KF.filledFor === kfKey(p.n)) return; KF.filledFor = kfKey(p.n);
+    var pos = kfBox('ตำแหน่ง'), lv = kfBox('ระดับ'), gr = kfBox('กลุ่ม/ฝ่าย');
+    if (pos) pos.set(kfBest(pos, p.p, 'pos'));
+    if (lv) lv.set(kfBest(lv, p.r + ' ' + p.p, 'level'));
+    if (gr) gr.set(kfBest(gr, p.g, 'group'));
+    kfFromPos(); kfRefresh();
+  }
+  function kfFromPos() {
+    var pos = kfBox('ตำแหน่ง'); if (!pos) return; var v = pos.get();
+    var lv = (KF.data.levelByPos || {})[v], gr = (KF.data.groupByPos || {})[v];
+    if (lv && kfBox('ระดับ')) kfBox('ระดับ').set(lv);
+    if (gr && kfBox('กลุ่ม/ฝ่าย')) kfBox('กลุ่ม/ฝ่าย').set(gr);
+  }
+  function kfPrefillMe() {
+    if (!KF.nameIn || KF.nameIn.value.trim() || !state.me) return;
+    var p = KF.people[kfKey(state.me)]; if (!p) return;
+    KF.nameIn.value = p.n; kfCheckName(true); kfFillFrom(p); kfRefresh();
+  }
+  function kfCheck(box) {
+    var f = box.kf, v = box.get();
+    if (f.type === 'select' && box.sel.value === OTHER && !v) return 'กรุณาพิมพ์ระบุในช่อง "อื่นๆ"';
+    if (f.type === 'date' && v === 'invalid') return 'วันที่ไม่ถูกต้อง';
+    if (!v) return f.type === 'select' || f.type === 'date' ? 'กรุณาเลือกให้ครบ' : 'กรุณากรอกช่องนี้';
+    if (f.type === 'person' && !KF.people[kfKey(v)]) return 'ไม่พบชื่อในฐานข้อมูล HRD กอง คบ. กรุณาเลือกจากรายการ';
+    if (f.type === 'date') {
+      var dates = KF.boxes.filter(function (b) { return b.kf.type === 'date'; });
+      if (dates.length >= 2 && box === dates[1] && dates[0].get() && dates[0].get() !== 'invalid' && v < dates[0].get()) return 'วันที่สิ้นสุดต้องไม่ก่อนวันที่เริ่มอบรม';
+    }
+    return '';
+  }
+  function kfRefresh() {
+    var n = 0;
+    KF.boxes.forEach(function (b) { var ok = !kfCheck(b); b.classList.toggle('done', ok); if (ok) { n++; b.classList.remove('err'); } });
+    var total = KF.boxes.length, prog = $('kf-prog'); if (!prog) return;
+    $('kf-cnt').textContent = 'กรอกแล้ว ' + n + ' / ' + total + ' ช่อง';
+    prog.querySelector('.track i').style.width = (total ? n / total * 100 : 0) + '%';
+    prog.classList.toggle('full', n === total);
+    var send = $('kf-send'); if (send && !send.disabled) send.lastChild.textContent = n === total ? 'สร้างและดาวน์โหลด PDF' : 'สร้าง PDF (เหลืออีก ' + (total - n) + ' ช่อง)';
+  }
+  function kfReset() {
+    KF.boxes.forEach(function (b) {
+      b.classList.remove('err');
+      if (b.set) b.set(''); else if (b.parts) b.parts.forEach(function (s) { s.value = ''; }); else b.focusEl.value = '';
+    });
+    KF.filledFor = ''; kfCheckName(false); clear($('kf-msg')); kfRefresh(); window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function kfMsg(cls, ic, text) {
+    var m = $('kf-msg'); clear(m); var d = el('div', cls);
+    if (cls === 'kf-wait') d.appendChild(el('span', 'spinner')); else d.appendChild(icon(ic));
+    var sp = el('div'); txt(sp, text); d.appendChild(sp); m.appendChild(d); return sp;
+  }
+  function kfSubmit() {
+    var bad = null;
+    KF.boxes.forEach(function (b) {
+      var e = kfCheck(b); b.classList.remove('err');
+      if (e) { b.querySelector('.emsg').textContent = e; b.classList.add('err'); if (!bad) bad = b; }
+    });
+    if (bad) {
+      kfMsg('error', 'i-alert', 'ยังกรอกไม่ครบหรือไม่ถูกต้อง กรุณาตรวจช่องที่มีกรอบสีแดง');
+      bad.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(function () { (bad.other && !bad.other.classList.contains('hidden') ? bad.other : bad.focusEl).focus({ preventScroll: true }); }, 400);
+      return;
+    }
+    var data = {}; KF.boxes.forEach(function (b) { data[b.kf.key] = b.get(); });
+    var send = $('kf-send'); send.disabled = true; send.lastChild.textContent = 'กำลังสร้าง PDF…';
+    kfMsg('kf-wait', '', 'กำลังบันทึกข้อมูลและสร้างไฟล์ PDF โปรดรอสักครู่ (ประมาณ 5–15 วินาที)');
+    call('createPdf', [data], function (r) {
+      var bytes = atob(r.base64), arr = new Uint8Array(bytes.length);
+      for (var i = 0; i < bytes.length; i++) arr[i] = bytes.charCodeAt(i);
+      var url = URL.createObjectURL(new Blob([arr], { type: 'application/pdf' }));
+      var a = el('a'); a.href = url; a.download = r.name; document.body.appendChild(a); a.click(); a.remove();
+      var sp = kfMsg('kf-done', 'i-check', '');
+      sp.appendChild(el('b', null, 'บันทึกเรียบร้อยแล้ว ')); txt(sp, 'ไฟล์ PDF กำลังดาวน์โหลด ถ้าไฟล์ไม่ดาวน์โหลดเอง ');
+      var l = el('a', null, 'กดที่นี่'); l.href = url; l.download = r.name; sp.appendChild(l);
+      txt(sp, ' จากนั้นนำไฟล์ไปแนบในโฟลเดอร์เก็บหลักฐานของคุณ');
+      toast('บันทึกความรู้เรียบร้อยแล้ว', 'i-check');
+      send.disabled = false; kfRefresh();
+    }, function (e) {
+      kfMsg('error', 'i-alert', 'เกิดข้อผิดพลาด: ' + (e && e.message ? e.message : e));
+      send.disabled = false; kfRefresh();
+    });
+  }
   // ===== ป็อปอัพส่งสำเร็จ + พลุ =====
   function closeCelebrate() { $('celebrate').classList.add('hidden'); }
   $('cb-close').addEventListener('click', closeCelebrate);

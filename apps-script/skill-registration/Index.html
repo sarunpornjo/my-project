@@ -614,7 +614,15 @@
     s.setAttribute('class', 'i' + (cls ? ' ' + cls : '')); s.setAttribute('aria-hidden', 'true');
     var u = document.createElementNS(NS, 'use'); u.setAttribute('href', '#' + id); s.appendChild(u); return s;
   }
-  function toneFor(tab, m) { if (m) return MANDATORY_TONE; var i = Object.keys(SKILL_ICON).indexOf(tab); return TONES[(i < 0 ? tab.length : i) % TONES.length]; }
+  // สีประจำหมวดทักษะ (ไม่ซ้ำกัน) [พื้นอ่อน, สีหลัก]
+  var SKILL_TONE = {
+    'การคิดวิเคราะห์': ['#ecfeff', '#0891b2'], 'การสื่อสาร': ['#f0fdf4', '#16a34a'], 'งาน คบส.': ['#f1f5f9', '#475569'],
+    'ยุทธ-แผน-นโยบาย-คก-ตชว': ['#fffbeb', '#d97706'], 'Leadership': ['#eef2ff', '#4f46e5'], 'HR': ['#eff6ff', '#2563eb'],
+    'การเงิน-พัสดุ': ['#f7fee7', '#4d7c0f'], 'งานธุรการ': ['#fff7ed', '#c2410c'], 'Teamwork': ['#faf5ff', '#9333ea'],
+    'KM': ['#f0fdfa', '#0f766e'], 'วิจัย': ['#fdf2f8', '#db2777'], 'จริยธรรม': ['#f0f9ff', '#0284c7'],
+    'ความเสี่ยง': ['#fefce8', '#a16207'], 'ภาษาอังกฤษ': ['#fdf4ff', '#a21caf'], 'อื่นๆ': ['#fef2f2', '#dc2626'],
+  };
+  function toneFor(tab, m) { if (m) return MANDATORY_TONE; if (SKILL_TONE[tab]) return SKILL_TONE[tab]; var i = Object.keys(SKILL_ICON).indexOf(tab); return TONES[(i < 0 ? tab.length : i) % TONES.length]; }
   function skillIcon(tab, m) { var t = toneFor(tab, m), d = el('span', 'ico'); d.style.background = t[0]; d.style.color = t[1]; d.appendChild(icon(SKILL_ICON[tab] || 'i-sparkle')); return d; }
   function initials(name) { return name.trim().replace(/^[เแโใไ]/, '').charAt(0); }
   function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }

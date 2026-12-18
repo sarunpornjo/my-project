@@ -29,7 +29,7 @@ const SKILL_LABELS = {
   'การคิดวิเคราะห์': 'การคิดวิเคราะห์ (Analytical Thinking)',
   'การสื่อสาร': 'การสื่อสาร (Communication)',
   'งาน คบส.': 'งานคุ้มครองผู้บริโภค (Consumer Protection)',
-  'ยุทธ-แผน-นโยบาย-คก-ตชว': 'ยุทธศาสตร์และแผน (Strategy & Planning)',
+  'ยุทธ-แผน-นโยบาย-คก-ตชว': 'นโยบาย ยุทธศาสตร์ โครงการ และแผนงาน (Policy, Strategy, Projects & Planning)',
   'Leadership': 'ภาวะผู้นำ (Leadership)',
   'HR': 'การบริหารทรัพยากรบุคคล (Human Resources)',
   'การเงิน-พัสดุ': 'การเงินและพัสดุ (Finance & Procurement)',

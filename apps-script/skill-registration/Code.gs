@@ -135,16 +135,39 @@ function roleTag_(role) {
     .join(' · ');
 }
 
+/**
+ * ลำดับการแสดงรายชื่อในแต่ละกลุ่ม (เลขน้อยขึ้นก่อน)
+ * ผู้เชี่ยวชาญ > รอง ผอ. > ผู้ช่วย ผอ. > หัวหน้ากลุ่ม/หัวหน้าภาค > คบ.เขต (เรียงตามเขต) > ผู้ช่วย คบ.เขต (เรียงตามเขต)
+ * > รองหัวหน้ากลุ่ม > ชำนาญการพิเศษ > ชำนาญการ > ปฏิบัติการ > ชำนาญงาน > ปฏิบัติงาน
+ * ทศนิยม = เลขเขตสุขภาพ (เช่น 5.03 = คบ. เขต 3)
+ */
 function staffRank_(position, role) {
   const p = String(position || '').trim();
   const r = String(role || '').trim();
   const tokens = r.split(/[\/\n]/).map(function (x) { return x.trim(); }).filter(Boolean);
+  const has = function (re) { return tokens.some(function (t) { return re.test(t); }); };
+  const m = r.match(/เขต\s*(\d+)/);
+  const zone = m ? Math.min(Number(m[1]), 99) / 100 : 0;
   if (p.indexOf('ผู้เชี่ยวชาญ') >= 0 || r.indexOf('ผู้เชี่ยวชาญ') >= 0) return 1;
   if (p.indexOf('รองผู้อำนวยการ') >= 0 || r.indexOf('รองผู้อำนวยการ') >= 0) return 2;
   if (p.indexOf('ผู้ช่วยผู้อำนวยการ') >= 0 || r.indexOf('ผู้ช่วยผู้อำนวยการ') >= 0) return 3;
-  if (tokens.some(function (t) { return t === 'หัวหน้ากลุ่ม'; })) return 4;
-  if (tokens.some(function (t) { return t === 'รองหัวหน้ากลุ่ม'; })) return 5;
-  return 6;
+  if (has(/^หัวหน้ากลุ่ม$/) || has(/^หัวหน้าภาค$/)) return 4 + zone;
+  if (has(/^คบ\.?\s*เขต\s*\d+/)) return 5 + zone;
+  if (has(/^ผู้ช่วย\s*คบ\.?\s*เขต/)) return 6 + zone;
+  if (has(/^รองหัวหน้ากลุ่ม$/)) return 7;
+  if (p.indexOf('ชำนาญการพิเศษ') >= 0) return 8;
+  if (p.indexOf('ชำนาญการ') >= 0) return 9;
+  if (p.indexOf('ปฏิบัติการ') >= 0) return 10;
+  if (p.indexOf('ชำนาญงาน') >= 0) return 11;
+  if (p.indexOf('ปฏิบัติงาน') >= 0) return 12;
+  return 13;
+}
+
+/** กลุ่มรายภาค: แสดง "หัวหน้ากลุ่ม" เป็น "หัวหน้าภาค" */
+function isRegionGroup_(group) { return String(group || '').indexOf('ภาค') >= 0; }
+function displayRole_(role, group) {
+  if (!isRegionGroup_(group)) return role;
+  return String(role || '').split(' · ').map(function (x) { return x === 'หัวหน้ากลุ่ม' ? 'หัวหน้าภาค' : x; }).join(' · ');
 }
 
 function isEligible_(position, status) {
@@ -171,7 +194,8 @@ function getEligibleStaff_() {
     seen[name] = true;
     const pos = String(row[iPos]).replace(/\s+/g, ' ').trim();
     const rawRole = iRole >= 0 ? String(row[iRole] || '').trim() : '';
-    out.push({ name: name, position: pos, role: roleTag_(rawRole), group: normalizeGroup_(row[iGroup]), rank: staffRank_(pos, rawRole) });
+    const group = normalizeGroup_(row[iGroup]);
+    out.push({ name: name, position: pos, role: displayRole_(roleTag_(rawRole), group), group: group, rank: staffRank_(pos, rawRole) });
   }
   return out;
 }

@@ -228,16 +228,22 @@
   .go-arrow { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--primary-soft); color: var(--primary); transition: all .18s; }
   .skill-tile:hover .go-arrow { background: var(--primary); color: #fff; }
   .crumb { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
-  .filter-bar { display: flex; flex-direction: column; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin-bottom: 18px; }
+  .filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px; margin-bottom: 14px; }
+  .filter-bar .chip { min-height: 36px; padding: 0 12px; font-size: .84rem; gap: 6px; }
+  .filter-bar .chip .cnt { padding: 0 6px; font-size: .72rem; }
   .filter-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .filter-lbl { font-size: .84rem; font-weight: 700; color: var(--muted); min-width: 72px; }
+  .filter-lbl { font-size: .84rem; font-weight: 700; color: var(--muted); }
+  .filter-row { gap: 6px; }
   .chip { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px; border: 1.5px solid var(--line); background: var(--surface); border-radius: 99px; cursor: pointer; font-weight: 600; font-size: .86rem; color: var(--text-2); transition: all .16s; }
   .chip:hover { border-color: var(--primary); color: var(--primary); }
   .chip .cnt { font-size: .75rem; color: var(--muted); background: var(--surface-subtle); padding: 1px 8px; border-radius: 99px; }
   .chip[aria-pressed="true"] { border-color: var(--primary); background: var(--primary); color: #fff; }
   .chip[aria-pressed="true"] .cnt { background: rgba(255,255,255,.24); color: #fff; }
-  .chip.lv-beg[aria-pressed="true"] { background: var(--sky); border-color: var(--sky); }
-  .chip.lv-int[aria-pressed="true"] { background: var(--purple); border-color: var(--purple); }
+  .chip.lv-beg[aria-pressed="true"] { background: var(--green); border-color: var(--green); }
+  .chip.lv-beg:not([aria-pressed="true"]) .dot { background: var(--green); }
+  .chip.lv-int:not([aria-pressed="true"]) .dot { background: #eab308; }
+  .chip .dot { width: 9px; height: 9px; border-radius: 50%; background: #fff; flex-shrink: 0; }
+  .chip.lv-int[aria-pressed="true"] { background: #ca8a04; border-color: #ca8a04; }
   .civil-callout { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; background: linear-gradient(135deg,#fffbeb 0%,#fef3c7 100%); border: 1.5px solid #fcd34d; border-radius: 16px; padding: 14px 18px; margin-bottom: 18px; box-shadow: 0 6px 20px -10px rgba(180,83,9,.28); }
   .civil-callout .cc-ico { width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(135deg,#f59e0b,#d97706); color: #fff; display: grid; place-items: center; flex-shrink: 0; }
   .civil-callout .cc-body { flex: 1; min-width: 240px; }
@@ -261,10 +267,10 @@
   .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
   .pill { display: inline-flex; align-items: center; gap: 5px; font-size: .76rem; font-weight: 600; padding: 4px 11px; border-radius: 99px; background: var(--surface-subtle); color: var(--text-2); border: 1px solid transparent; }
   .pill svg.i { width: 13px; height: 13px; }
-  .pill.lv-beg { background: var(--sky-soft); color: var(--sky); border-color: var(--sky-border); }
-  .pill.lv-int { background: var(--purple-soft); color: var(--purple); border-color: var(--purple-border); }
+  .pill.lv-beg { background: var(--green-soft); color: var(--green); border-color: var(--green-border); }
+  .pill.lv-int { background: #fef9c3; color: #854d0e; border-color: #fde047; }
   .pill.lv-other { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
-  .pill.cert { background: var(--green-soft); color: var(--green); border-color: var(--green-border); }
+  .pill.cert { background: var(--sky-soft); color: var(--sky); border-color: var(--sky-border); }
   .pill.end { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
   details { margin-bottom: 12px; border-top: 1px solid var(--line); padding-top: 6px; }
   summary { cursor: pointer; color: var(--primary); font-weight: 600; font-size: .86rem; min-height: 36px; display: flex; align-items: center; gap: 6px; list-style: none; }
@@ -625,7 +631,7 @@
     if (pos.indexOf('รองผู้อำนวยการ') >= 0 || r.indexOf('รองผู้อำนวยการ') >= 0) return 2;
     if (pos.indexOf('ผู้ช่วยผู้อำนวยการ') >= 0 || r.indexOf('ผู้ช่วยผู้อำนวยการ') >= 0) return 3;
     var parts = r.split(/[·\/\n]/).map(function (x) { return x.trim(); });
-    if (parts.indexOf('หัวหน้ากลุ่ม') >= 0) return 4;
+    if (parts.indexOf('หัวหน้ากลุ่ม') >= 0 || parts.indexOf('หัวหน้าภาค') >= 0) return 4;
     if (parts.indexOf('รองหัวหน้ากลุ่ม') >= 0) return 5;
     return 6;
   }
@@ -635,7 +641,7 @@
       return ra !== rb ? ra - rb : a.name.localeCompare(b.name, 'th');
     });
   }
-  function leadBadge(p) { return rankOf(p) === 4 ? el('span', 'lead-tag', 'หัวหน้ากลุ่ม') : null; }
+  function leadBadge(p) { return Math.floor(rankOf(p)) === 4 ? el('span', 'lead-tag', String(p.group || '').indexOf('ภาค') >= 0 ? 'หัวหน้าภาค' : 'หัวหน้ากลุ่ม') : null; }
   function normLevel(lv) {
     var s = String(lv || '').trim();
     if (!s) return '';
@@ -644,6 +650,8 @@
     if (/^advanced$/i.test(s)) return 'Advanced';
     return s;
   }
+  var LEVEL_TH = { Beginner: 'ง่าย', Intermediate: 'กลาง', Advanced: 'ยาก' };
+  function levelText(lv) { return LEVEL_TH[lv] ? LEVEL_TH[lv] + ' (' + lv + ')' : lv; }
   function levelClass(lv) { return lv === 'Beginner' ? 'lv-beg' : lv === 'Intermediate' ? 'lv-int' : 'lv-other'; }
   function isCivilOnly(c) { return String(c.access || '').indexOf('ข้าราชการ') >= 0; }
 
@@ -1055,10 +1063,10 @@
     if (s.categories.length > 1 || levelOrder.length > 0) {
       var fb = el('div', 'filter-bar');
       if (s.categories.length > 1) {
-        var r1 = el('div', 'filter-row'); r1.appendChild(el('span', 'filter-lbl', 'หมวดย่อย:'));
+        var r1 = el('div', 'filter-row'); r1.appendChild(el('span', 'filter-lbl', 'หมวด:'));
         [{ name: '', label: 'ทั้งหมด', n: s.total }].concat(s.categories.map(function (c) { return { name: c.name, label: c.name, n: c.courses.length }; })).forEach(function (c) {
           var b = el('button', 'chip'); b.type = 'button'; b.setAttribute('aria-pressed', state.courseCat === c.name ? 'true' : 'false');
-          b.appendChild(icon(c.name ? 'i-layers' : 'i-list')); txt(b, c.label); b.appendChild(el('span', 'cnt', String(c.n)));
+          txt(b, c.label); b.appendChild(el('span', 'cnt', String(c.n)));
           b.addEventListener('click', function () { state.courseCat = c.name; state.courseLevel = ''; renderCourseView(); }); r1.appendChild(b);
         });
         fb.appendChild(r1);
@@ -1067,11 +1075,11 @@
         var r2 = el('div', 'filter-row'); r2.appendChild(el('span', 'filter-lbl', 'ระดับ:'));
         var totalInView = s.categories.reduce(function (acc, cat) { return acc + (!state.courseCat || cat.name === state.courseCat ? cat.courses.length : 0); }, 0);
         var allLv = el('button', 'chip'); allLv.type = 'button'; allLv.setAttribute('aria-pressed', !state.courseLevel ? 'true' : 'false');
-        allLv.appendChild(icon('i-signal')); txt(allLv, 'ทุกระดับ'); allLv.appendChild(el('span', 'cnt', String(totalInView)));
+        txt(allLv, 'ทุกระดับ'); allLv.appendChild(el('span', 'cnt', String(totalInView)));
         allLv.addEventListener('click', function () { state.courseLevel = ''; renderCourseView(); }); r2.appendChild(allLv);
         levelOrder.forEach(function (lv) {
           var b = el('button', 'chip ' + levelClass(lv)); b.type = 'button'; b.setAttribute('aria-pressed', state.courseLevel === lv ? 'true' : 'false');
-          b.appendChild(icon('i-signal')); txt(b, lv); b.appendChild(el('span', 'cnt', String(levelCounts[lv])));
+          if (LEVEL_TH[lv]) b.appendChild(el('span', 'dot')); txt(b, LEVEL_TH[lv] || lv); b.appendChild(el('span', 'cnt', String(levelCounts[lv])));
           b.addEventListener('click', function () { state.courseLevel = lv; renderCourseView(); }); r2.appendChild(b);
         });
         fb.appendChild(r2);
@@ -1127,9 +1135,8 @@
     m('i-building', c.provider); m('i-layers', catName); d.appendChild(meta);
     var pills = el('div', 'pills');
     function p(cls, ic, t) { var s = el('span', 'pill ' + cls); s.appendChild(icon(ic)); txt(s, t); pills.appendChild(s); }
-    var lv = normLevel(c.level); if (lv) p(levelClass(lv), 'i-signal', 'ระดับ: ' + lv);
+    var lv = normLevel(c.level); if (lv) p(levelClass(lv), 'i-signal', 'ระดับ' + levelText(lv));
     if (c.cert && c.cert.indexOf('มี') === 0) p('cert', 'i-award', c.cert);
-    if (c.end && c.end !== 'ไม่มี') p('end', 'i-calendar', 'ถึง ' + c.end);
     if (pills.childNodes.length) d.appendChild(pills);
     if (c.about) {
       var det = el('details'), sm = el('summary'); sm.appendChild(icon('i-info')); txt(sm, 'เกี่ยวกับหลักสูตร'); sm.appendChild(icon('i-down', 'dn'));

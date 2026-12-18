@@ -7,10 +7,13 @@
 
 // ====== ตั้งค่า (แก้ได้ตรงนี้) ======
 const CONFIG = {
+  // ไฟล์ "ฐานข้อมูล HRD กอง คบ." (มีชีทรายชื่อ และใช้เก็บผลการลงทะเบียน)
+  HRD_SPREADSHEET_ID: '1X_sHI-2E42c-QvK5CUQoAki7xSze1NJHywPPAjB1SeE',
+
   // ไฟล์หลักสูตร "หลักสูตรอบรมพัฒนา Soft Skills กอง คบ."
   COURSE_SPREADSHEET_ID: '1447cLXIoCEAv0ol32iMKW-wvX-NGlWqdKZzvsPexpp8',
 
-  // ชีทรายชื่อบุคลากร (อยู่ในไฟล์เดียวกับสคริปต์นี้)
+  // ชีทรายชื่อบุคลากร (ในไฟล์ฐานข้อมูล HRD)
   STAFF_SHEET: 'รายชื่อ-ข้อมูลส่วนบุคคล',
 
   // ชีทเก็บผลการลงทะเบียน (สร้างให้อัตโนมัติ)
@@ -23,6 +26,10 @@ const CONFIG = {
   // ทักษะบังคับ: ชื่อแท็บในไฟล์หลักสูตร และชื่อที่แสดงบนหน้าเว็บ
   MANDATORY_TAB: 'เทคโนโลยี',
   MANDATORY_LABEL: 'ทักษะดิจิทัล',
+
+  // แท็บ "อื่นๆ" ในไฟล์หลักสูตร = ตัวเลือกให้ผู้ใช้พิมพ์ทักษะเอง
+  OTHER_TAB: 'อื่นๆ',
+  OTHER_LABEL: 'อื่นๆ',
 
   MAX_SKILLS: 5, // รวมทักษะบังคับ
   MIN_SKILLS: 2, // ทักษะบังคับ + อย่างน้อย 1
@@ -62,6 +69,10 @@ const BACKUP_HEADERS = ['เวลาที่ส่ง', 'ชื่อ - สก
   'ทักษะที่ 1', 'ทักษะที่ 2', 'ทักษะที่ 3', 'ทักษะที่ 4', 'ทักษะที่ 5',
   'จำนวนทักษะ', 'ประเภท'];
 
+function hrdSS_() {
+  return SpreadsheetApp.openById(CONFIG.HRD_SPREADSHEET_ID);
+}
+
 // ====== หน้าเว็บ ======
 function doGet(e) {
   const page = (e && e.parameter && e.parameter.page) || 'register';
@@ -88,7 +99,7 @@ function isEligible_(position, status) {
 
 /** รายชื่อข้าราชการที่ยังปฏิบัติงานอยู่ [{name, position, group}] */
 function getEligibleStaff_() {
-  const sh = SpreadsheetApp.getActive().getSheetByName(CONFIG.STAFF_SHEET);
+  const sh = hrdSS_().getSheetByName(CONFIG.STAFF_SHEET);
   if (!sh) throw new Error('ไม่พบชีท "' + CONFIG.STAFF_SHEET + '"');
   const values = sh.getDataRange().getDisplayValues();
   const h = values[0].map(function (x) { return String(x).trim(); });
@@ -120,7 +131,7 @@ function skillLabel_(tab) {
 /** อ่านหลักสูตรทุกแท็บ (แคชไว้ 10 นาที) */
 function getCourseData_() {
   const cache = CacheService.getScriptCache();
-  const cached = cache.get('courses_v1');
+  const cached = cache.get('courses_v2');
   if (cached) return JSON.parse(cached);
 
   const ss = SpreadsheetApp.openById(CONFIG.COURSE_SPREADSHEET_ID);
@@ -165,13 +176,17 @@ function getCourseData_() {
         about: get(row, c.about).replace(/\r/g, ''),
       });
     }
-    const categories = order.map(function (cat) { return { name: cat, courses: groups[cat] }; });
+    // เก็บเฉพาะหลักสูตรที่ติ๊ก "แนะนำ" และหมวดที่มีหลักสูตรแนะนำอย่างน้อย 1 รายการ
+    const categories = order.map(function (cat) {
+      return { name: cat, courses: groups[cat].filter(function (x) { return x.rec; }) };
+    }).filter(function (x) { return x.courses.length > 0; });
     const total = categories.reduce(function (n, x) { return n + x.courses.length; }, 0);
     skills.push({
       tab: tab,
       label: skillLabel_(tab),
       mandatory: tab === CONFIG.MANDATORY_TAB,
-      topics: order.slice(0, 6),
+      other: tab === CONFIG.OTHER_TAB,
+      topics: categories.map(function (x) { return x.name; }).slice(0, 5),
       total: total,
       categories: categories,
     });
@@ -179,13 +194,13 @@ function getCourseData_() {
   // ทักษะบังคับขึ้นก่อนเสมอ
   skills.sort(function (a, b) { return (b.mandatory ? 1 : 0) - (a.mandatory ? 1 : 0); });
 
-  try { cache.put('courses_v1', JSON.stringify(skills), 600); } catch (err) { /* ใหญ่เกินแคช ไม่เป็นไร */ }
+  try { cache.put('courses_v2', JSON.stringify(skills), 600); } catch (err) { /* ใหญ่เกินแคช ไม่เป็นไร */ }
   return skills;
 }
 
 // ====== ชีทลงทะเบียน + Backup ======
 function getRegSheet_() {
-  const ss = SpreadsheetApp.getActive();
+  const ss = hrdSS_();
   let sh = ss.getSheetByName(CONFIG.REG_SHEET);
   if (!sh) {
     sh = ss.insertSheet(CONFIG.REG_SHEET);
@@ -238,8 +253,8 @@ function getRegistrations_() {
 function getInitData() {
   const staff = getEligibleStaff_();
   const regs = getRegistrations_();
-  const skills = getCourseData_().map(function (s) {
-    return { label: s.label, mandatory: s.mandatory, topics: s.topics, total: s.total };
+  const skills = getCourseData_().filter(function (s) { return !s.other; }).map(function (s) {
+    return { tab: s.tab, label: s.label, mandatory: s.mandatory, topics: s.topics, total: s.total };
   });
   const registered = {};
   Object.keys(regs).forEach(function (n) { registered[n] = regs[n].skills; });
@@ -248,13 +263,14 @@ function getInitData() {
     skills: skills,
     registered: registered,
     max: CONFIG.MAX_SKILLS,
-    mandatoryLabel: CONFIG.MANDATORY_LABEL,
+    otherLabel: CONFIG.OTHER_LABEL,
   };
 }
 
+/** หลักสูตรเฉพาะที่ติ๊ก "แนะนำ" และซ่อนทักษะที่ไม่มีหลักสูตรแนะนำ */
 function getCourses() {
-  return getCourseData_().map(function (s) {
-    return { label: s.label, mandatory: s.mandatory, total: s.total, categories: s.categories };
+  return getCourseData_().filter(function (s) { return s.total > 0; }).map(function (s) {
+    return { tab: s.tab, label: s.label, mandatory: s.mandatory, total: s.total, categories: s.categories };
   });
 }
 
@@ -275,10 +291,14 @@ function getDashboard() {
   const total = staff.length;
   const done = list.reduce(function (n, g) { return n + g.done; }, 0);
 
-  // สรุปความนิยมของทักษะ
+  // สรุปความนิยมของทักษะ ("อื่นๆ: ..." นับรวมเป็น อื่นๆ)
   const counts = {};
+  const otherPrefix = CONFIG.OTHER_LABEL + ':';
   Object.keys(regs).forEach(function (n) {
-    regs[n].skills.forEach(function (s) { counts[s] = (counts[s] || 0) + 1; });
+    regs[n].skills.forEach(function (s) {
+      const key = s.indexOf(otherPrefix) === 0 ? CONFIG.OTHER_LABEL : s;
+      counts[key] = (counts[key] || 0) + 1;
+    });
   });
   const popular = Object.keys(counts).map(function (k) { return { skill: k, count: counts[k] }; })
     .sort(function (a, b) { return b.count - a.count; });
@@ -289,31 +309,37 @@ function getDashboard() {
   };
 }
 
-function submitRegistration(name, skills) {
+/**
+ * name: ชื่อ-สกุล, skills: ชื่อทักษะที่เลือก, otherText: ข้อความที่พิมพ์ในช่อง "อื่นๆ" (ไม่บังคับ)
+ * คืนค่า ทักษะที่บันทึก + หลักสูตรแนะนำของแต่ละทักษะ
+ */
+function submitRegistration(name, skills, otherText) {
   name = String(name || '').trim();
   const person = getEligibleStaff_().filter(function (p) { return p.name === name; })[0];
   if (!person) throw new Error('ไม่พบชื่อนี้ในรายชื่อผู้มีสิทธิ์ลงทะเบียน');
 
-  const valid = getCourseData_().map(function (s) { return s.label; });
+  const all = getCourseData_();
+  const valid = all.filter(function (s) { return !s.other; }).map(function (s) { return s.label; });
   const clean = [];
   (skills || []).forEach(function (s) {
     s = String(s || '').trim();
     if (valid.indexOf(s) >= 0 && clean.indexOf(s) < 0) clean.push(s);
   });
   const mandatory = skillLabel_(CONFIG.MANDATORY_TAB);
-  const others = clean.filter(function (s) { return s !== mandatory; });
-  const final = [mandatory].concat(others);
+  const final = [mandatory].concat(clean.filter(function (s) { return s !== mandatory; }));
+  const other = String(otherText || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+  if (other) final.push(CONFIG.OTHER_LABEL + ': ' + other);
   if (final.length < CONFIG.MIN_SKILLS) throw new Error('กรุณาเลือกทักษะเพิ่มอย่างน้อย 1 ทักษะ');
   if (final.length > CONFIG.MAX_SKILLS) throw new Error('เลือกได้สูงสุด ' + CONFIG.MAX_SKILLS + ' ทักษะ');
 
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
+  let type;
   try {
     const now = Utilities.formatDate(new Date(), 'Asia/Bangkok', 'd/M/yyyy HH:mm:ss');
     const padded = final.concat(['', '', '', '', '']).slice(0, 5);
     const sh = getRegSheet_();
     const existing = getRegistrations_()[name];
-    let type;
     if (existing) {
       const firstTime = sh.getRange(existing.row, 1).getDisplayValue();
       sh.getRange(existing.row, 1, 1, REG_HEADERS.length).setValues([
@@ -324,17 +350,25 @@ function submitRegistration(name, skills) {
       type = 'ลงทะเบียนใหม่';
     }
     getBackupSheet_().appendRow([now, name, person.position, person.group].concat(padded, [final.length, type]));
-    return { ok: true, name: name, skills: final, type: type };
   } finally {
     lock.releaseLock();
   }
+
+  // หลักสูตรแนะนำตามทักษะที่เลือก
+  const recommend = final.map(function (label) {
+    const s = all.filter(function (x) { return x.label === label; })[0];
+    return { label: label, tab: s ? s.tab : CONFIG.OTHER_TAB, total: s ? s.total : 0, categories: s ? s.categories : [] };
+  });
+  return { ok: true, name: name, skills: final, type: type, recommend: recommend };
 }
 
 // ====== สำหรับผู้ดูแล: รันครั้งแรกเพื่อสร้างชีทและอนุญาตสิทธิ์ ======
 function setup() {
+  const hrd = hrdSS_();
+  Logger.log('ไฟล์ฐานข้อมูล: %s', hrd.getName());
   getRegSheet_();
   const backup = getBackupSheet_();
-  CacheService.getScriptCache().remove('courses_v1');
+  CacheService.getScriptCache().remove('courses_v2');
   const skills = getCourseData_();
   const staff = getEligibleStaff_();
   Logger.log('พร้อมใช้งาน: ผู้มีสิทธิ์ %s คน, ทักษะ %s รายการ', staff.length, skills.length);
@@ -343,5 +377,5 @@ function setup() {
 
 /** กดรันเมื่อแก้ไขไฟล์หลักสูตรแล้วอยากให้หน้าเว็บอัปเดตทันที */
 function clearCache() {
-  CacheService.getScriptCache().remove('courses_v1');
+  CacheService.getScriptCache().remove('courses_v2');
 }

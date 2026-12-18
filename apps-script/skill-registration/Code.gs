@@ -277,26 +277,40 @@ function getCourseData_() {
   return skills;
 }
 
-function getRegSheet_() {
-  const ss = hrdSS_();
-  let sh = ss.getSheetByName(CONFIG.REG_SHEET);
-  if (!sh) {
-    sh = ss.insertSheet(CONFIG.REG_SHEET);
-    sh.getRange(1, 1, 1, REG_HEADERS.length).setValues([REG_HEADERS]).setFontWeight('bold').setBackground('#1e3a8a').setFontColor('#ffffff');
-    sh.setFrozenRows(1);
-  }
-  return sh;
-}
-
-function getBackupSheet_() {
+/** ไฟล์ Backup (เก็บทั้งชีทลงทะเบียนทักษะ และประวัติการส่ง) สร้างให้อัตโนมัติถ้ายังไม่มี */
+function backupSS_() {
   const props = PropertiesService.getScriptProperties();
-  let id = props.getProperty('BACKUP_ID'), ss = null;
+  const id = props.getProperty('BACKUP_ID');
+  let ss = null;
   if (id) { try { ss = SpreadsheetApp.openById(id); } catch (err) { ss = null; } }
   if (!ss) {
     ss = SpreadsheetApp.create(CONFIG.BACKUP_FILE_NAME);
     props.setProperty('BACKUP_ID', ss.getId());
     ss.getSheets()[0].setName(CONFIG.BACKUP_SHEET);
   }
+  return ss;
+}
+
+/** ชีท "ลงทะเบียนทักษะ" อยู่ในไฟล์ Backup — ครั้งแรกจะคัดลอกข้อมูลเดิมจากไฟล์ HRD มาให้ (ไม่ลบของเดิม) */
+function getRegSheet_() {
+  const ss = backupSS_();
+  let sh = ss.getSheetByName(CONFIG.REG_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(CONFIG.REG_SHEET, 0);
+    sh.getRange(1, 1, 1, REG_HEADERS.length).setValues([REG_HEADERS]).setFontWeight('bold').setBackground('#1e3a8a').setFontColor('#ffffff');
+    sh.setFrozenRows(1);
+    const old = hrdSS_().getSheetByName(CONFIG.REG_SHEET);
+    if (old && old.getLastRow() > 1) {
+      const rows = old.getRange(2, 1, old.getLastRow() - 1, REG_HEADERS.length).getDisplayValues()
+        .filter(function (r) { return String(r[1] || '').trim(); });
+      if (rows.length) sh.getRange(2, 1, rows.length, REG_HEADERS.length).setValues(rows);
+    }
+  }
+  return sh;
+}
+
+function getBackupSheet_() {
+  const ss = backupSS_();
   let sh = ss.getSheetByName(CONFIG.BACKUP_SHEET) || ss.insertSheet(CONFIG.BACKUP_SHEET);
   if (sh.getLastRow() === 0) {
     sh.getRange(1, 1, 1, BACKUP_HEADERS.length).setValues([BACKUP_HEADERS]).setFontWeight('bold').setBackground('#065f46').setFontColor('#ffffff');
@@ -358,8 +372,8 @@ function getAdminLinks(pin) {
   const hrd = hrdSS_();
   const link = function (ss, sh) { return ss.getUrl() + (sh ? '#gid=' + sh.getSheetId() : ''); };
   const reg = getRegSheet_(), staff = hrd.getSheetByName(CONFIG.STAFF_SHEET), backup = getBackupSheet_();
-  const regLink = { label: 'ชีทลงทะเบียนทักษะ', url: link(hrd, reg) };
-  const backupLink = { label: 'ไฟล์ Backup ประวัติการส่ง', url: link(backup.getParent(), backup) };
+  const regLink = { label: 'ชีทลงทะเบียนทักษะ', url: link(backupSS_(), reg) };
+  const backupLink = { label: 'ประวัติการส่ง (Backup)', url: link(backupSS_(), backup) };
   const staffLink = { label: 'ชีทรายชื่อบุคลากร', url: link(hrd, staff) };
   const courseLink = { label: 'ไฟล์หลักสูตร', url: SpreadsheetApp.openById(CONFIG.COURSE_SPREADSHEET_ID).getUrl() };
   return {
@@ -451,7 +465,7 @@ function setup() {
   CacheService.getScriptCache().remove('courses_v2');
   const skills = getCourseData_(), staff = getEligibleStaff_();
   Logger.log('พร้อมใช้งาน: ผู้มีสิทธิ์ %s คน, ทักษะ %s รายการ', staff.length, skills.length);
-  Logger.log('ไฟล์ Backup: %s', backup.getParent().getUrl());
+  Logger.log('ไฟล์ Backup (ลงทะเบียนทักษะ + ประวัติการส่ง): %s', backupSS_().getUrl());
 }
 
 function clearCache() { CacheService.getScriptCache().remove('courses_v2'); }

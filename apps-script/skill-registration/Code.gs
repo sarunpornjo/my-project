@@ -1,5 +1,5 @@
 /**
- * ระบบลงทะเบียนทักษะที่ต้องการพัฒนา กอง คบ.
+ * ระบบเลือกทักษะ IDP กอง คบ.
  *
  * ติดตั้งสคริปต์นี้ในไฟล์ "ฐานข้อมูล HRD กอง คบ." (Extensions > Apps Script)
  * หน้าเว็บมี 3 หน้า: ลงทะเบียน / หลักสูตรออนไลน์ / แดชบอร์ด
@@ -37,6 +37,10 @@ const CONFIG = {
   // ผู้มีสิทธิ์ลงทะเบียน
   ACTIVE_STATUS: 'ยังปฏิบัติงานอยู่',
   EXCLUDE_POSITION_WORDS: ['นักวิเคราะห์', 'ลูกจ้าง', 'พนักงานราชการ'],
+  EXCLUDE_POSITION_PREFIX: ['ผู้อำนวยการ'], // ผู้อำนวยการกอง (รองผู้อำนวยการยังอยู่)
+
+  // บทบาทที่แสดงต่อท้ายชื่อ (ตัดจากคอลัมน์ Role เฉพาะส่วนที่มีคำเหล่านี้)
+  ROLE_KEYWORDS: ['หัวหน้า', 'เขต'],
 
   // ชื่อกลุ่มสำหรับคนที่ช่อง กลุ่ม/ฝ่าย เป็น "ไม่มี"
   NO_GROUP_LABEL: 'ผู้บริหาร / ไม่สังกัดกลุ่ม',
@@ -79,7 +83,7 @@ function doGet(e) {
   const t = HtmlService.createTemplateFromFile('Index');
   t.startPage = ['register', 'courses', 'dashboard'].indexOf(page) >= 0 ? page : 'register';
   return t.evaluate()
-    .setTitle('ลงทะเบียนทักษะ กอง คบ.')
+    .setTitle('ระบบเลือกทักษะ IDP')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
@@ -91,9 +95,17 @@ function normalizeGroup_(raw) {
   return s.split('/')[0].trim();
 }
 
+/** "หัวหน้ากลุ่ม / คบ. เขต 9" -> "หัวหน้ากลุ่ม · คบ. เขต 9"; บทบาทอื่นไม่แสดง */
+function roleTag_(role) {
+  return String(role || '').split(/[\/\n]/).map(function (x) { return x.trim(); })
+    .filter(function (x) { return x && CONFIG.ROLE_KEYWORDS.some(function (k) { return x.indexOf(k) >= 0; }); })
+    .join(' · ');
+}
+
 function isEligible_(position, status) {
   if (String(status || '').trim() !== CONFIG.ACTIVE_STATUS) return false;
-  const p = String(position || '');
+  const p = String(position || '').trim();
+  if (CONFIG.EXCLUDE_POSITION_PREFIX.some(function (w) { return p.indexOf(w) === 0; })) return false;
   return !CONFIG.EXCLUDE_POSITION_WORDS.some(function (w) { return p.indexOf(w) >= 0; });
 }
 
@@ -105,6 +117,7 @@ function getEligibleStaff_() {
   const h = values[0].map(function (x) { return String(x).trim(); });
   const iName = h.indexOf('ชื่อ - สกุล');
   const iPos = h.indexOf('ตำแหน่ง');
+  const iRole = h.indexOf('Role');
   const iGroup = h.indexOf('กลุ่ม/ฝ่าย');
   const iStatus = h.indexOf('สถานะการปฏิบัติงาน');
   if ([iName, iPos, iGroup, iStatus].some(function (i) { return i < 0; })) {
@@ -118,7 +131,12 @@ function getEligibleStaff_() {
     if (!name || seen[name]) continue;
     if (!isEligible_(row[iPos], row[iStatus])) continue;
     seen[name] = true;
-    out.push({ name: name, position: String(row[iPos]).trim(), group: normalizeGroup_(row[iGroup]) });
+    out.push({
+      name: name,
+      position: String(row[iPos]).replace(/\s+/g, ' ').trim(),
+      role: iRole >= 0 ? roleTag_(row[iRole]) : '',
+      group: normalizeGroup_(row[iGroup]),
+    });
   }
   return out;
 }
@@ -249,11 +267,16 @@ function getRegistrations_() {
   return map;
 }
 
+/** ทักษะที่ให้เลือก: ทักษะบังคับ + ทักษะที่มีหลักสูตรติ๊ก "แนะนำ" อย่างน้อย 1 รายการ */
+function selectableSkills_() {
+  return getCourseData_().filter(function (s) { return !s.other && (s.mandatory || s.total > 0); });
+}
+
 // ====== ฟังก์ชันที่หน้าเว็บเรียกใช้ ======
 function getInitData() {
   const staff = getEligibleStaff_();
   const regs = getRegistrations_();
-  const skills = getCourseData_().filter(function (s) { return !s.other; }).map(function (s) {
+  const skills = selectableSkills_().map(function (s) {
     return { tab: s.tab, label: s.label, mandatory: s.mandatory, topics: s.topics, total: s.total };
   });
   const registered = {};
@@ -282,7 +305,7 @@ function getDashboard() {
   staff.forEach(function (p) {
     if (!groups[p.group]) { groups[p.group] = []; order.push(p.group); }
     const r = regs[p.name];
-    groups[p.group].push({ name: p.name, position: p.position, done: !!r, time: r ? r.time : '' });
+    groups[p.group].push({ name: p.name, position: p.position, role: p.role, done: !!r, time: r ? r.time : '' });
   });
   const list = order.map(function (g) {
     const people = groups[g].sort(function (a, b) { return (a.done ? 1 : 0) - (b.done ? 1 : 0); });
@@ -319,7 +342,7 @@ function submitRegistration(name, skills, otherText) {
   if (!person) throw new Error('ไม่พบชื่อนี้ในรายชื่อผู้มีสิทธิ์ลงทะเบียน');
 
   const all = getCourseData_();
-  const valid = all.filter(function (s) { return !s.other; }).map(function (s) { return s.label; });
+  const valid = selectableSkills_().map(function (s) { return s.label; });
   const clean = [];
   (skills || []).forEach(function (s) {
     s = String(s || '').trim();

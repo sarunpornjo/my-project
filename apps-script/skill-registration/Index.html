@@ -927,8 +927,9 @@
     function groupCard(tab, label, hint, items, cls) {
       var pc = items.filter(function (k) { return state.selected.indexOf(k) >= 0; }).length;
       var c = el('div', 'sg' + (pc ? ' has-pick' : '') + (cls ? ' ' + cls : '')), h = el('div', 'sg-head');
+      var tn = toneFor(tab); h.style.background = tn[0]; h.style.borderBottomColor = tn[1] + '33'; h.style.boxShadow = 'inset 4px 0 0 ' + tn[1];
       h.appendChild(skillIcon(tab)); var lp = splitEn(label), w = el('div', 'sg-titles');
-      w.appendChild(el('b', null, lp[0])); if (lp[1]) w.appendChild(el('span', 'sg-en', lp[1])); if (hint) w.appendChild(el('span', 'sg-hint', hint));
+      var bt = el('b', null, lp[0]); bt.style.color = tn[1]; w.appendChild(bt); if (lp[1]) w.appendChild(el('span', 'sg-en', lp[1])); if (hint) w.appendChild(el('span', 'sg-hint', hint));
       h.appendChild(w); if (pc) h.appendChild(el('span', 'sg-badge', 'เลือก ' + pc)); c.appendChild(h);
       var rows = el('div', 'sk-list'); c.appendChild(rows); list.appendChild(c); return { card: c, rows: rows };
     }
@@ -1023,7 +1024,7 @@
   function skillTile(s, i, mine) {
     var b = el('button', 'skill-tile' + (mine ? ' mine' : '')); b.type = 'button';
     if (mine) { var mt = el('span', 'mine-tag'); mt.appendChild(icon('i-star')); txt(mt, 'ทักษะของคุณ'); b.appendChild(mt); }
-    b.appendChild(skillIcon(s.tab, s.mandatory)); b.appendChild(labelNode(el('span', 't'), s.label));
+    b.appendChild(skillIcon(s.tab, s.mandatory)); b.appendChild(el('span', 't', splitEn(s.label)[0]));
     b.appendChild(el('span', 'cats', s.categories.map(function (c) { return c.name; }).join(' · ')));
     var foot = el('span', 'foot'), cp = el('span', 'count-pill'); cp.appendChild(icon('i-book')); txt(cp, s.total + ' หลักสูตร'); foot.appendChild(cp);
     var ga = el('span', 'go-arrow'); ga.appendChild(icon('i-arrow')); foot.appendChild(ga); b.appendChild(foot);
@@ -1050,7 +1051,7 @@
       mine.forEach(function (m) {
         var b = el('button', 'skill-tile mine'); b.type = 'button';
         var mt = el('span', 'mine-tag'); mt.appendChild(icon('i-star')); txt(mt, 'ทักษะของคุณ'); b.appendChild(mt);
-        b.appendChild(skillIcon(m.tab, m.mandatory)); b.appendChild(labelNode(el('span', 't'), m.label));
+        b.appendChild(skillIcon(m.tab, m.mandatory)); b.appendChild(el('span', 't', splitEn(m.label)[0]));
         b.appendChild(el('span', 'cats', m.mandatory ? 'ทักษะบังคับ' : m.group));
         var foot = el('span', 'foot'), cp = el('span', 'count-pill'); cp.appendChild(icon('i-book')); txt(cp, m.n + ' หลักสูตร'); foot.appendChild(cp);
         var ga = el('span', 'go-arrow'); ga.appendChild(icon('i-arrow')); foot.appendChild(ga); b.appendChild(foot);
@@ -1072,7 +1073,7 @@
     var back = el('button', 'btn-text'); back.type = 'button'; back.appendChild(icon('i-back')); txt(back, 'กลับหน้ารวม');
     back.addEventListener('click', function () { state.courseSkill = -1; state.courseCat = ''; state.courseLevel = ''; renderCourseView(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
     crumb.appendChild(back); crumb.appendChild(skillIcon(s.tab, s.mandatory));
-    var hd = el('div'); hd.appendChild(el('h2', null, s.label)); hd.appendChild(el('p', 'hint', s.total + ' หลักสูตรแนะนำ')); crumb.appendChild(hd); wrap.appendChild(crumb);
+    var hd = el('div'); hd.appendChild(el('h2', null, splitEn(s.label)[0])); hd.appendChild(el('p', 'hint', s.total + ' หลักสูตรแนะนำ')); crumb.appendChild(hd); wrap.appendChild(crumb);
 
     var levelCounts = {}, levelOrder = [], civilCount = 0;
     s.categories.forEach(function (cat) {

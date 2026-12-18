@@ -153,7 +153,18 @@ function roleTier_(position, role) {
   if (has(/^คบ\.?\s*เขต\s*\d+/)) return 5;
   if (has(/^ผู้ช่วย\s*คบ\.?\s*เขต/)) return 6;
   if (has(/^รองหัวหน้ากลุ่ม$/)) return 7;
-  return 8;
+  if (has(/^หัวหน้าฝ่าย/)) return 8;
+  return 9;
+}
+/** ลำดับกลุ่ม/ฝ่าย (ขึ้นต้นด้วยคำเหล่านี้ตามลำดับ) กลุ่มที่ไม่อยู่ในรายการจะต่อท้าย */
+const GROUP_ORDER = [
+  CONFIG.NO_GROUP_LABEL,
+  'กลุ่ม คบส. ภาคเหนือ', 'กลุ่ม คบส. ภาคกลาง', 'กลุ่ม คบส. ภาคตะวันออกเฉียงเหนือ', 'กลุ่ม คบส. ภาคใต้', 'กลุ่ม คบส.',
+  'กลุ่มข้อมูล', 'กลุ่มพัฒนาระบบ', 'ฝ่ายบริหารทั่วไป',
+];
+function groupRank_(g) {
+  for (let i = 0; i < GROUP_ORDER.length; i++) if (String(g).indexOf(GROUP_ORDER[i]) === 0) return i;
+  return GROUP_ORDER.length;
 }
 function levelRank_(position) {
   const p = String(position || '');
@@ -202,7 +213,7 @@ function getEligibleStaff_() {
     if (groupOrder[group] == null) groupOrder[group] = Object.keys(groupOrder).length;
     out.push({
       name: name, position: pos, role: displayRole_(roleTag_(rawRole), group), group: group,
-      _k: [groupOrder[group], roleTier_(pos, rawRole), levelRank_(pos), zoneOf_(rawRole), dateKey_(iStart >= 0 ? row[iStart] : '')],
+      _k: [groupRank_(group), groupOrder[group], roleTier_(pos, rawRole), levelRank_(pos), zoneOf_(rawRole), dateKey_(iStart >= 0 ? row[iStart] : '')],
     });
   }
   out.sort(function (a, b) {

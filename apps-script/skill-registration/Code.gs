@@ -126,7 +126,7 @@ function doGet(e) {
 function normalizeGroup_(raw) {
   const s = String(raw || '').trim();
   if (!s || s === 'ไม่มี' || s === '-') return CONFIG.NO_GROUP_LABEL;
-  return s.split('/')[0].trim();
+  return s.split('/')[0].trim().replace(/^กลุ่มงานคุ้มครองผู้บริโภคด้านผลิตภัณฑ์สุขภาพ\s*/, 'กลุ่ม คบส. ');
 }
 
 function roleTag_(role) {
@@ -136,31 +136,35 @@ function roleTag_(role) {
 }
 
 /**
- * ลำดับการแสดงรายชื่อในแต่ละกลุ่ม (เลขน้อยขึ้นก่อน)
- * ผู้เชี่ยวชาญ > รอง ผอ. > ผู้ช่วย ผอ. > หัวหน้ากลุ่ม/หัวหน้าภาค > คบ.เขต (เรียงตามเขต) > ผู้ช่วย คบ.เขต (เรียงตามเขต)
- * > รองหัวหน้ากลุ่ม > ชำนาญการพิเศษ > ชำนาญการ > ปฏิบัติการ > ชำนาญงาน > ปฏิบัติงาน
- * ทศนิยม = เลขเขตสุขภาพ (เช่น 5.03 = คบ. เขต 3)
+ * ลำดับการแสดงรายชื่อในแต่ละกลุ่ม
+ * 1) บทบาท: ผู้เชี่ยวชาญ > รอง ผอ. > ผู้ช่วย ผอ. > หัวหน้ากลุ่ม/หัวหน้าภาค > คบ.เขต > ผู้ช่วย คบ.เขต > รองหัวหน้ากลุ่ม > อื่นๆ
+ * 2) ระดับตำแหน่ง: ชำนาญการพิเศษ > ชำนาญการ > ปฏิบัติการ > ชำนาญงาน > ปฏิบัติงาน
+ * 3) เลขเขตสุขภาพ (น้อยไปมาก)  4) วันที่บรรจุครั้งแรก (ก่อนขึ้นก่อน)  5) ชื่อ
  */
-function staffRank_(position, role) {
+function roleTier_(position, role) {
   const p = String(position || '').trim();
   const r = String(role || '').trim();
   const tokens = r.split(/[\/\n]/).map(function (x) { return x.trim(); }).filter(Boolean);
   const has = function (re) { return tokens.some(function (t) { return re.test(t); }); };
-  const m = r.match(/เขต\s*(\d+)/);
-  const zone = m ? Math.min(Number(m[1]), 99) / 100 : 0;
   if (p.indexOf('ผู้เชี่ยวชาญ') >= 0 || r.indexOf('ผู้เชี่ยวชาญ') >= 0) return 1;
   if (p.indexOf('รองผู้อำนวยการ') >= 0 || r.indexOf('รองผู้อำนวยการ') >= 0) return 2;
   if (p.indexOf('ผู้ช่วยผู้อำนวยการ') >= 0 || r.indexOf('ผู้ช่วยผู้อำนวยการ') >= 0) return 3;
-  if (has(/^หัวหน้ากลุ่ม$/) || has(/^หัวหน้าภาค$/)) return 4 + zone;
-  if (has(/^คบ\.?\s*เขต\s*\d+/)) return 5 + zone;
-  if (has(/^ผู้ช่วย\s*คบ\.?\s*เขต/)) return 6 + zone;
+  if (has(/^หัวหน้ากลุ่ม$/) || has(/^หัวหน้าภาค$/)) return 4;
+  if (has(/^คบ\.?\s*เขต\s*\d+/)) return 5;
+  if (has(/^ผู้ช่วย\s*คบ\.?\s*เขต/)) return 6;
   if (has(/^รองหัวหน้ากลุ่ม$/)) return 7;
-  if (p.indexOf('ชำนาญการพิเศษ') >= 0) return 8;
-  if (p.indexOf('ชำนาญการ') >= 0) return 9;
-  if (p.indexOf('ปฏิบัติการ') >= 0) return 10;
-  if (p.indexOf('ชำนาญงาน') >= 0) return 11;
-  if (p.indexOf('ปฏิบัติงาน') >= 0) return 12;
-  return 13;
+  return 8;
+}
+function levelRank_(position) {
+  const p = String(position || '');
+  const order = ['ชำนาญการพิเศษ', 'ชำนาญการ', 'ปฏิบัติการ', 'ชำนาญงาน', 'ปฏิบัติงาน'];
+  for (let i = 0; i < order.length; i++) if (p.indexOf(order[i]) >= 0) return i + 1;
+  return 9;
+}
+function zoneOf_(role) { const m = String(role || '').match(/เขต\s*(\d+)/); return m ? Number(m[1]) : 99; }
+function dateKey_(d) {
+  const m = String(d || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  return m ? Number(m[3]) * 10000 + Number(m[2]) * 100 + Number(m[1]) : 99999999;
 }
 
 /** กลุ่มรายภาค: แสดง "หัวหน้ากลุ่ม" เป็น "หัวหน้าภาค" */
@@ -183,11 +187,11 @@ function getEligibleStaff_() {
   const values = sh.getDataRange().getDisplayValues();
   const h = values[0].map(function (x) { return String(x).trim(); });
   const iName = h.indexOf('ชื่อ - สกุล'), iPos = h.indexOf('ตำแหน่ง'), iRole = h.indexOf('Role'),
-        iGroup = h.indexOf('กลุ่ม/ฝ่าย'), iStatus = h.indexOf('สถานะการปฏิบัติงาน');
+        iGroup = h.indexOf('กลุ่ม/ฝ่าย'), iStatus = h.indexOf('สถานะการปฏิบัติงาน'), iStart = h.indexOf('วันที่บรรจุครั้งแรก');
   if ([iName, iPos, iGroup, iStatus].some(function (i) { return i < 0; })) {
     throw new Error('หัวตารางชีทรายชื่อไม่ตรง ต้องมี: ชื่อ - สกุล, ตำแหน่ง, กลุ่ม/ฝ่าย, สถานะการปฏิบัติงาน');
   }
-  const out = [], seen = {};
+  const out = [], seen = {}, groupOrder = {};
   for (let r = 1; r < values.length; r++) {
     const row = values[r], name = String(row[iName] || '').trim();
     if (!name || seen[name] || !isEligible_(row[iPos], row[iStatus])) continue;
@@ -195,8 +199,17 @@ function getEligibleStaff_() {
     const pos = String(row[iPos]).replace(/\s+/g, ' ').trim();
     const rawRole = iRole >= 0 ? String(row[iRole] || '').trim() : '';
     const group = normalizeGroup_(row[iGroup]);
-    out.push({ name: name, position: pos, role: displayRole_(roleTag_(rawRole), group), group: group, rank: staffRank_(pos, rawRole) });
+    if (groupOrder[group] == null) groupOrder[group] = Object.keys(groupOrder).length;
+    out.push({
+      name: name, position: pos, role: displayRole_(roleTag_(rawRole), group), group: group,
+      _k: [groupOrder[group], roleTier_(pos, rawRole), levelRank_(pos), zoneOf_(rawRole), dateKey_(iStart >= 0 ? row[iStart] : '')],
+    });
   }
+  out.sort(function (a, b) {
+    for (let i = 0; i < a._k.length; i++) if (a._k[i] !== b._k[i]) return a._k[i] - b._k[i];
+    return a.name.localeCompare(b.name, 'th');
+  });
+  out.forEach(function (p, i) { p.rank = i + 1; delete p._k; });
   return out;
 }
 

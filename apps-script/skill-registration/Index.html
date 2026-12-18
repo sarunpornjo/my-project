@@ -545,10 +545,6 @@
     </div>
     <div id="course-gate"></div>
     <div id="course-main" class="hidden">
-      <div class="select-wrap" style="margin-bottom:20px">
-        <svg class="i lead-i"><use href="#i-search"/></svg>
-        <input type="search" id="course-search" placeholder="ค้นหาชื่อหลักสูตร หมวดหมู่ หรือผู้จัด..." autocomplete="off" aria-label="ค้นหาหลักสูตร">
-      </div>
       <div id="course-view"></div>
     </div>
   </section>
@@ -641,7 +637,41 @@
       return ra !== rb ? ra - rb : a.name.localeCompare(b.name, 'th');
     });
   }
-  function leadBadge(p) { return Math.floor(rankOf(p)) === 4 ? el('span', 'lead-tag', String(p.group || '').indexOf('ภาค') >= 0 ? 'หัวหน้าภาค' : 'หัวหน้ากลุ่ม') : null; }
+  function leadBadge(p) {
+    var parts = String(p.role || '').split(/[·\/\n]/).map(function (x) { return x.trim(); });
+    if (parts.indexOf('หัวหน้าภาค') >= 0) return el('span', 'lead-tag', 'หัวหน้าภาค');
+    if (parts.indexOf('หัวหน้ากลุ่ม') >= 0) return el('span', 'lead-tag', String(p.group || '').indexOf('ภาค') >= 0 ? 'หัวหน้าภาค' : 'หัวหน้ากลุ่ม');
+    return null;
+  }
+  // ===== ข้อความรายชื่อแบบย่อ (สำหรับคัดลอกไปไลน์) =====
+  function firstName(n) { return String(n || '').trim().split(/\s+/)[0]; }
+  function surnameInitial(n) { var s = String(n || '').trim().split(/\s+/)[1] || ''; s = s.replace(/^[เแโใไ]/, ''); return s ? s.charAt(0) + '.' : ''; }
+  function execAbbr(p) {
+    var t = (p.position || '') + ' ' + (p.role || '');
+    if (t.indexOf('ผู้เชี่ยวชาญ') >= 0) return 'ผชช.';
+    if (t.indexOf('รองผู้อำนวยการ') >= 0) return 'รอง ผอ.';
+    if (t.indexOf('ผู้ช่วยผู้อำนวยการ') >= 0) return 'ผช.ผอ.';
+    return '';
+  }
+  function shortNameOf(p, allNames) {
+    var f = firstName(p.name), dup = allNames.filter(function (n) { return firstName(n) === f; }).length > 1;
+    return f + (dup ? ' ' + surnameInitial(p.name) : '');
+  }
+  function shortListText(header, people, mark) {
+    var all = (state.init && state.init.staff ? state.init.staff : people).map(function (x) { return x.name; });
+    var lines = [header], order = [], by = {};
+    people.forEach(function (p) { var g = p.group || ''; if (!by[g]) { by[g] = []; order.push(g); } by[g].push(p); });
+    order.forEach(function (g) {
+      var isExec = g.indexOf('ผู้บริหาร') >= 0;
+      lines.push('');
+      if (!isExec) lines.push(g);
+      by[g].forEach(function (p, i) {
+        var ab = isExec ? execAbbr(p) : '';
+        lines.push((i + 1) + '. ' + (ab ? ab + ' ' : '') + shortNameOf(p, all) + (mark && p.done ? ' ✓' : ''));
+      });
+    });
+    return lines.join('\n');
+  }
   function normLevel(lv) {
     var s = String(lv || '').trim();
     if (!s) return '';
@@ -987,8 +1017,6 @@
     call('getCourses', [], function (d) { state.courses = d; renderCourseView(); }, function (e) { showError($('course-view'), e); });
   }
   function renderCourseView() {
-    var q = $('course-search').value.trim().toLowerCase();
-    if (q) return renderSearch(q);
     if (state.courseSkill < 0) return renderSkillTiles();
     renderSkillDetail(state.courses[state.courseSkill]);
   }
@@ -1087,7 +1115,7 @@
       wrap.appendChild(fb);
     }
 
-    if (civilCount > 0) {
+    if (false) {
       var cc = el('div', 'civil-callout'), ci = el('span', 'cc-ico'); ci.appendChild(icon('i-star')); cc.appendChild(ci);
       var cb = el('div', 'cc-body');
       cb.appendChild(el('b', null, 'แนะนำเป็นพิเศษสำหรับข้าราชการ (' + civilCount + ' หลักสูตร)'));
@@ -1124,11 +1152,10 @@
     });
     if (!shown) { var n = el('div', 'empty'); n.appendChild(icon('i-search')); n.appendChild(el('span', null, 'ไม่พบหลักสูตรที่ตรงกับ "' + q + '"')); box.appendChild(n); }
   }
-  $('course-search').addEventListener('input', function () { if (state.courses) renderCourseView(); });
 
   function courseCard(c, catName) {
     var civil = isCivilOnly(c), d = el('div', 'course' + (civil ? ' civil-rec' : ''));
-    if (civil) { var pop = el('span', 'rec-popup'); pop.appendChild(icon('i-star')); txt(pop, 'แนะนำให้เรียน (สำหรับข้าราชการ)'); d.appendChild(pop); }
+    if (civil) { var pop = el('span', 'rec-popup'); pop.appendChild(icon('i-star')); txt(pop, 'แนะนำ'); d.appendChild(pop); }
     d.appendChild(el('div', 't', c.name));
     var meta = el('div', 'meta');
     function m(ic, t) { if (!t) return; var s = el('span'); s.appendChild(icon(ic)); s.appendChild(el('span', null, t)); meta.appendChild(s); }
@@ -1198,9 +1225,8 @@
       var list = allSorted.filter(function (p) { return filter === 'todo' ? !p.done : filter === 'done' ? p.done : true; });
       var cp = smallBtn('i-copy', 'คัดลอกรายชื่อชุดนี้'); cp.style.marginLeft = 'auto';
       cp.addEventListener('click', function () {
-        var lm = { all: 'ทั้งหมด', todo: 'ยังไม่ตอบ', done: 'ตอบแล้ว' }, lines = [title + ' (' + lm[filter] + ' ' + list.length + ' คน)'];
-        list.forEach(function (p, i) { lines.push((i + 1) + '. ' + p.name + (showGroup ? ' (' + p.group + ')' : '') + ' - ' + (p.done ? 'ตอบแล้ว' : 'ยังไม่ตอบ')); });
-        copyText(lines.join('\n'));
+        var lm = { all: 'ทั้งหมด', todo: 'ยังไม่ตอบ', done: 'ตอบแล้ว' };
+        copyText(shortListText(title + ' (' + lm[filter] + ' ' + list.length + ' คน)' + (filter === 'all' ? ' ✓ = ตอบแล้ว' : ''), list, filter === 'all'));
       });
       ctrls.appendChild(cp);
       var body = $('dm-body'); clear(body);
@@ -1307,12 +1333,9 @@
 
     var actRow = el('div', 'pill-group'), cpBtn = smallBtn('i-copy', 'คัดลอกรายชื่อที่ยังไม่ตอบ');
     cpBtn.addEventListener('click', function () {
-      var lines = ['รายชื่อผู้ที่ยังไม่ได้เลือกทักษะ IDP'];
-      d.groups.forEach(function (g) {
-        var todo = sortPeople(g.people).filter(function (p) { return !p.done; }); if (!todo.length) return;
-        lines.push('', g.group); todo.forEach(function (p, i) { lines.push((i + 1) + '. ' + p.name); });
-      });
-      copyText(lines.join('\n'));
+      var todo = [];
+      d.groups.forEach(function (g) { sortPeople(g.people).forEach(function (p) { if (!p.done) todo.push({ name: p.name, position: p.position, role: p.role, group: p.group || g.group, done: false }); }); });
+      copyText(shortListText('รายชื่อผู้ที่ยังไม่ได้เลือกทักษะ IDP (' + todo.length + ' คน)', todo, false));
     });
     var refBtn = smallBtn('i-refresh', 'รีเฟรช'); refBtn.addEventListener('click', function () { state.dash = null; showDashboard(); });
     actRow.appendChild(cpBtn); actRow.appendChild(refBtn); pHead.appendChild(actRow); panel.appendChild(pHead);

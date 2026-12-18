@@ -25,7 +25,7 @@ const CONFIG = {
 
   // ทักษะบังคับ: ชื่อแท็บในไฟล์หลักสูตร และชื่อที่แสดงบนหน้าเว็บ
   MANDATORY_TAB: 'เทคโนโลยี',
-  MANDATORY_LABEL: 'ทักษะดิจิทัล',
+  MANDATORY_LABEL: 'ทักษะดิจิทัล (Digital Skills)',
 
   // แท็บ "อื่นๆ" ในไฟล์หลักสูตร = ตัวเลือกให้ผู้ใช้พิมพ์ทักษะเอง
   OTHER_TAB: 'อื่นๆ',
@@ -42,28 +42,97 @@ const CONFIG = {
   // บทบาทที่แสดงต่อท้ายชื่อ (ตัดจากคอลัมน์ Role เฉพาะส่วนที่มีคำเหล่านี้)
   ROLE_KEYWORDS: ['หัวหน้า', 'เขต', 'ผู้ช่วยผู้อำนวยการ'],
 
+  // ผู้ดูแลระบบ: เลือกชื่อเหล่านี้แล้วเข้าได้ทุกหน้า (ไม่ต้องเลือกทักษะ)
+  ADMINS: ['ศรัณย์พร จงอยู่สุข'],
+  // รหัสผู้ดูแล (ถ้าเว้นว่าง ไม่ต้องใส่รหัส) แนะนำให้ตั้งไว้ เช่น '2570'
+  ADMIN_PIN: '',
+
   // ชื่อกลุ่มสำหรับคนที่ช่อง กลุ่ม/ฝ่าย เป็น "ไม่มี"
   NO_GROUP_LABEL: 'ผู้บริหาร / ไม่สังกัดกลุ่ม',
 };
 
-// ชื่อที่แสดงแทนชื่อแท็บ (ถ้าไม่ระบุจะใช้ชื่อแท็บตามเดิม)
+// ชื่อหมวดใหญ่ (ชื่อแท็บในไฟล์หลักสูตร) ที่แสดงบนหน้าเว็บ
 const SKILL_LABELS = {
-  'เทคโนโลยี': 'ทักษะดิจิทัล',
-  'การคิดวิเคราะห์': 'การคิดวิเคราะห์',
-  'การสื่อสาร': 'การสื่อสาร',
-  'งาน คบส.': 'งานคุ้มครองผู้บริโภค (คบส.)',
-  'ยุทธ-แผน-นโยบาย-คก-ตชว': 'ยุทธศาสตร์ แผน นโยบาย โครงการ ตัวชี้วัด',
+  'เทคโนโลยี': 'ทักษะดิจิทัล (Digital Skills)',
+  'การคิดวิเคราะห์': 'การคิดวิเคราะห์ (Analytical Thinking)',
+  'การสื่อสาร': 'การสื่อสาร (Communication)',
+  'งาน คบส.': 'งานคุ้มครองผู้บริโภค (Consumer Protection)',
+  'ยุทธ-แผน-นโยบาย-คก-ตชว': 'ยุทธศาสตร์และแผน (Strategy & Planning)',
   'Leadership': 'ภาวะผู้นำ (Leadership)',
-  'HR': 'การบริหารทรัพยากรบุคคล (HR)',
-  'การเงิน-พัสดุ': 'การเงินและพัสดุ',
-  'งานธุรการ': 'งานธุรการ',
+  'HR': 'การบริหารทรัพยากรบุคคล (Human Resources)',
+  'การเงิน-พัสดุ': 'การเงินและพัสดุ (Finance & Procurement)',
+  'งานธุรการ': 'งานธุรการ (Administration)',
   'Teamwork': 'การทำงานเป็นทีม (Teamwork)',
+  'KM': 'การจัดการความรู้ (Knowledge Management)',
+  'วิจัย': 'การวิจัย (Research)',
+  'จริยธรรม': 'จริยธรรม (Ethics)',
+  'ความเสี่ยง': 'การบริหารความเสี่ยง (Risk Management)',
+  'ภาษาอังกฤษ': 'ภาษาอังกฤษ (English)',
+  'อื่นๆ': 'อื่นๆ (Others)',
+};
+
+// คำอธิบายใต้หมวดใหญ่ (ไม่บังคับ)
+const GROUP_HINTS = {
+  'งานธุรการ': 'เช่น การเขียนหนังสือราชการ การเขียนรายงานการประชุม',
+};
+
+// ชื่อทักษะย่อย (คอลัมน์ "หมวดหมู่" ในไฟล์หลักสูตร) -> ชื่อที่แสดง ไทย (อังกฤษ)
+// ถ้าเพิ่มหมวดหมู่ใหม่ในชีทแล้วไม่ได้ใส่ไว้ที่นี่ ระบบจะแสดงชื่อตามชีท
+const SUBSKILL_LABELS = {
+  'Excel': 'โปรแกรม Excel (Excel)',
+  'การวิเคราะห์ข้อมูล': 'การวิเคราะห์ข้อมูล (Data Analysis)',
+  'หลักสถิติ': 'หลักสถิติ (Statistics)',
+  'Dashboard': 'การทำแดชบอร์ด (Dashboard)',
+  'การคิดวิเคราะห์': 'การคิดวิเคราะห์ (Analytical Thinking)',
+  'Data': 'การจัดการข้อมูล (Data Management)',
+  'การสร้างสัมพันธ์': 'การสร้างความสัมพันธ์ (Relationship Building)',
+  'การสื่อสาร': 'การสื่อสาร (Communication)',
+  'การนำเสนอ': 'การนำเสนอ (Presentation)',
+  'บุคลิกภาพ': 'บุคลิกภาพ (Personality Development)',
+  'วิทยากร': 'การเป็นวิทยากร (Public Speaking)',
+  'การโน้มน้าว': 'การโน้มน้าวใจ (Persuasion)',
+  'การประสานงาน': 'การประสานงาน (Coordination)',
+  'พิธีกร': 'การเป็นพิธีกร (Master of Ceremonies)',
+  'OTOP': 'OTOP (One Tambon One Product)',
+  'เศรษฐกิจฐานราก': 'เศรษฐกิจฐานราก (Grassroots Economy)',
+  'BCG': 'เศรษฐกิจ BCG (BCG Economy)',
+  'SDGs': 'เป้าหมายการพัฒนาที่ยั่งยืน (SDGs)',
+  'ผู้ประกอบการ': 'การเป็นผู้ประกอบการ (Entrepreneurship)',
+  'ชุมชน': 'การพัฒนาชุมชน (Community Development)',
+  'การตรวจราชการ': 'การตรวจราชการ (Government Inspection)',
+  'แผน': 'การวางแผน (Planning)',
+  'นโยบาย': 'นโยบาย (Policy)',
+  'ยุทธศาสตร์': 'ยุทธศาสตร์ (Strategy)',
+  'การบริหารโครงการ': 'การบริหารโครงการ (Project Management)',
+  'ตัวชี้วัด': 'ตัวชี้วัด (KPI)',
+  'ภาวะผู้นำ': 'ภาวะผู้นำ (Leadership)',
+  'การบริหาร': 'การบริหารจัดการ (Management)',
+  'Coaching': 'การโค้ช (Coaching)',
+  'HRD': 'การพัฒนาบุคลากร (HRD)',
+  'HRM': 'การบริหารงานบุคคล (HRM)',
+  'HROD': 'การพัฒนาองค์กร (HROD)',
+  'การเงิน-บัญชี': 'การเงินและบัญชี (Finance & Accounting)',
+  'พัสดุ': 'การจัดซื้อจัดจ้างและพัสดุ (Procurement)',
+  'วัสดุ': 'การบริหารวัสดุ (Supplies Management)',
+  'หนังสือราชการ': 'การเขียนหนังสือราชการ (Official Writing)',
+  'การประชุม': 'การจัดประชุมและเขียนรายงานการประชุม (Meeting Minutes)',
+  'e-Saraban': 'ระบบสารบรรณอิเล็กทรอนิกส์ (e-Saraban)',
+  'Teamwork': 'การทำงานเป็นทีม (Teamwork)',
+  'การมีส่วนร่วม': 'การมีส่วนร่วม (Participation)',
   'KM': 'การจัดการความรู้ (KM)',
-  'วิจัย': 'การวิจัย',
-  'จริยธรรม': 'จริยธรรม',
-  'ความเสี่ยง': 'การบริหารความเสี่ยง',
-  'ภาษาอังกฤษ': 'ภาษาอังกฤษ',
-  'อื่นๆ': 'อื่นๆ',
+  'วิจัย': 'การวิจัย (Research)',
+  'ประเมินผล': 'การประเมินผล (Evaluation)',
+  'จริยธรรม': 'จริยธรรม (Ethics)',
+  'ความเสี่ยงองค์กร': 'การบริหารความเสี่ยงองค์กร (Risk Management)',
+  'ภาษาอังกฤษ': 'ภาษาอังกฤษ (English)',
+  'Work Life Balance': 'สมดุลชีวิตและการทำงาน (Work Life Balance)',
+  'สุขภาพจิต-อารมณ์': 'สุขภาพจิตและอารมณ์ (Mental Health)',
+  'จิตวิทยา': 'จิตวิทยา (Psychology)',
+  'ภาษาจีน': 'ภาษาจีน (Chinese)',
+  'กฎหมาย': 'กฎหมาย (Law)',
+  'สุขภาพ': 'สุขภาพ (Health)',
+  'แรงจูงใจ': 'แรงจูงใจ (Motivation)',
+  'การเงิน': 'การเงินส่วนบุคคล (Personal Finance)',
 };
 
 const REG_HEADERS = ['วันที่ลงทะเบียน', 'ชื่อ - สกุล', 'ตำแหน่ง', 'กลุ่ม/ฝ่าย',
@@ -267,27 +336,53 @@ function getRegistrations_() {
   return map;
 }
 
-/** ทักษะที่ให้เลือก: ทักษะบังคับ + ทักษะที่มีหลักสูตรติ๊ก "แนะนำ" อย่างน้อย 1 รายการ */
-function selectableSkills_() {
-  return getCourseData_().filter(function (s) { return !s.other && (s.mandatory || s.total > 0); });
+function subSkillLabel_(cat) {
+  return SUBSKILL_LABELS[cat] || cat;
+}
+
+/**
+ * ทักษะที่ให้เลือก: ทักษะดิจิทัล (บังคับ, เลือกทั้งหมวด) + ทักษะย่อยของหมวดอื่น
+ * เฉพาะทักษะย่อยที่มีหลักสูตรติ๊ก "แนะนำ" อย่างน้อย 1 รายการ
+ */
+function skillGroups_() {
+  return getCourseData_().filter(function (s) { return !s.mandatory && !s.other; }).map(function (s) {
+    return {
+      tab: s.tab,
+      label: s.label,
+      hint: GROUP_HINTS[s.tab] || '',
+      items: s.categories.map(function (c) { return { label: subSkillLabel_(c.name), cat: c.name }; }),
+    };
+  }).filter(function (g) { return g.items.length > 0; });
+}
+
+function validSkillLabels_() {
+  const out = [];
+  skillGroups_().forEach(function (g) { g.items.forEach(function (i) { out.push(i.label); }); });
+  return out;
 }
 
 // ====== ฟังก์ชันที่หน้าเว็บเรียกใช้ ======
 function getInitData() {
   const staff = getEligibleStaff_();
   const regs = getRegistrations_();
-  const skills = selectableSkills_().map(function (s) {
-    return { tab: s.tab, label: s.label, mandatory: s.mandatory, topics: s.topics, total: s.total };
-  });
   const registered = {};
   Object.keys(regs).forEach(function (n) { registered[n] = regs[n].skills; });
   return {
     staff: staff,
-    skills: skills,
+    mandatory: { label: skillLabel_(CONFIG.MANDATORY_TAB), tab: CONFIG.MANDATORY_TAB },
+    groups: skillGroups_(),
     registered: registered,
     max: CONFIG.MAX_SKILLS,
     otherLabel: CONFIG.OTHER_LABEL,
+    admins: CONFIG.ADMINS,
+    adminPin: !!CONFIG.ADMIN_PIN,
   };
+}
+
+/** ตรวจรหัสผู้ดูแล */
+function verifyAdmin(name, pin) {
+  if (CONFIG.ADMINS.indexOf(String(name || '').trim()) < 0) return false;
+  return !CONFIG.ADMIN_PIN || String(pin || '').trim() === String(CONFIG.ADMIN_PIN);
 }
 
 /** หลักสูตรเฉพาะที่ติ๊ก "แนะนำ" และซ่อนทักษะที่ไม่มีหลักสูตรแนะนำ */
@@ -341,8 +436,7 @@ function submitRegistration(name, skills, otherText) {
   const person = getEligibleStaff_().filter(function (p) { return p.name === name; })[0];
   if (!person) throw new Error('ไม่พบชื่อนี้ในรายชื่อผู้มีสิทธิ์ลงทะเบียน');
 
-  const all = getCourseData_();
-  const valid = selectableSkills_().map(function (s) { return s.label; });
+  const valid = validSkillLabels_();
   const clean = [];
   (skills || []).forEach(function (s) {
     s = String(s || '').trim();
@@ -377,12 +471,7 @@ function submitRegistration(name, skills, otherText) {
     lock.releaseLock();
   }
 
-  // หลักสูตรแนะนำตามทักษะที่เลือก
-  const recommend = final.map(function (label) {
-    const s = all.filter(function (x) { return x.label === label; })[0];
-    return { label: label, tab: s ? s.tab : CONFIG.OTHER_TAB, total: s ? s.total : 0, categories: s ? s.categories : [] };
-  });
-  return { ok: true, name: name, skills: final, type: type, recommend: recommend };
+  return { ok: true, name: name, skills: final, type: type };
 }
 
 // ====== สำหรับผู้ดูแล: รันครั้งแรกเพื่อสร้างชีทและอนุญาตสิทธิ์ ======

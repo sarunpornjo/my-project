@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f7f5;
+    --card: #ffffff;
+    --text: #1a1a1a;
+    --muted: #555555;
+    --line: #d6d6d2;
+    --primary: #1d4ed8;
+    --primary-dark: #1e3a8a;
+    --primary-soft: #e8efff;
+    --green: #157f3b;
+    --green-soft: #e3f5e9;
+    --red: #b42318;
+    --red-soft: #fdeceb;
+    --amber-soft: #fff6dc;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 20px; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: 'Sarabun', 'Tahoma', sans-serif; line-height: 1.6;
+  }
+  button, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 4px solid #f59e0b; outline-offset: 2px; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 18px 140px; }
+
+  /* แถบเมนูบน */
+  header { background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
+  .brand { max-width: 860px; margin: 0 auto; padding: 14px 18px 4px; font-weight: 700; font-size: 1.05rem; }
+  nav { max-width: 860px; margin: 0 auto; padding: 6px 12px 12px; display: flex; gap: 8px; }
+  nav button {
+    flex: 1; min-height: 56px; border: 2px solid var(--line); background: var(--card);
+    border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 0.95rem; padding: 6px;
+  }
+  nav button[aria-current="page"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+  h1 { font-size: 1.5rem; margin: 26px 0 6px; }
+  h2 { font-size: 1.2rem; margin: 0 0 6px; }
+  p.lead { margin: 0 0 18px; color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 18px; }
+  .step-num {
+    display: inline-flex; width: 36px; height: 36px; border-radius: 50%; background: var(--primary);
+    color: #fff; align-items: center; justify-content: center; font-weight: 700; margin-right: 8px;
+  }
+  .hint { color: var(--muted); font-size: 0.9rem; margin: 2px 0 14px; }
+
+  input[type="search"] {
+    width: 100%; min-height: 60px; padding: 10px 18px; border: 2px solid #9a9a94;
+    border-radius: 12px; background: #fff; font-size: 1.05rem;
+  }
+  input[type="search"]:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 4px var(--primary-soft); }
+
+  .list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+  .name-btn {
+    text-align: left; width: 100%; min-height: 64px; padding: 10px 18px; border: 2px solid var(--line);
+    background: #fff; border-radius: 12px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .name-btn:hover { border-color: var(--primary); background: var(--primary-soft); }
+  .name-btn .n { font-weight: 700; font-size: 1.05rem; }
+  .name-btn .g { color: var(--muted); font-size: 0.85rem; display: block; }
+  .tag-done { flex-shrink: 0; font-size: 0.8rem; font-weight: 700; color: var(--green); background: var(--green-soft); padding: 4px 10px; border-radius: 99px; }
+
+  .chosen { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    background: var(--green-soft); border: 2px solid var(--green); border-radius: 12px; padding: 14px 18px; }
+  .chosen .n { font-weight: 700; font-size: 1.15rem; }
+  .btn-link { background: none; border: none; color: var(--primary); text-decoration: underline; cursor: pointer; font-weight: 600; min-height: 48px; padding: 0 6px; }
+  .notice { background: var(--amber-soft); border: 1px solid #e7c55a; border-radius: 12px; padding: 12px 16px; margin-top: 14px; }
+
+  /* การ์ดทักษะ */
+  .skill {
+    display: flex; gap: 16px; align-items: flex-start; width: 100%; text-align: left; cursor: pointer;
+    background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 16px 18px; min-height: 72px;
+  }
+  .skill:hover:not([disabled]) { border-color: var(--primary); }
+  .skill[aria-pressed="true"] { border-color: var(--primary); background: var(--primary-soft); }
+  .skill[disabled] { opacity: 0.45; cursor: not-allowed; }
+  .skill.locked { cursor: default; }
+  .box {
+    flex-shrink: 0; width: 34px; height: 34px; border: 3px solid #777; border-radius: 8px; margin-top: 2px;
+    display: flex; align-items: center; justify-content: center; font-weight: 700; color: #fff; font-size: 1.1rem;
+  }
+  .skill[aria-pressed="true"] .box { background: var(--primary); border-color: var(--primary); }
+  .skill .t { font-weight: 700; font-size: 1.05rem; }
+  .skill .s { display: block; color: var(--muted); font-size: 0.85rem; }
+  .badge { display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 2px 10px; border-radius: 99px; vertical-align: middle; margin-left: 6px; }
+  .badge.must { background: var(--red); color: #fff; }
+
+  /* แถบด้านล่าง */
+  .bottom-bar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 2px solid var(--line); z-index: 9; }
+  .bottom-inner { max-width: 860px; margin: 0 auto; padding: 12px 18px; display: flex; align-items: center; gap: 14px; }
+  .counter { font-weight: 700; font-size: 1.05rem; flex: 1; }
+  .counter small { display: block; font-weight: 400; color: var(--muted); font-size: 0.8rem; }
+
+  .btn {
+    min-height: 60px; padding: 10px 26px; border-radius: 12px; border: 2px solid var(--primary);
+    background: var(--primary); color: #fff; font-weight: 700; font-size: 1.05rem; cursor: pointer;
+  }
+  .btn:hover { background: var(--primary-dark); }
+  .btn[disabled] { background: #b9b9b4; border-color: #b9b9b4; cursor: not-allowed; }
+  .btn.ghost { background: #fff; color: var(--primary); }
+  .btn.ghost:hover { background: var(--primary-soft); }
+  .btn.small { min-height: 48px; padding: 6px 16px; font-size: 0.9rem; }
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+
+  ol.summary { padding-left: 1.4em; font-size: 1.1rem; }
+  ol.summary li { margin: 6px 0; }
+  .big-check { width: 96px; height: 96px; border-radius: 50%; background: var(--green); color: #fff; font-size: 3.2rem; display: flex; align-items: center; justify-content: center; margin: 10px auto; }
+  .center { text-align: center; }
+
+  /* หน้าหลักสูตร */
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 4px; }
+  .chip { min-height: 52px; padding: 8px 18px; border: 2px solid var(--line); background: #fff; border-radius: 99px; cursor: pointer; font-weight: 600; font-size: 0.95rem; }
+  .chip[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .cat-title { font-size: 1.15rem; font-weight: 700; margin: 26px 0 10px; padding-bottom: 6px; border-bottom: 3px solid var(--primary); }
+  .course { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-bottom: 12px; }
+  .course .t { font-weight: 700; font-size: 1.05rem; margin-bottom: 4px; }
+  .meta { color: var(--muted); font-size: 0.88rem; }
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+  .pill { font-size: 0.78rem; font-weight: 600; padding: 2px 10px; border-radius: 99px; background: #efefec; }
+  .pill.rec { background: #fff1c2; }
+  .pill.cert { background: var(--green-soft); color: var(--green); }
+  details { margin-top: 6px; }
+  summary { cursor: pointer; color: var(--primary); font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+  details p { white-space: pre-line; margin: 4px 0 8px; font-size: 0.92rem; }
+  a.open { display: inline-flex; align-items: center; min-height: 50px; padding: 6px 20px; margin-top: 8px; border-radius: 12px; background: var(--primary); color: #fff; font-weight: 700; text-decoration: none; font-size: 0.95rem; }
+  a.open:hover { background: var(--primary-dark); }
+
+  /* แดชบอร์ด */
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+  .tile { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; text-align: center; }
+  .tile .v { font-size: 2.1rem; font-weight: 700; line-height: 1.2; }
+  .tile .l { color: var(--muted); font-size: 0.85rem; }
+  .tile.ok .v { color: var(--green); }
+  .tile.no .v { color: var(--red); }
+  .bar { height: 14px; background: #e7e7e3; border-radius: 99px; overflow: hidden; margin: 8px 0 4px; }
+  .bar > span { display: block; height: 100%; background: var(--green); border-radius: 99px; }
+  .group-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .group-head .c { font-weight: 700; white-space: nowrap; }
+  .person { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid #ecece8; }
+  .person .n { font-weight: 600; }
+  .person .p { display: block; color: var(--muted); font-size: 0.8rem; }
+  .status { flex-shrink: 0; font-weight: 700; font-size: 0.85rem; padding: 6px 12px; border-radius: 99px; white-space: nowrap; }
+  .status.ok { background: var(--green-soft); color: var(--green); border: 2px solid var(--green); }
+  .status.no { background: var(--red-soft); color: var(--red); border: 2px solid var(--red); }
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+  .pop { display: grid; grid-template-columns: 1fr 3fr auto; gap: 8px 12px; align-items: center; font-size: 0.9rem; }
+  .pop .bar { margin: 0; }
+  .pop .bar > span { background: var(--primary); }
+
+  .loading { text-align: center; padding: 50px 0; color: var(--muted); font-size: 1.1rem; }
+  .error { background: var(--red-soft); border: 2px solid var(--red); color: var(--red); border-radius: 12px; padding: 14px 18px; font-weight: 600; }
+  .toast { position: fixed; left: 50%; bottom: 110px; transform: translateX(-50%); background: #111; color: #fff; padding: 12px 22px; border-radius: 12px; z-index: 20; font-weight: 600; }
+  .hidden { display: none !important; }
+
+  @media (max-width: 560px) {
+    html { font-size: 18px; }
+    nav button { font-size: 0.85rem; }
+    .tiles { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .tile .v { font-size: 1.6rem; }
+    .bottom-inner .btn { padding: 10px 18px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">ลงทะเบียนพัฒนาทักษะ กอง คบ.</div>
+  <nav aria-label="เมนูหลัก">
+    <button type="button" data-page="register">① ลงทะเบียน</button>
+    <button type="button" data-page="courses">② หลักสูตรออนไลน์</button>
+    <button type="button" data-page="dashboard">③ แดชบอร์ด</button>
+  </nav>
+</header>
+
+<main class="wrap">
+  <!-- หน้า 1 ลงทะเบียน -->
+  <section id="page-register" class="hidden">
+    <div id="reg-form">
+      <h1>ลงทะเบียนทักษะที่ต้องการเรียน</h1>
+      <p class="lead">ทำเพียง 2 ขั้นตอน: เลือกชื่อ แล้วเลือกทักษะ</p>
+
+      <div class="card">
+        <h2><span class="step-num">1</span>เลือกชื่อของคุณ</h2>
+        <div id="name-picker">
+          <p class="hint">พิมพ์ชื่อหรือนามสกุลบางส่วน แล้วกดที่ชื่อของคุณ</p>
+          <input type="search" id="name-search" placeholder="พิมพ์ชื่อ เช่น สมชาย" autocomplete="off" aria-label="ค้นหาชื่อ">
+          <div class="list" id="name-list"></div>
+        </div>
+        <div id="name-chosen" class="hidden"></div>
+      </div>
+
+      <div class="card hidden" id="skill-card">
+        <h2><span class="step-num">2</span>เลือกทักษะที่อยากเรียน</h2>
+        <p class="hint"><b>ทักษะดิจิทัล</b> เป็นทักษะบังคับ (เลือกไว้ให้แล้ว) และเลือกเพิ่มได้อีก <b>1 ถึง 4 ทักษะ</b> รวมไม่เกิน 5 ทักษะ</p>
+        <div class="list" id="skill-list"></div>
+      </div>
+    </div>
+
+    <div id="reg-confirm" class="hidden">
+      <h1>ตรวจสอบก่อนส่ง</h1>
+      <div class="card">
+        <p style="margin-top:0">ชื่อ: <b id="cf-name"></b></p>
+        <p>ทักษะที่เลือก:</p>
+        <ol class="summary" id="cf-skills"></ol>
+        <div class="btn-row">
+          <button type="button" class="btn" id="cf-send">✓ ยืนยันและส่ง</button>
+          <button type="button" class="btn ghost" id="cf-back">กลับไปแก้ไข</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="reg-done" class="hidden">
+      <div class="card center">
+        <div class="big-check">✓</div>
+        <h1 style="margin-top:6px">บันทึกเรียบร้อยแล้ว</h1>
+        <p id="done-text" class="lead"></p>
+        <ol class="summary" id="done-skills" style="text-align:left; display:inline-block"></ol>
+        <div class="btn-row" style="justify-content:center">
+          <button type="button" class="btn" data-goto="courses">ดูหลักสูตรที่เรียนได้</button>
+          <button type="button" class="btn ghost" id="done-again">ลงทะเบียนให้คนอื่น</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- หน้า 2 หลักสูตร -->
+  <section id="page-courses" class="hidden">
+    <h1>หลักสูตรออนไลน์</h1>
+    <p class="lead">กดเลือกทักษะ แล้วกดปุ่ม "เปิดหน้าหลักสูตร" เพื่อดูรายละเอียดที่เว็บไซต์ผู้จัด</p>
+    <input type="search" id="course-search" placeholder="ค้นหาชื่อหลักสูตร" autocomplete="off" aria-label="ค้นหาหลักสูตร">
+    <div class="chips" id="course-chips" role="group" aria-label="เลือกทักษะ"></div>
+    <div id="course-list"><div class="loading">กำลังโหลดหลักสูตร…</div></div>
+  </section>
+
+  <!-- หน้า 3 แดชบอร์ด -->
+  <section id="page-dashboard" class="hidden">
+    <h1>แดชบอร์ดการลงทะเบียน</h1>
+    <p class="lead" id="dash-updated">กำลังโหลด…</p>
+    <div id="dash-body"><div class="loading">กำลังโหลดข้อมูล…</div></div>
+  </section>
+</main>
+
+<div class="bottom-bar hidden" id="bottom-bar">
+  <div class="bottom-inner">
+    <div class="counter" id="counter"></div>
+    <button type="button" class="btn" id="btn-next" disabled>ถัดไป →</button>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+  var START_PAGE = '<?= startPage ?>';
+  var state = { init: null, courses: null, person: null, selected: [], courseSkill: 0 };
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; t.classList.remove('hidden');
+    clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.add('hidden'); }, 2600);
+  }
+  function showError(container, err) {
+    clear(container);
+    container.appendChild(el('div', 'error', 'เกิดข้อผิดพลาด: ' + (err && err.message ? err.message : err) + ' — กรุณาลองโหลดหน้าใหม่'));
+  }
+  function call(fn, args, ok, fail) {
+    var r = google.script.run.withSuccessHandler(ok).withFailureHandler(fail || function (e) { toast('เกิดข้อผิดพลาด: ' + e.message); });
+    r[fn].apply(r, args || []);
+  }
+
+  // ===== เมนู =====
+  function go(page) {
+    ['register', 'courses', 'dashboard'].forEach(function (p) {
+      $('page-' + p).classList.toggle('hidden', p !== page);
+    });
+    document.querySelectorAll('nav button').forEach(function (b) {
+      if (b.dataset.page === page) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    updateBottomBar(page);
+    window.scrollTo(0, 0);
+    if (page === 'courses') loadCourses();
+    if (page === 'dashboard') loadDashboard();
+  }
+  document.querySelectorAll('nav button, [data-goto]').forEach(function (b) {
+    b.addEventListener('click', function () { go(b.dataset.page || b.dataset.goto); });
+  });
+
+  // ===== หน้า 1 ลงทะเบียน =====
+  function loadInit() {
+    $('name-list').appendChild(el('div', 'loading', 'กำลังโหลดรายชื่อ…'));
+    call('getInitData', [], function (data) {
+      state.init = data;
+      renderNames();
+    }, function (e) { showError($('name-list'), e); });
+  }
+
+  function renderNames() {
+    var list = $('name-list'); clear(list);
+    var q = $('name-search').value.trim().replace(/\s+/g, ' ');
+    var staff = state.init.staff.filter(function (p) { return !q || p.name.indexOf(q) >= 0; });
+    if (!staff.length) {
+      list.appendChild(el('div', 'notice', 'ไม่พบชื่อ "' + q + '" ลองพิมพ์ให้สั้นลง หรือติดต่อผู้ดูแลระบบ'));
+      return;
+    }
+    staff.sort(function (a, b) { return a.name.localeCompare(b.name, 'th'); });
+    staff.forEach(function (p) {
+      var b = el('button', 'name-btn'); b.type = 'button';
+      var left = el('span');
+      left.appendChild(el('span', 'n', p.name));
+      left.appendChild(el('span', 'g', p.group));
+      b.appendChild(left);
+      if (state.init.registered[p.name]) b.appendChild(el('span', 'tag-done', '✓ ลงแล้ว'));
+      b.addEventListener('click', function () { choosePerson(p); });
+      list.appendChild(b);
+    });
+  }
+  $('name-search').addEventListener('input', function () { if (state.init) renderNames(); });
+
+  function choosePerson(p) {
+    state.person = p;
+    var prev = state.init.registered[p.name];
+    var mand = mandatoryLabel();
+    state.selected = [mand];
+    if (prev) prev.forEach(function (s) { if (s !== mand && state.selected.indexOf(s) < 0) state.selected.push(s); });
+
+    $('name-picker').classList.add('hidden');
+    var box = $('name-chosen'); clear(box); box.classList.remove('hidden');
+    var c = el('div', 'chosen');
+    var left = el('div');
+    left.appendChild(el('div', 'n', '✓ ' + p.name));
+    left.appendChild(el('div', 'hint', p.position + ' · ' + p.group));
+    left.lastChild.style.margin = '0';
+    c.appendChild(left);
+    var change = el('button', 'btn-link', 'เปลี่ยนชื่อ'); change.type = 'button';
+    change.addEventListener('click', resetPerson);
+    c.appendChild(change);
+    box.appendChild(c);
+    if (prev) box.appendChild(el('div', 'notice', 'คุณเคยลงทะเบียนแล้ว ทักษะเดิมถูกเลือกไว้ให้ ถ้าต้องการเปลี่ยน แก้ไขแล้วกดถัดไปได้เลย'));
+
+    $('skill-card').classList.remove('hidden');
+    renderSkills();
+    updateBottomBar('register');
+    $('skill-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function resetPerson() {
+    state.person = null; state.selected = [];
+    $('name-chosen').classList.add('hidden');
+    $('name-picker').classList.remove('hidden');
+    $('skill-card').classList.add('hidden');
+    $('name-search').value = '';
+    renderNames();
+    updateBottomBar('register');
+    $('name-search').focus();
+  }
+
+  function mandatoryLabel() {
+    var m = state.init.skills.filter(function (s) { return s.mandatory; })[0];
+    return m ? m.label : state.init.mandatoryLabel;
+  }
+
+  function renderSkills() {
+    var list = $('skill-list'); clear(list);
+    var full = state.selected.length >= state.init.max;
+    state.init.skills.forEach(function (s) {
+      var on = state.selected.indexOf(s.label) >= 0;
+      var b = el('button', 'skill' + (s.mandatory ? ' locked' : '')); b.type = 'button';
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (!on && full) b.disabled = true;
+      b.appendChild(el('span', 'box', on ? '✓' : ''));
+      var txt = el('span');
+      var t = el('span', 't', s.label);
+      if (s.mandatory) t.appendChild(el('span', 'badge must', 'บังคับ'));
+      txt.appendChild(t);
+      var sub = s.topics && s.topics.length ? 'เช่น ' + s.topics.join(', ') : '';
+      txt.appendChild(el('span', 's', (sub ? sub + ' · ' : '') + s.total + ' หลักสูตร'));
+      b.appendChild(txt);
+      b.addEventListener('click', function () {
+        if (s.mandatory) { toast('ทักษะดิจิทัลเป็นทักษะบังคับ ไม่สามารถเอาออกได้'); return; }
+        var i = state.selected.indexOf(s.label);
+        if (i >= 0) state.selected.splice(i, 1);
+        else if (state.selected.length < state.init.max) state.selected.push(s.label);
+        renderSkills();
+        updateBottomBar('register');
+      });
+      list.appendChild(b);
+    });
+  }
+
+  function updateBottomBar(page) {
+    var bar = $('bottom-bar');
+    var show = page === 'register' && state.person && !$('reg-form').classList.contains('hidden');
+    bar.classList.toggle('hidden', !show);
+    if (!show) return;
+    var n = state.selected.length, max = state.init.max;
+    var c = $('counter'); clear(c);
+    c.appendChild(document.createTextNode('เลือกแล้ว ' + n + ' จาก ' + max + ' ทักษะ'));
+    var msg = n < 2 ? 'เลือกเพิ่มอีกอย่างน้อย 1 ทักษะ' : (n >= max ? 'ครบ 5 ทักษะแล้ว' : 'เลือกเพิ่มได้อีก ' + (max - n) + ' ทักษะ');
+    c.appendChild(el('small', null, msg));
+    $('btn-next').disabled = n < 2;
+  }
+
+  $('btn-next').addEventListener('click', function () {
+    $('cf-name').textContent = state.person.name;
+    var ol = $('cf-skills'); clear(ol);
+    state.selected.forEach(function (s) { ol.appendChild(el('li', null, s)); });
+    $('reg-form').classList.add('hidden');
+    $('reg-confirm').classList.remove('hidden');
+    updateBottomBar('register');
+    window.scrollTo(0, 0);
+  });
+  $('cf-back').addEventListener('click', function () {
+    $('reg-confirm').classList.add('hidden');
+    $('reg-form').classList.remove('hidden');
+    updateBottomBar('register');
+  });
+  $('cf-send').addEventListener('click', function () {
+    var btn = $('cf-send'); btn.disabled = true; btn.textContent = 'กำลังบันทึก…';
+    call('submitRegistration', [state.person.name, state.selected], function (res) {
+      btn.disabled = false; btn.textContent = '✓ ยืนยันและส่ง';
+      state.init.registered[res.name] = res.skills;
+      $('done-text').textContent = 'คุณ' + res.name + ' ลงทะเบียน ' + res.skills.length + ' ทักษะ ดังนี้';
+      var ol = $('done-skills'); clear(ol);
+      res.skills.forEach(function (s) { ol.appendChild(el('li', null, s)); });
+      $('reg-confirm').classList.add('hidden');
+      $('reg-done').classList.remove('hidden');
+      window.scrollTo(0, 0);
+      state.dashStale = true;
+    }, function (e) {
+      btn.disabled = false; btn.textContent = '✓ ยืนยันและส่ง';
+      toast('บันทึกไม่สำเร็จ: ' + e.message);
+    });
+  });
+  $('done-again').addEventListener('click', function () {
+    $('reg-done').classList.add('hidden');
+    $('reg-form').classList.remove('hidden');
+    resetPerson();
+    window.scrollTo(0, 0);
+  });
+
+  // ===== หน้า 2 หลักสูตร =====
+  function loadCourses() {
+    if (state.courses) return;
+    call('getCourses', [], function (data) {
+      state.courses = data;
+      renderChips();
+      renderCourses();
+    }, function (e) { showError($('course-list'), e); });
+  }
+
+  function renderChips() {
+    var box = $('course-chips'); clear(box);
+    state.courses.forEach(function (s, i) {
+      var b = el('button', 'chip', s.label + ' (' + s.total + ')'); b.type = 'button';
+      b.setAttribute('aria-pressed', i === state.courseSkill ? 'true' : 'false');
+      b.addEventListener('click', function () {
+        state.courseSkill = i; $('course-search').value = '';
+        renderChips(); renderCourses();
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function courseCard(c) {
+    var d = el('div', 'course');
+    d.appendChild(el('div', 't', c.name));
+    var meta = [c.provider, c.duration, c.level].filter(Boolean).join(' · ');
+    if (meta) d.appendChild(el('div', 'meta', meta));
+    var pills = el('div', 'pills');
+    if (c.rec) pills.appendChild(el('span', 'pill rec', '★ แนะนำ'));
+    if (c.cert && c.cert.indexOf('มี') === 0) pills.appendChild(el('span', 'pill cert', '✓ ' + c.cert));
+    if (c.access) pills.appendChild(el('span', 'pill', 'เรียนได้: ' + c.access));
+    if (c.end && c.end !== 'ไม่มี') pills.appendChild(el('span', 'pill', 'ปิด ' + c.end));
+    if (pills.childNodes.length) d.appendChild(pills);
+    if (c.about) {
+      var det = el('details');
+      det.appendChild(el('summary', null, 'อ่านเกี่ยวกับหลักสูตร'));
+      det.appendChild(el('p', null, c.about));
+      d.appendChild(det);
+    }
+    if (c.link) {
+      var a = el('a', 'open', 'เปิดหน้าหลักสูตร ↗');
+      a.href = c.link; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      d.appendChild(a);
+    }
+    return d;
+  }
+
+  function renderCourses() {
+    var box = $('course-list'); clear(box);
+    var q = $('course-search').value.trim().toLowerCase();
+    var skills = q ? state.courses : [state.courses[state.courseSkill]];
+    var shown = 0;
+    skills.forEach(function (s) {
+      s.categories.forEach(function (cat) {
+        var items = cat.courses.filter(function (c) {
+          return !q || c.name.toLowerCase().indexOf(q) >= 0 || c.provider.toLowerCase().indexOf(q) >= 0 || cat.name.toLowerCase().indexOf(q) >= 0;
+        });
+        if (!items.length) return;
+        box.appendChild(el('div', 'cat-title', (q ? s.label + ' › ' : '') + cat.name + ' (' + items.length + ')'));
+        items.forEach(function (c) { box.appendChild(courseCard(c)); shown++; });
+      });
+    });
+    if (!shown) box.appendChild(el('div', 'notice', q ? 'ไม่พบหลักสูตรที่ตรงกับ "' + q + '"' : 'ยังไม่มีหลักสูตรในทักษะนี้'));
+  }
+  $('course-search').addEventListener('input', function () {
+    if (!state.courses) return;
+    if ($('course-search').value.trim()) {
+      document.querySelectorAll('#course-chips .chip').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+    } else {
+      renderChips();
+    }
+    renderCourses();
+  });
+
+  // ===== หน้า 3 แดชบอร์ด =====
+  var dashOnlyTodo = false;
+  function loadDashboard() {
+    $('dash-updated').textContent = 'กำลังโหลด…';
+    call('getDashboard', [], function (d) { state.dash = d; renderDashboard(); },
+      function (e) { showError($('dash-body'), e); });
+  }
+
+  function tile(cls, v, l) {
+    var t = el('div', 'tile ' + cls);
+    t.appendChild(el('div', 'v', v)); t.appendChild(el('div', 'l', l));
+    return t;
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast('คัดลอกรายชื่อแล้ว นำไปวางในไลน์ได้เลย'); },
+        function () { fallbackCopy(text); });
+    } else fallbackCopy(text);
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta);
+    ta.select(); try { document.execCommand('copy'); toast('คัดลอกรายชื่อแล้ว'); } catch (e) { toast('คัดลอกไม่ได้'); }
+    document.body.removeChild(ta);
+  }
+
+  function renderDashboard() {
+    var d = state.dash, body = $('dash-body'); clear(body);
+    $('dash-updated').textContent = 'ข้อมูล ณ ' + d.updated + ' น. (เฉพาะข้าราชการที่ยังปฏิบัติงานอยู่)';
+
+    var tiles = el('div', 'tiles');
+    tiles.appendChild(tile('', d.total, 'ทั้งหมด (คน)'));
+    tiles.appendChild(tile('ok', d.done, 'ลงทะเบียนแล้ว'));
+    tiles.appendChild(tile('no', d.total - d.done, 'ยังไม่ลงทะเบียน'));
+    body.appendChild(tiles);
+
+    var pct = d.total ? Math.round(d.done * 100 / d.total) : 0;
+    var overall = el('div', 'card');
+    overall.appendChild(el('div', 'group-head')).appendChild(el('b', null, 'ความคืบหน้ารวม ' + pct + '%'));
+    var bar = el('div', 'bar'); var fill = el('span'); fill.style.width = pct + '%'; bar.appendChild(fill);
+    overall.appendChild(bar);
+    body.appendChild(overall);
+
+    var tb = el('div', 'toolbar');
+    var tog = el('button', 'btn small ' + (dashOnlyTodo ? '' : 'ghost'), dashOnlyTodo ? '✓ แสดงเฉพาะคนที่ยังไม่ทำ' : 'แสดงเฉพาะคนที่ยังไม่ทำ');
+    tog.type = 'button';
+    tog.addEventListener('click', function () { dashOnlyTodo = !dashOnlyTodo; renderDashboard(); });
+    tb.appendChild(tog);
+    var ref = el('button', 'btn small ghost', '↻ โหลดข้อมูลใหม่'); ref.type = 'button';
+    ref.addEventListener('click', loadDashboard);
+    tb.appendChild(ref);
+    var cpAll = el('button', 'btn small ghost', 'คัดลอกรายชื่อคนที่ยังไม่ทำทั้งหมด'); cpAll.type = 'button';
+    cpAll.addEventListener('click', function () {
+      var lines = ['รายชื่อผู้ที่ยังไม่ลงทะเบียนทักษะ'];
+      d.groups.forEach(function (g) {
+        var todo = g.people.filter(function (p) { return !p.done; });
+        if (!todo.length) return;
+        lines.push('', g.group);
+        todo.forEach(function (p, i) { lines.push((i + 1) + '. ' + p.name); });
+      });
+      copyText(lines.join('\n'));
+    });
+    tb.appendChild(cpAll);
+    body.appendChild(tb);
+
+    d.groups.forEach(function (g) {
+      var card = el('div', 'card');
+      var head = el('div', 'group-head');
+      head.appendChild(el('h2', null, g.group));
+      var cnt = el('span', 'c', 'ทำแล้ว ' + g.done + '/' + g.total + ' คน');
+      cnt.style.color = g.done === g.total ? 'var(--green)' : 'var(--red)';
+      head.appendChild(cnt);
+      card.appendChild(head);
+      var gp = g.total ? Math.round(g.done * 100 / g.total) : 0;
+      var b = el('div', 'bar'); var f = el('span'); f.style.width = gp + '%'; b.appendChild(f); card.appendChild(b);
+
+      var people = dashOnlyTodo ? g.people.filter(function (p) { return !p.done; }) : g.people;
+      if (!people.length) card.appendChild(el('div', 'hint', '🎉 ทุกคนในกลุ่มนี้ลงทะเบียนครบแล้ว'));
+      people.forEach(function (p) {
+        var row = el('div', 'person');
+        var left = el('span');
+        left.appendChild(el('span', 'n', p.name));
+        left.appendChild(el('span', 'p', p.position));
+        row.appendChild(left);
+        row.appendChild(el('span', 'status ' + (p.done ? 'ok' : 'no'), p.done ? '✓ ลงทะเบียนแล้ว' : '✗ ยังไม่ลงทะเบียน'));
+        card.appendChild(row);
+      });
+      body.appendChild(card);
+    });
+
+    if (d.popular && d.popular.length) {
+      var pc = el('div', 'card');
+      pc.appendChild(el('h2', null, 'ทักษะที่มีคนเลือก'));
+      var grid = el('div', 'pop');
+      var maxC = d.popular[0].count;
+      d.popular.forEach(function (p) {
+        grid.appendChild(el('span', null, p.skill));
+        var bb = el('div', 'bar'); var ff = el('span'); ff.style.width = Math.round(p.count * 100 / maxC) + '%'; bb.appendChild(ff);
+        grid.appendChild(bb);
+        grid.appendChild(el('b', null, p.count + ' คน'));
+      });
+      pc.appendChild(grid);
+      body.appendChild(pc);
+    }
+  }
+
+  // ===== เริ่มต้น =====
+  loadInit();
+  go(START_PAGE);
+</script>
+</body>
+</html>

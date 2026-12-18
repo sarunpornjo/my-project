@@ -352,6 +352,23 @@ function verifyAdmin(pinOrName, maybePin) {
   return !CONFIG.ADMIN_PIN || String(pin || '').trim() === String(CONFIG.ADMIN_PIN);
 }
 
+/** ลิงก์ไปชีทหลังบ้าน (เฉพาะผู้ดูแลที่ใส่รหัสถูก) */
+function getAdminLinks(pin) {
+  if (!verifyAdmin(pin)) return null;
+  const hrd = hrdSS_();
+  const link = function (ss, sh) { return ss.getUrl() + (sh ? '#gid=' + sh.getSheetId() : ''); };
+  const reg = getRegSheet_(), staff = hrd.getSheetByName(CONFIG.STAFF_SHEET), backup = getBackupSheet_();
+  const regLink = { label: 'ชีทลงทะเบียนทักษะ', url: link(hrd, reg) };
+  const backupLink = { label: 'ไฟล์ Backup ประวัติการส่ง', url: link(backup.getParent(), backup) };
+  const staffLink = { label: 'ชีทรายชื่อบุคลากร', url: link(hrd, staff) };
+  const courseLink = { label: 'ไฟล์หลักสูตร', url: SpreadsheetApp.openById(CONFIG.COURSE_SPREADSHEET_ID).getUrl() };
+  return {
+    register: [regLink, staffLink, backupLink],
+    courses: [courseLink],
+    dashboard: [regLink, staffLink, backupLink],
+  };
+}
+
 function getCourses() {
   return getCourseData_().filter(function (s) { return s.total > 0; }).map(function (s) {
     return { tab: s.tab, label: s.label, mandatory: s.mandatory, total: s.total, categories: s.categories };

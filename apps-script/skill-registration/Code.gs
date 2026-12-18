@@ -21,6 +21,8 @@ const CONFIG = {
   EXCLUDE_POSITION_PREFIX: ['ผู้อำนวยการ'],
   ROLE_KEYWORDS: ['หัวหน้า', 'เขต', 'ผู้ช่วยผู้อำนวยการ'],
   ADMIN_PIN: '', // ใส่รหัสผู้ดูแลเฉพาะในสำเนาที่ติดตั้ง (อย่าเก็บรหัสจริงใน GitHub)
+  // ลิงก์แบบฟอร์มบันทึกความรู้ (สำหรับหลักสูตรที่ไม่มีใบประกาศ) ใส่ลิงก์เมื่อพร้อม ถ้าเว้นว่าง ปุ่มจะขึ้นว่า "เร็วๆ นี้"
+  KNOWLEDGE_FORM_URL: '',
   NO_GROUP_LABEL: 'ผู้บริหาร / ไม่สังกัดกลุ่ม',
 };
 
@@ -224,6 +226,23 @@ function getEligibleStaff_() {
   return out;
 }
 
+/** ลิงก์โฟลเดอร์เก็บหลักฐานของคนนั้น (คอลัมน์ "Link เก็บหลักฐาน") */
+function evidenceLink_(name) {
+  try {
+    const values = hrdSS_().getSheetByName(CONFIG.STAFF_SHEET).getDataRange().getDisplayValues();
+    const h = values[0].map(function (x) { return String(x).trim(); });
+    const iName = h.indexOf('ชื่อ - สกุล'), iLink = h.indexOf('Link เก็บหลักฐาน');
+    if (iName < 0 || iLink < 0) return '';
+    for (let r = 1; r < values.length; r++) {
+      if (String(values[r][iName]).trim() === name) {
+        const u = String(values[r][iLink] || '').trim();
+        return /^https:\/\//i.test(u) ? u : '';
+      }
+    }
+  } catch (err) { }
+  return '';
+}
+
 function skillLabel_(tab) { return SKILL_LABELS[tab] || tab; }
 
 function getCourseData_() {
@@ -357,7 +376,7 @@ function getInitData() {
   return {
     staff: staff, mandatory: { label: skillLabel_(CONFIG.MANDATORY_TAB), tab: CONFIG.MANDATORY_TAB },
     groups: skillGroups_(), registered: registered, max: CONFIG.MAX_SKILLS, otherLabel: CONFIG.OTHER_LABEL,
-    hasAdmin: true, adminPin: !!CONFIG.ADMIN_PIN,
+    hasAdmin: true, adminPin: !!CONFIG.ADMIN_PIN, knowledgeFormUrl: CONFIG.KNOWLEDGE_FORM_URL || '',
   };
 }
 
@@ -454,7 +473,7 @@ function submitRegistration(name, skills, otherText) {
   } finally {
     lock.releaseLock();
   }
-  return { ok: true, name: name, skills: final, type: type };
+  return { ok: true, name: name, skills: final, type: type, evidenceUrl: evidenceLink_(name) };
 }
 
 function setup() {

@@ -8,7 +8,7 @@ const CONFIG = {
   COURSE_SPREADSHEET_ID: '1447cLXIoCEAv0ol32iMKW-wvX-NGlWqdKZzvsPexpp8',
   STAFF_SHEET: 'รายชื่อ-ข้อมูลส่วนบุคคล',
   REG_SHEET: 'ลงทะเบียนทักษะ',
-  BACKUP_FILE_NAME: 'Backup ลงทะเบียนทักษะ กอง คบ.',
+  BACKUP_FILE_NAME: 'Backup IDP กอง คบ.',
   BACKUP_SHEET: 'ประวัติการลงทะเบียน',
   MANDATORY_TAB: 'เทคโนโลยี',
   MANDATORY_LABEL: 'ทักษะดิจิทัล (Digital Skills)',
@@ -409,7 +409,7 @@ function knowledgeLinks_() {
   try {
     if (typeof getSheet_ !== 'function') return [];
     const sh = getSheet_();
-    return [{ label: 'ชีทคำตอบแบบฟอร์มบันทึกความรู้', url: sh.getParent().getUrl() + '#gid=' + sh.getSheetId() }];
+    return [{ label: 'แท็บแบบฟอร์มบันทึกความรู้ (ไฟล์ Backup IDP)', url: sh.getParent().getUrl() + '#gid=' + sh.getSheetId() }];
   } catch (e) { return []; }
 }
 

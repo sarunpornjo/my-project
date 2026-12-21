@@ -5,10 +5,11 @@
  */
 var TEMPLATE_ID = '1_AoKOUDrjSx8o3n4mDvAPeVhHlNaIQj1y7ABccCgmFk';
 
-// Google Sheet ที่เก็บคำตอบ: ใส่ ID จากลิงก์ docs.google.com/spreadsheets/d/<ID>/edit
-// ถ้าเว้นว่าง ระบบจะสร้างชีตใหม่ให้เองตอนส่งครั้งแรก (รัน setupSheet เพื่อดูลิงก์)
-var SHEET_ID = '1dTiF4dtxa6XWF4tbYC6oUcmkhRVI5K91Z6jfrSmrcfc';
-var SHEET_NAME = 'คำตอบ';
+// คำตอบเก็บเป็นแท็บ "แบบฟอร์มบันทึกความรู้" ในไฟล์ Backup IDP กอง คบ. (ไฟล์เดียวกับข้อมูลลงทะเบียนทักษะ)
+// ครั้งแรกระบบจะคัดลอกคำตอบเดิมจากชีตเก่า (OLD_SHEET_ID แท็บ "คำตอบ") มาให้ โดยไม่ลบของเดิม
+var SHEET_NAME = 'แบบฟอร์มบันทึกความรู้';
+var OLD_SHEET_ID = '1dTiF4dtxa6XWF4tbYC6oUcmkhRVI5K91Z6jfrSmrcfc';
+var OLD_SHEET_NAME = 'คำตอบ';
 
 // ทะเบียนรายชื่อ (ชีตเดียวกับแบบฟอร์มบันทึกประวัติการอบรม) → ช่องชื่อพิมพ์ค้นหา แล้วเติมตำแหน่ง/ระดับ/กลุ่มให้
 var HRD_SHEET_ID = '1X_sHI-2E42c-QvK5CUQoAki7xSze1NJHywPPAjB1SeE';   // ฐานข้อมูล HRD กอง คบ.
@@ -174,32 +175,35 @@ function saveToSheet(data) {
 }
 
 function getSheet_() {
-  var props = PropertiesService.getScriptProperties();
-  var id = SHEET_ID || props.getProperty('SHEET_ID');
-  var ss;
-  if (id) {
-    ss = SpreadsheetApp.openById(id);
-  } else {
-    ss = SpreadsheetApp.create('ข้อมูลแบบฟอร์มบันทึกความรู้ กอง คบ');
-    props.setProperty('SHEET_ID', ss.getId());
-  }
-  var sh = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
-  if (sh.getLastRow() === 0) {
-    var head = ['วันเวลาที่ส่ง'].concat(FIELDS.map(function (f) { return f.key; }));
-    sh.appendRow(head);
-    sh.getRange(1, 1, 1, head.length).setFontWeight('bold').setBackground('#dbe8ff');
-    sh.setFrozenRows(1);
-    sh.getRange('A:A').setNumberFormat('d/m/yyyy HH:mm');
-    FIELDS.forEach(function (f, i) {
-      if (f.type === 'date') sh.getRange(2, i + 2, sh.getMaxRows() - 1).setNumberFormat('d/m/yyyy');
-    });
-  }
+  var ss = backupSS_();   // อยู่ใน Code.gs
+  var sh = ss.getSheetByName(SHEET_NAME);
+  if (sh) return sh;
+  sh = ss.insertSheet(SHEET_NAME);
+  var head = ['วันเวลาที่ส่ง'].concat(FIELDS.map(function (f) { return f.key; }));
+  sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold').setBackground('#dbe8ff');
+  sh.setFrozenRows(1);
+  // ย้ายคำตอบเดิมมาไว้ที่นี่ (ครั้งเดียว ตอนสร้างแท็บ) ไม่ลบของเดิม
+  try {
+    var old = OLD_SHEET_ID ? SpreadsheetApp.openById(OLD_SHEET_ID).getSheetByName(OLD_SHEET_NAME) : null;
+    if (old && old.getLastRow() > 1) {
+      var w = Math.min(head.length, old.getLastColumn());
+      var rows = old.getRange(2, 1, old.getLastRow() - 1, w).getValues()
+        .filter(function (r) { return r.some(function (c) { return String(c).trim(); }); })
+        .map(function (r) { while (r.length < head.length) r.push(''); return r; });
+      if (rows.length) sh.getRange(2, 1, rows.length, head.length).setValues(rows);
+    }
+  } catch (e) { Logger.log('คัดลอกคำตอบเดิมไม่สำเร็จ: ' + e.message); }
+  sh.getRange('A:A').setNumberFormat('d/m/yyyy HH:mm');
+  FIELDS.forEach(function (f, i) {
+    if (f.type === 'date') sh.getRange(2, i + 2, sh.getMaxRows() - 1).setNumberFormat('d/m/yyyy');
+  });
   return sh;
 }
 
 // รันฟังก์ชันนี้ 1 ครั้งจากหน้า Apps Script เพื่ออนุญาตสิทธิ์ และดูลิงก์ชีตใน Execution log
 function setupSheet() {
-  Logger.log('ลิงก์ Google Sheet: ' + getSheet_().getParent().getUrl());
+  var sh = getSheet_();
+  Logger.log('คำตอบเก็บที่: ' + sh.getParent().getName() + ' แท็บ ' + sh.getName() + ' ' + sh.getParent().getUrl());
   Logger.log('อ่านทะเบียนรายชื่อได้ ' + roster_().length + ' คน');
 }
 

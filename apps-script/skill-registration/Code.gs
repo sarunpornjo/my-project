@@ -30,7 +30,7 @@ const SKILL_LABELS = {
   'เทคโนโลยี': 'ทักษะดิจิทัล (Digital Skills)',
   'การคิดวิเคราะห์': 'การคิดวิเคราะห์ (Analytical Thinking)',
   'การสื่อสาร': 'การสื่อสาร (Communication)',
-  'งาน คบส.': 'งานคุ้มครองผู้บริโภค (Consumer Protection)',
+  'งาน คบส.': 'การคุ้มครองผู้บริโภคด้านผลิตภัณฑ์สุขภาพ (Health Product Consumer Protection)',
   'ยุทธ-แผน-นโยบาย-คก-ตชว': 'นโยบาย ยุทธศาสตร์ โครงการ และแผนงาน (Policy, Strategy, Projects & Planning)',
   'Leadership': 'ภาวะผู้นำ (Leadership)',
   'HR': 'การบริหารทรัพยากรบุคคล (Human Resources)',
@@ -61,8 +61,14 @@ const SKILL_ITEMS = {
     { label: 'ทักษะการจัดการข้อมูล (Data Management)', cats: ['Data'] },
   ],
   'การตรวจราชการ': [
-    { label: 'ความรู้เกี่ยวกับผลิตภัณฑ์สุขภาพ (Health Product Knowledge)', tab: 'งาน คบส.', cats: ['ผลิตภัณฑ์สุขภาพ'] },
+    { label: 'ความรู้การตรวจราชการและนิเทศงาน (Inspection & Supervision Knowledge)', tab: 'งาน คบส.', cats: ['การตรวจราชการ', 'การนิเทศงาน'] },
     { label: 'ทักษะการแก้ปัญหาเชิงพื้นที่ (Area-based Problem Solving)', tab: 'งาน คบส.', cats: ['การแก้ปัญหาเชิงพื้นที่'] },
+  ],
+  'งาน คบส.': [
+    { label: 'การดำเนินงานคุ้มครองผู้บริโภคด้านผลิตภัณฑ์สุขภาพ (Consumer Protection Operations)', cats: ['การคุ้มครองผู้บริโภค', 'OTOP', 'เศรษฐกิจฐานราก', 'BCG', 'SDGs', 'ผู้ประกอบการ', 'ชุมชน'] },
+    { label: 'การกำกับดูแลผลิตภัณฑ์สุขภาพก่อนออกสู่ตลาด (Pre-Marketing)', cats: ['Pre-Marketing'] },
+    { label: 'การกำกับดูแลผลิตภัณฑ์สุขภาพหลังออกสู่ตลาด (Post-Marketing)', cats: ['Post-Marketing'] },
+    { label: 'ความรู้เกี่ยวกับผลิตภัณฑ์สุขภาพ (Health Product Knowledge)', cats: ['ผลิตภัณฑ์สุขภาพ'] },
   ],
   'ยุทธ-แผน-นโยบาย-คก-ตชว': [
     { label: 'ทักษะการจัดทำนโยบายและยุทธศาสตร์ (Policy & Strategy)', cats: ['นโยบาย', 'ยุทธศาสตร์'] },
@@ -443,7 +449,7 @@ function skillGroups_() {
     .sort(function (a, b) { return rank(a.g) - rank(b.g) || a.i - b.i; })
     .map(function (x) { return x.g; });
 }
-const GROUP_FIRST = ['การตรวจราชการ', 'ยุทธ-แผน-นโยบาย-คก-ตชว'];
+const GROUP_FIRST = ['การตรวจราชการ', 'ยุทธ-แผน-นโยบาย-คก-ตชว', 'งาน คบส.'];
 
 /** ชื่อทักษะเดิมที่ถูกรวม/เปลี่ยนชื่อ → ชื่อใหม่ (ข้อมูลที่ลงทะเบียนไว้แล้วจะนับเป็นทักษะใหม่อัตโนมัติ) */
 function skillAliases_() {

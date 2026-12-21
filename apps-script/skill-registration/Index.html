@@ -171,6 +171,7 @@
   .sk .ck svg.i { width: 15px; height: 15px; stroke-width: 3; }
   .sk .sk-text { flex: 1; min-width: 0; }
   .sk .sk-th { display: block; font-size: .96rem; font-weight: 600; color: var(--text); line-height: 1.35; }
+  .sk .sk-desc { display: block; font-size: .78rem; font-weight: 500; color: var(--primary); line-height: 1.35; margin-top: 3px; }
   .sk .sk-en { display: block; font-size: .78rem; font-weight: 400; color: var(--muted); line-height: 1.3; margin-top: 1px; }
   .sk .sk-picked { display: none; font-size: .74rem; font-weight: 700; color: var(--primary); background: #fff; border: 1px solid var(--primary-border); padding: 2px 9px; border-radius: 99px; white-space: nowrap; }
   .sk[aria-pressed="true"] { background: var(--primary-soft); border-color: var(--primary); box-shadow: 0 2px 8px rgba(37,99,235,.12); }
@@ -719,7 +720,7 @@
     'เทคโนโลยี': 'i-monitor', 'การคิดวิเคราะห์': 'i-bulb', 'การสื่อสาร': 'i-chat', 'งาน คบส.': 'i-shield',
     'ยุทธ-แผน-นโยบาย-คก-ตชว': 'i-target', 'Leadership': 'i-flag', 'HR': 'i-users', 'การเงิน-พัสดุ': 'i-wallet',
     'งานธุรการ': 'i-file', 'Teamwork': 'i-team', 'KM': 'i-book', 'วิจัย': 'i-flask', 'จริยธรรม': 'i-scale',
-    'ความเสี่ยง': 'i-alert', 'ภาษาอังกฤษ': 'i-globe', 'อื่นๆ': 'i-pencil',
+    'ความเสี่ยง': 'i-alert', 'การตรวจราชการ': 'i-search', 'ภาษาอังกฤษ': 'i-globe', 'อื่นๆ': 'i-pencil',
   };
   var TONES = [['#eff6ff','#2563eb'],['#ecfeff','#0891b2'],['#f0fdf4','#16a34a'],['#f5f3ff','#7c3aed'],['#fffbeb','#d97706'],['#f0f9ff','#0284c7']];
   var MANDATORY_TONE = ['#fff1f2','#e11d48'];
@@ -737,7 +738,7 @@
     'ยุทธ-แผน-นโยบาย-คก-ตชว': ['#fffbeb', '#d97706'], 'Leadership': ['#eef2ff', '#4f46e5'], 'HR': ['#eff6ff', '#2563eb'],
     'การเงิน-พัสดุ': ['#f7fee7', '#4d7c0f'], 'งานธุรการ': ['#fff7ed', '#c2410c'], 'Teamwork': ['#faf5ff', '#9333ea'],
     'KM': ['#f0fdfa', '#0f766e'], 'วิจัย': ['#fdf2f8', '#db2777'], 'จริยธรรม': ['#f0f9ff', '#0284c7'],
-    'ความเสี่ยง': ['#fefce8', '#a16207'], 'ภาษาอังกฤษ': ['#fdf4ff', '#a21caf'], 'อื่นๆ': ['#fef2f2', '#dc2626'],
+    'ความเสี่ยง': ['#fefce8', '#a16207'], 'การตรวจราชการ': ['#faf5ff', '#9333ea'], 'ภาษาอังกฤษ': ['#fdf4ff', '#a21caf'], 'อื่นๆ': ['#fef2f2', '#dc2626'],
   };
   function toneFor(tab, m) { if (m) return MANDATORY_TONE; if (SKILL_TONE[tab]) return SKILL_TONE[tab]; var i = Object.keys(SKILL_ICON).indexOf(tab); return TONES[(i < 0 ? tab.length : i) % TONES.length]; }
   function skillIcon(tab, m) { var t = toneFor(tab, m), d = el('span', 'ico'); d.style.background = t[0]; d.style.color = t[1]; d.appendChild(icon(SKILL_ICON[tab] || 'i-sparkle')); return d; }
@@ -1025,7 +1026,7 @@
   function skillIndex() {
     if (state.idx) return state.idx;
     var m = {}; m[state.init.mandatory.label] = { tab: state.init.mandatory.tab, cat: '', mandatory: true, group: '' };
-    state.init.groups.forEach(function (g) { g.items.forEach(function (it) { m[it.label] = { tab: g.tab, cat: it.cat, group: g.label }; }); });
+    state.init.groups.forEach(function (g) { g.items.forEach(function (it) { m[it.label] = { tab: it.tab || g.tab, cat: it.cat, group: g.label }; }); });
     state.idx = m; return m;
   }
   function splitEn(l) { var m = /^(.*?)\s*\(([^()]+)\)$/.exec(l); return m ? [m[1].trim(), m[2].trim()] : [l, '']; }
@@ -1062,12 +1063,13 @@
     showStep(2); renderSkills(); updateBar();
   }
 
-  function skillRow(key, label) {
+  function skillRow(key, label, desc) {
     var on = state.selected.indexOf(key) >= 0, b = el('button', 'sk'); b.type = 'button';
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
     if (!on && state.selected.length >= state.init.max) b.disabled = true;
     var ck = el('span', 'ck'); ck.appendChild(icon('i-check')); b.appendChild(ck);
     var p = splitEn(label), tw = el('span', 'sk-text'); tw.appendChild(el('span', 'sk-th', p[0])); if (p[1]) tw.appendChild(el('span', 'sk-en', p[1]));
+    if (desc) tw.appendChild(el('span', 'sk-desc', desc));
     b.appendChild(tw); b.appendChild(el('span', 'sk-picked', 'เลือกแล้ว'));
     b.addEventListener('click', function () {
       var i = state.selected.indexOf(key);
@@ -1091,7 +1093,7 @@
     }
     state.init.groups.forEach(function (g) {
       var gc = groupCard(g.tab, g.label, g.hint, g.items.map(function (it) { return it.label; }));
-      g.items.forEach(function (it) { gc.rows.appendChild(skillRow(it.label, it.label)); });
+      g.items.forEach(function (it) { gc.rows.appendChild(skillRow(it.label, it.label, it.desc)); });
     });
     var otherOn = state.selected.indexOf(OTHER) >= 0;
     var oc = groupCard('อื่นๆ', 'ทักษะอื่นๆ (Others)', 'หากไม่มีในรายการ สามารถพิมพ์ระบุเองได้', [OTHER], 'other');
@@ -1522,7 +1524,7 @@
     mySkills.forEach(function (l) {
       var s = idx[l]; if (!s || tabPos[s.tab] == null) return;
       var course = state.courses[tabPos[s.tab]], n = course.total;
-      if (s.cat) { var c = course.categories.filter(function (x) { return x.name === s.cat; })[0]; n = c ? c.courses.length : 0; }
+      if (s.cat) { var cs = s.cat.split('|'); n = course.categories.reduce(function (a, x) { return a + (cs.indexOf(x.name) >= 0 ? x.courses.length : 0); }, 0); }
       if (n) mine.push({ label: l, tab: s.tab, cat: s.cat, mandatory: s.mandatory, group: s.group, n: n, i: tabPos[s.tab] });
     });
     function head(ic, title, hint) {
@@ -1561,7 +1563,7 @@
 
     var levelCounts = {}, levelOrder = [], civilCount = 0;
     s.categories.forEach(function (cat) {
-      if (state.courseCat && cat.name !== state.courseCat) return;
+      if (!catOn(cat.name)) return;
       cat.courses.forEach(function (c) {
         if (isCivilOnly(c)) civilCount++;
         var lv = normLevel(c.level); if (!lv) return;
@@ -1578,7 +1580,7 @@
       if (s.categories.length > 1) {
         var r1 = el('div', 'filter-row'); r1.appendChild(el('span', 'filter-lbl', 'หมวด:'));
         [{ name: '', label: 'ทั้งหมด', n: s.total }].concat(s.categories.map(function (c) { return { name: c.name, label: c.name, n: c.courses.length }; })).forEach(function (c) {
-          var b = el('button', 'chip'); b.type = 'button'; b.setAttribute('aria-pressed', state.courseCat === c.name ? 'true' : 'false');
+          var b = el('button', 'chip'); b.type = 'button'; b.setAttribute('aria-pressed', (c.name ? !!state.courseCat && catOn(c.name) : !state.courseCat) ? 'true' : 'false');
           txt(b, c.label); b.appendChild(el('span', 'cnt', String(c.n)));
           b.addEventListener('click', function () { state.courseCat = c.name; state.courseLevel = ''; renderCourseView(); }); r1.appendChild(b);
         });
@@ -1586,7 +1588,7 @@
       }
       if (levelOrder.length > 0) {
         var r2 = el('div', 'filter-row'); r2.appendChild(el('span', 'filter-lbl', 'ระดับ:'));
-        var totalInView = s.categories.reduce(function (acc, cat) { return acc + (!state.courseCat || cat.name === state.courseCat ? cat.courses.length : 0); }, 0);
+        var totalInView = s.categories.reduce(function (acc, cat) { return acc + (catOn(cat.name) ? cat.courses.length : 0); }, 0);
         var allLv = el('button', 'chip'); allLv.type = 'button'; allLv.setAttribute('aria-pressed', !state.courseLevel ? 'true' : 'false');
         txt(allLv, 'ทุกระดับ'); allLv.appendChild(el('span', 'cnt', String(totalInView)));
         allLv.addEventListener('click', function () { state.courseLevel = ''; renderCourseView(); }); r2.appendChild(allLv);
@@ -1610,7 +1612,7 @@
 
     var shownAny = 0;
     s.categories.forEach(function (cat) {
-      if (state.courseCat && cat.name !== state.courseCat) return;
+      if (!catOn(cat.name)) return;
       var list = cat.courses.filter(function (c) { return !state.courseLevel || normLevel(c.level) === state.courseLevel; });
       if (!list.length) return;
       shownAny++;
@@ -1638,6 +1640,7 @@
     if (!shown) { var n = el('div', 'empty'); n.appendChild(icon('i-search')); n.appendChild(el('span', null, 'ไม่พบหลักสูตรที่ตรงกับ "' + q + '"')); box.appendChild(n); }
   }
 
+  function catOn(name) { return !state.courseCat || ('|' + state.courseCat + '|').indexOf('|' + name + '|') >= 0; }
   function courseCard(c, catName) {
     var civil = isCivilOnly(c), d = el('div', 'course' + (civil ? ' civil-rec' : ''));
     if (civil) { var pop = el('span', 'rec-popup'); pop.appendChild(icon('i-star')); txt(pop, 'แนะนำ'); d.appendChild(pop); }

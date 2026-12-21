@@ -34,8 +34,8 @@ const SKILL_LABELS = {
   'ยุทธ-แผน-นโยบาย-คก-ตชว': 'นโยบาย ยุทธศาสตร์ โครงการ และแผนงาน (Policy, Strategy, Projects & Planning)',
   'Leadership': 'ภาวะผู้นำ (Leadership)',
   'HR': 'การบริหารทรัพยากรบุคคล (Human Resources)',
-  'การเงิน-พัสดุ': 'การเงินและพัสดุ (Finance & Procurement)',
-  'งานธุรการ': 'งานธุรการ (Administration)',
+  'การเงิน-พัสดุ': 'การเงิน บัญชี งบประมาณ และพัสดุ (Finance, Accounting, Budget & Procurement)',
+  'งานธุรการ': 'ความรู้การจัดการเอกสาร (Document Management)',
   'Teamwork': 'การทำงานเป็นทีม (Teamwork)',
   'KM': 'การจัดการความรู้ (Knowledge Management)',
   'วิจัย': 'การวิจัย (Research)',
@@ -45,9 +45,72 @@ const SKILL_LABELS = {
   'อื่นๆ': 'อื่นๆ (Others)',
 };
 
-const GROUP_HINTS = {
-  'งานธุรการ': 'เช่น การเขียนหนังสือราชการ การเขียนรายงานการประชุม',
+const GROUP_HINTS = {};
+
+/*
+ * ทักษะย่อยที่กำหนดเอง (ให้ติ๊กได้เสมอ แม้ยังไม่มีหลักสูตร)
+ * key = ชื่อแท็บในไฟล์หลักสูตร หรือกลุ่มที่เพิ่มเอง (EXTRA_GROUPS)
+ * cats = ชื่อ "หมวดหมู่" ในไฟล์หลักสูตรที่นับเป็นทักษะนี้ (ใช้จับคู่หลักสูตรแนะนำ)
+ * tab = แท็บหลักสูตรที่ใช้ (ใส่เมื่อไม่ใช่แท็บเดียวกับกลุ่ม) · desc = คำอธิบายใต้ชื่อทักษะ
+ * แท็บที่ไม่อยู่ในรายการนี้ ใช้ทักษะย่อยตามหมวดหมู่ที่มีหลักสูตรแนะนำเหมือนเดิม
+ */
+const SKILL_ITEMS = {
+  'การคิดวิเคราะห์': [
+    { label: 'ทักษะการวิเคราะห์ข้อมูล (Data Analysis)', desc: 'รวมถึงการใช้โปรแกรม Excel และการทำแดชบอร์ด (Dashboard)', cats: ['การวิเคราะห์ข้อมูล', 'Excel', 'Dashboard', 'หลักสถิติ'] },
+    { label: 'ทักษะการคิดวิเคราะห์ (Analytical Thinking)', cats: ['การคิดวิเคราะห์'] },
+    { label: 'ทักษะการจัดการข้อมูล (Data Management)', cats: ['Data'] },
+  ],
+  'การตรวจราชการ': [
+    { label: 'ความรู้เกี่ยวกับผลิตภัณฑ์สุขภาพ (Health Product Knowledge)', tab: 'งาน คบส.', cats: ['ผลิตภัณฑ์สุขภาพ'] },
+    { label: 'ทักษะการแก้ปัญหาเชิงพื้นที่ (Area-based Problem Solving)', tab: 'งาน คบส.', cats: ['การแก้ปัญหาเชิงพื้นที่'] },
+  ],
+  'ยุทธ-แผน-นโยบาย-คก-ตชว': [
+    { label: 'ทักษะการจัดทำนโยบายและยุทธศาสตร์ (Policy & Strategy)', cats: ['นโยบาย', 'ยุทธศาสตร์'] },
+    { label: 'ทักษะการบริหารโครงการ (Project Management)', cats: ['การบริหารโครงการ'] },
+    { label: 'ทักษะการจัดทำแผนงาน แผนปฏิบัติราชการ (Planning)', cats: ['แผน'] },
+    { label: 'ทักษะการติดตามและประเมินผล (Monitoring & Evaluation)', cats: ['ตัวชี้วัด', 'การติดตามและประเมินผล'] },
+  ],
+  'การสื่อสาร': [
+    { label: 'ทักษะการสื่อสาร (Communication)', cats: ['การสื่อสาร'] },
+    { label: 'ทักษะการนำเสนอ (Presentation)', cats: ['การนำเสนอ', 'พิธีกร'] },
+    { label: 'ทักษะการพัฒนาบุคลิกภาพ (Personality Development)', cats: ['บุคลิกภาพ'] },
+    { label: 'ทักษะการโน้มน้าว (Persuasion)', cats: ['การโน้มน้าว'] },
+    { label: 'ทักษะการประสานงาน (Coordination)', cats: ['การประสานงาน'] },
+    { label: 'ทักษะการทำงานเป็นทีม (Teamwork)', tab: 'Teamwork', cats: ['Teamwork', 'การมีส่วนร่วม'] },
+    { label: 'ทักษะการเจรจาต่อรอง (Negotiation)', cats: ['การเจรจาต่อรอง'] },
+    { label: 'ทักษะการสื่อสารเพื่อลดความขัดแย้ง (Conflict Communication)', cats: ['การลดความขัดแย้ง'] },
+    { label: 'ทักษะการสร้างสัมพันธ์ (Relationship Building)', cats: ['การสร้างสัมพันธ์'] },
+    { label: 'ทักษะการถ่ายทอดและการให้ข้อมูลเบื้องต้น (Knowledge Sharing)', cats: ['วิทยากร', 'การถ่ายทอด'] },
+  ],
+  'Leadership': [
+    { label: 'ทักษะภาวะผู้นำ (Leadership)', cats: ['ภาวะผู้นำ'] },
+    { label: 'ทักษะการบริหารจัดการงานและทีม (Work & Team Management)', cats: ['การบริหาร'] },
+    { label: 'ทักษะการสอนงาน (Coaching)', cats: ['Coaching'] },
+    { label: 'ทักษะการบริหารความขัดแย้ง (Conflict Management)', cats: ['ความขัดแย้ง'] },
+  ],
+  'HR': [
+    { label: 'ทักษะการพัฒนาบุคลากร (HRD)', cats: ['HRD'] },
+    { label: 'ทักษะการบริหารงานบุคคล (HRM)', cats: ['HRM'] },
+    { label: 'ทักษะการพัฒนาองค์กร (Organization Development)', desc: 'เช่น ระบบพัฒนาองค์กร หรือระบบคุณภาพ อย.', cats: ['HROD'] },
+  ],
+  'การเงิน-พัสดุ': [
+    { label: 'ทักษะการเงิน บัญชี และการบริหารจัดการงบประมาณภาครัฐ (Public Finance & Budgeting)', cats: ['การเงิน-บัญชี', 'งบประมาณ'] },
+    { label: 'ทักษะการจัดซื้อจัดจ้างและพัสดุภาครัฐ (Public Procurement)', cats: ['พัสดุ', 'วัสดุ'] },
+  ],
+  'งานธุรการ': [
+    { label: 'ทักษะการเขียนหนังสือราชการ (Official Writing)', cats: ['หนังสือราชการ', 'e-Saraban'] },
+    { label: 'ทักษะการจัดประชุมและเขียนรายงาน (Meetings & Reports)', cats: ['การประชุม'] },
+  ],
+  'วิจัย': [
+    { label: 'ทักษะการวิจัย (Research)', cats: ['วิจัย', 'ประเมินผล'] },
+  ],
 };
+// กลุ่มที่ไม่มีแท็บของตัวเองในไฟล์หลักสูตร → แสดงต่อจากแท็บ after
+const EXTRA_GROUPS = [
+  { key: 'การตรวจราชการ', label: 'การตรวจราชการและนิเทศงาน (Inspection & Supervision)', after: 'งาน คบส.' },
+];
+// แท็บที่รวมเข้ากลุ่มอื่นแล้ว ไม่ต้องแสดงเป็นกลุ่มแยก
+const HIDDEN_GROUPS = ['Teamwork'];
 
 const SUBSKILL_LABELS = {
   'Excel': 'ทักษะการใช้โปรแกรม Excel (Excel)',
@@ -340,12 +403,14 @@ function getBackupSheet_() {
 }
 
 function getRegistrations_() {
-  const sh = getRegSheet_(), last = sh.getLastRow(), map = {};
+  const sh = getRegSheet_(), last = sh.getLastRow(), map = {}, alias = skillAliases_();
   if (last < 2) return map;
   sh.getRange(2, 1, last - 1, REG_HEADERS.length).getDisplayValues().forEach(function (row, i) {
     const name = String(row[1] || '').trim();
     if (!name) return;
-    map[name] = { skills: row.slice(4, 9).filter(String), row: i + 2, time: row[10] || row[0] };
+    const skills = [];
+    row.slice(4, 9).filter(String).forEach(function (k) { k = alias[k] || k; if (skills.indexOf(k) < 0) skills.push(k); });
+    map[name] = { skills: skills, row: i + 2, time: row[10] || row[0] };
   });
   return map;
 }
@@ -357,13 +422,46 @@ function subSkillLabel_(cat) {
 }
 
 function skillGroups_() {
-  return getCourseData_().filter(function (s) { return !s.mandatory && !s.other; }).map(function (s) {
-    return {
-      tab: s.tab, label: s.label, hint: GROUP_HINTS[s.tab] || '',
-      items: s.categories.map(function (c) { return { label: subSkillLabel_(c.name), cat: c.name }; }),
-    };
-  }).filter(function (g) { return g.items.length > 0; });
+  const data = getCourseData_(), out = [], placed = {};
+  function group(key, label, derived) {
+    const items = SKILL_ITEMS[key]
+      ? SKILL_ITEMS[key].map(function (it) { return { label: it.label, desc: it.desc || '', tab: it.tab || key, cat: (it.cats || []).join('|') }; })
+      : (derived || []).map(function (c) { return { label: subSkillLabel_(c.name), cat: c.name, tab: key }; });
+    if (items.length) out.push({ tab: key, label: label, hint: GROUP_HINTS[key] || '', items: items });
+  }
+  function extrasAfter(tab) {
+    EXTRA_GROUPS.forEach(function (x) { if (x.after === tab && !placed[x.key]) { placed[x.key] = true; group(x.key, x.label); } });
+  }
+  data.forEach(function (s) {
+    if (!s.mandatory && !s.other && HIDDEN_GROUPS.indexOf(s.tab) < 0) group(s.tab, s.label, s.categories);
+    extrasAfter(s.tab);
+  });
+  EXTRA_GROUPS.forEach(function (x) { if (!placed[x.key]) { placed[x.key] = true; group(x.key, x.label); } });
+  return out;
 }
+
+/** ชื่อทักษะเดิมที่ถูกรวม/เปลี่ยนชื่อ → ชื่อใหม่ (ข้อมูลที่ลงทะเบียนไว้แล้วจะนับเป็นทักษะใหม่อัตโนมัติ) */
+function skillAliases_() {
+  const map = {};
+  Object.keys(SKILL_ITEMS).forEach(function (key) {
+    SKILL_ITEMS[key].forEach(function (it) {
+      (it.cats || []).forEach(function (c) {
+        const old = subSkillLabel_(c);
+        if (old !== it.label) map[old] = it.label;
+      });
+    });
+  });
+  Object.keys(LEGACY_SKILL_NAMES).forEach(function (k) { map[k] = LEGACY_SKILL_NAMES[k]; });
+  return map;
+}
+const LEGACY_SKILL_NAMES = {
+  'ทักษะการโค้ช (Coaching)': 'ทักษะการสอนงาน (Coaching)',
+  'ทักษะการโน้มน้าวใจ (Persuasion)': 'ทักษะการโน้มน้าว (Persuasion)',
+  'ทักษะการสร้างความสัมพันธ์ (Relationship Building)': 'ทักษะการสร้างสัมพันธ์ (Relationship Building)',
+  'ทักษะการบริหารจัดการ (Management)': 'ทักษะการบริหารจัดการงานและทีม (Work & Team Management)',
+  'ทักษะการพัฒนาองค์กร (HROD)': 'ทักษะการพัฒนาองค์กร (Organization Development)',
+  'ทักษะการจัดประชุมและเขียนรายงาน (Meeting Minutes)': 'ทักษะการจัดประชุมและเขียนรายงาน (Meetings & Reports)',
+};
 
 function validSkillLabels_() {
   const out = [];

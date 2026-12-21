@@ -409,14 +409,6 @@
   .celebrate p { margin: 0 0 6px; color: var(--text-2); font-size: 1.02rem; line-height: 1.6; }
   .celebrate .btn-row { justify-content: center; margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; }
   @keyframes pop { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-  /* หัวหมวดทักษะ: พื้นสีเข้ม ตัวหนังสือสีขาว */
-  .sg-head, .sg-head b, .sg-head .sg-en, .sg-head .sg-hint, .sg.mand .sg-hint, .sg-more { color: #fff !important; }
-  .sg-head .sg-en { opacity: .85; }
-  .sg-head .sg-hint, .sg.mand .sg-hint { opacity: .95; }
-  .sg-head .ico { background: rgba(255,255,255,.18) !important; color: #fff !important; }
-  .sg-head .sg-badge { background: #fff; color: var(--text); }
-  .sg-head:hover { filter: brightness(1.08); }
-  .sg-head.fixed:hover { filter: none; }
   .zone-h { display: flex; align-items: center; gap: 8px; margin: 18px 0 10px; padding-bottom: 8px; border-bottom: 1.5px solid var(--line); font-weight: 700; font-size: .95rem; color: var(--primary); }
   .zone-h:first-child { margin-top: 0; }
   .zone-h svg.i { width: 18px; height: 18px; }
@@ -1156,9 +1148,9 @@
       var c = el('div', 'sg' + (pc ? ' has-pick' : '') + (cls ? ' ' + cls : '') + (open ? '' : ' closed')), h = el('button', 'sg-head');
       h.type = 'button'; h.setAttribute('aria-expanded', open ? 'true' : 'false'); h.setAttribute('data-anchor', 'g:' + tab);
       if (fixed) h.classList.add('fixed'); else h.addEventListener('click', function () { state.openGroups[tab] = !state.openGroups[tab]; renderSkills(); });
-      var tn = toneFor(tab, fixed), dk = shade(tn[1], .18); h.style.background = dk; h.style.borderBottomColor = dk; c.style.borderColor = dk;
+      var tn = toneFor(tab, fixed); h.style.background = tn[0]; h.style.borderBottomColor = tn[1] + '33'; h.style.boxShadow = 'inset 4px 0 0 ' + tn[1];
       h.appendChild(skillIcon(tab, fixed)); var lp = splitEn(label), w = el('div', 'sg-titles');
-      var bt = el('b', null, lp[0]); w.appendChild(bt); if (lp[1]) w.appendChild(el('span', 'sg-en', lp[1])); if (hint) w.appendChild(el('span', 'sg-hint', hint));
+      var bt = el('b', null, lp[0]); bt.style.color = tn[1]; w.appendChild(bt); if (lp[1]) w.appendChild(el('span', 'sg-en', lp[1])); if (hint) w.appendChild(el('span', 'sg-hint', hint));
       h.appendChild(w); if (pc && !fixed) h.appendChild(el('span', 'sg-badge', 'เลือก ' + pc));
       if (fixed) { var lt = el('span', 'sg-lock'); lt.appendChild(icon('i-lock')); txt(lt, 'ทักษะบังคับ'); h.appendChild(lt); }
       else { var mo = el('span', 'sg-more', open ? 'ซ่อน' : 'ดู ' + items.length + ' ทักษะ'); mo.appendChild(icon('i-down')); h.appendChild(mo); }

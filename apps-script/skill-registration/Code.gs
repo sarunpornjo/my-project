@@ -333,9 +333,23 @@ function evidenceLink_(name) {
 
 function skillLabel_(tab) { return SKILL_LABELS[tab] || tab; }
 
+/** เรียงหลักสูตรจากระดับง่าย → กลาง → ยาก (ระดับเดียวกันคงลำดับเดิมในชีท) */
+function levelRank_(lv) {
+  const t = String(lv || '').toLowerCase();
+  if (/begin|ง่าย|พื้นฐาน|ต้น/.test(t)) return 0;
+  if (/inter|กลาง/.test(t)) return 1;
+  if (/adv|ยาก|สูง/.test(t)) return 2;
+  return 3;
+}
+function byLevel_(list) {
+  return list.map(function (c, i) { return { c: c, i: i }; })
+    .sort(function (a, b) { return (levelRank_(a.c.level) - levelRank_(b.c.level)) || (a.i - b.i); })
+    .map(function (x) { return x.c; });
+}
+
 function getCourseData_() {
   const cache = CacheService.getScriptCache();
-  const cached = cache.get('courses_v4');
+  const cached = cache.get('courses_v5');
   if (cached) return JSON.parse(cached);
 
   const ss = SpreadsheetApp.openById(CONFIG.COURSE_SPREADSHEET_ID);
@@ -371,7 +385,7 @@ function getCourseData_() {
       });
     }
     const categories = order.map(function (cat) {
-      return { name: cat, courses: groups[cat].filter(function (x) { return x.rec; }) };
+      return { name: cat, courses: byLevel_(groups[cat].filter(function (x) { return x.rec; })) };
     }).filter(function (x) { return x.courses.length > 0; });
     const total = categories.reduce(function (n, x) { return n + x.courses.length; }, 0);
     skills.push({
@@ -380,7 +394,7 @@ function getCourseData_() {
     });
   });
   skills.sort(function (a, b) { return (b.mandatory ? 1 : 0) - (a.mandatory ? 1 : 0); });
-  try { cache.put('courses_v4', JSON.stringify(skills), 60); } catch (err) { }
+  try { cache.put('courses_v5', JSON.stringify(skills), 60); } catch (err) { }
   return skills;
 }
 
@@ -618,7 +632,7 @@ function getCourses() {
       if (src) src.categories.forEach(function (c) {
         if (it.srcCats.indexOf(c.name) >= 0) { used[it.srcTab + '|' + c.name] = true; c.courses.forEach(add); }
       });
-      cats.push({ name: it.cat, courses: courses });
+      cats.push({ name: it.cat, courses: byLevel_(courses) });
     });
     groups.push({ g: g, cats: cats });
   });
@@ -869,10 +883,10 @@ function setup() {
   getRegSheet_();
   const backup = getBackupSheet_();
   syncFollow_();
-  CacheService.getScriptCache().remove('courses_v4');
+  CacheService.getScriptCache().remove('courses_v5');
   const skills = getCourseData_(), staff = getEligibleStaff_();
   Logger.log('พร้อมใช้งาน: ผู้มีสิทธิ์ %s คน, ทักษะ %s รายการ', staff.length, skills.length);
   Logger.log('ไฟล์ Backup (ลงทะเบียนทักษะ + ประวัติการส่ง): %s', backupSS_().getUrl());
 }
 
-function clearCache() { CacheService.getScriptCache().remove('courses_v4'); }
+function clearCache() { CacheService.getScriptCache().remove('courses_v5'); }

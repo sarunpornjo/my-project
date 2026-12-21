@@ -437,8 +437,13 @@ function skillGroups_() {
     extrasAfter(s.tab);
   });
   EXTRA_GROUPS.forEach(function (x) { if (!placed[x.key]) { placed[x.key] = true; group(x.key, x.label); } });
-  return out;
+  // กลุ่มที่ให้ขึ้นก่อน (ตามลำดับ) ที่เหลือเรียงตามแท็บในไฟล์หลักสูตร
+  const rank = function (g) { const i = GROUP_FIRST.indexOf(g.tab); return i < 0 ? GROUP_FIRST.length : i; };
+  return out.map(function (g, i) { return { g: g, i: i }; })
+    .sort(function (a, b) { return rank(a.g) - rank(b.g) || a.i - b.i; })
+    .map(function (x) { return x.g; });
 }
+const GROUP_FIRST = ['การตรวจราชการ', 'ยุทธ-แผน-นโยบาย-คก-ตชว'];
 
 /** ชื่อทักษะเดิมที่ถูกรวม/เปลี่ยนชื่อ → ชื่อใหม่ (ข้อมูลที่ลงทะเบียนไว้แล้วจะนับเป็นทักษะใหม่อัตโนมัติ) */
 function skillAliases_() {

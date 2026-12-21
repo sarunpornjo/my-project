@@ -409,6 +409,18 @@
   .celebrate p { margin: 0 0 6px; color: var(--text-2); font-size: 1.02rem; line-height: 1.6; }
   .celebrate .btn-row { justify-content: center; margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; }
   @keyframes pop { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  /* หัวหมวดทักษะ: พื้นสีเข้ม ตัวหนังสือสีขาว */
+  .sg-head, .sg-head b, .sg-head .sg-en, .sg-head .sg-hint, .sg.mand .sg-hint, .sg-more { color: #fff !important; }
+  .sg-head .sg-en { opacity: .85; }
+  .sg-head .sg-hint, .sg.mand .sg-hint { opacity: .95; }
+  .sg-head .ico { background: rgba(255,255,255,.18) !important; color: #fff !important; }
+  .sg-head .sg-badge { background: #fff; color: var(--text); }
+  .sg-head:hover { filter: brightness(1.08); }
+  .sg-head.fixed:hover { filter: none; }
+  .zone-h { display: flex; align-items: center; gap: 8px; margin: 18px 0 10px; padding-bottom: 8px; border-bottom: 1.5px solid var(--line); font-weight: 700; font-size: .95rem; color: var(--primary); }
+  .zone-h:first-child { margin-top: 0; }
+  .zone-h svg.i { width: 18px; height: 18px; }
+  .zone-h .cnt { font-size: .76rem; font-weight: 600; color: var(--muted); background: #f1f5f9; padding: 2px 9px; border-radius: 99px; }
   #fx { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 60; }
   .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,.48); backdrop-filter: blur(4px); z-index: 50; display: grid; place-items: center; padding: 20px; }
   .modal { background: var(--surface); border-radius: 24px; max-width: 1040px; width: 100%; padding: 24px; box-shadow: 0 24px 60px rgba(15,23,42,.25); max-height: calc(100vh - 40px); display: flex; flex-direction: column; }
@@ -765,12 +777,13 @@
   }
   // สีประจำหมวดทักษะ (ไม่ซ้ำกัน) [พื้นอ่อน, สีหลัก]
   var SKILL_TONE = {
-    'การคิดวิเคราะห์': ['#ecfeff', '#0891b2'], 'การสื่อสาร': ['#f0fdf4', '#16a34a'], 'งาน คบส.': ['#f1f5f9', '#475569'],
+    'การคิดวิเคราะห์': ['#ecfeff', '#0891b2'], 'การสื่อสาร': ['#f0fdf4', '#16a34a'], 'งาน คบส.': ['#ecfdf5', '#047857'],
     'ยุทธ-แผน-นโยบาย-คก-ตชว': ['#fffbeb', '#d97706'], 'Leadership': ['#eef2ff', '#4f46e5'], 'HR': ['#eff6ff', '#2563eb'],
     'การเงิน-พัสดุ': ['#f7fee7', '#4d7c0f'], 'งานธุรการ': ['#fff7ed', '#c2410c'], 'Teamwork': ['#faf5ff', '#9333ea'],
     'KM': ['#f0fdfa', '#0f766e'], 'วิจัย': ['#fdf2f8', '#db2777'], 'จริยธรรม': ['#f0f9ff', '#0284c7'],
     'ความเสี่ยง': ['#fefce8', '#a16207'], 'การตรวจราชการ': ['#faf5ff', '#9333ea'], 'ภาษาอังกฤษ': ['#fdf4ff', '#a21caf'], 'อื่นๆ': ['#fef2f2', '#dc2626'],
   };
+  function shade(hex, k) { var n = parseInt(hex.slice(1), 16), f = function (v) { return Math.round(v * (1 - k)); }; return '#' + ((1 << 24) + (f(n >> 16) << 16) + (f((n >> 8) & 255) << 8) + f(n & 255)).toString(16).slice(1); }
   function toneFor(tab, m) { if (m) return MANDATORY_TONE; if (SKILL_TONE[tab]) return SKILL_TONE[tab]; var i = Object.keys(SKILL_ICON).indexOf(tab); return TONES[(i < 0 ? tab.length : i) % TONES.length]; }
   function skillIcon(tab, m) { var t = toneFor(tab, m), d = el('span', 'ico'); d.style.background = t[0]; d.style.color = t[1]; d.appendChild(icon(SKILL_ICON[tab] || 'i-sparkle')); return d; }
   function initials(name) { return name.trim().replace(/^[เแโใไ]/, '').charAt(0); }
@@ -988,12 +1001,30 @@
       }
       if (current === ADMIN_KEY) { h2t.textContent = 'เข้าสู่โหมดผู้ดูแลระบบ'; renderAdminPinBox(names); return; }
       h2t.textContent = 'แตะชื่อของคุณ (' + current + ')';
-      var grid = el('div', 'n-grid fade');
-      sortPeople(g.map[current]).forEach(function (p) {
-        var b = personBtn(p, p.position + (p.role ? ' · ' + p.role : ''), isRegistered(p.name) ? 'ทำแล้ว' : '');
-        b.addEventListener('click', function () { onPick(p); }); grid.appendChild(b);
+      // แบ่งรายชื่อตามเขตสุขภาพ (ดูจากบทบาท เช่น "คบ. เขต 4") ถ้ากลุ่มนั้นมีข้อมูลเขต
+      var people = sortPeople(g.map[current]), zones = {}, zkeys = [];
+      people.forEach(function (p) {
+        var m = /เขต\s*(\d+)/.exec(p.role || ''), z = m ? Number(m[1]) : 0;
+        if (!zones[z]) { zones[z] = []; zkeys.push(z); } zones[z].push(p);
       });
-      names.appendChild(grid);
+      var byZone = zkeys.some(function (z) { return z > 0; });
+      zkeys.sort(function (a, b) { return (a || 99) - (b || 99); });
+      var box = el('div', 'fade');
+      (byZone ? zkeys : [0]).forEach(function (z) {
+        var list2 = byZone ? zones[z] : people;
+        if (byZone) {
+          var zh = el('div', 'zone-h'); zh.appendChild(icon('i-pin'));
+          zh.appendChild(el('span', null, z ? 'เขตสุขภาพที่ ' + z : 'ไม่ระบุเขต')); zh.appendChild(el('span', 'cnt', list2.length + ' คน'));
+          box.appendChild(zh);
+        }
+        var grid = el('div', 'n-grid');
+        list2.forEach(function (p) {
+          var b = personBtn(p, p.position + (p.role ? ' · ' + p.role : ''), isRegistered(p.name) ? 'ทำแล้ว' : '');
+          b.addEventListener('click', function () { onPick(p); }); grid.appendChild(b);
+        });
+        box.appendChild(grid);
+      });
+      names.appendChild(box);
     }
     function pickGroup(key) {
       current = key;
@@ -1122,9 +1153,9 @@
       var c = el('div', 'sg' + (pc ? ' has-pick' : '') + (cls ? ' ' + cls : '') + (open ? '' : ' closed')), h = el('button', 'sg-head');
       h.type = 'button'; h.setAttribute('aria-expanded', open ? 'true' : 'false');
       if (fixed) h.classList.add('fixed'); else h.addEventListener('click', function () { state.openGroups[tab] = !state.openGroups[tab]; renderSkills(); });
-      var tn = toneFor(tab, fixed); h.style.background = tn[0]; h.style.borderBottomColor = tn[1] + '33'; h.style.boxShadow = 'inset 4px 0 0 ' + tn[1];
+      var tn = toneFor(tab, fixed), dk = shade(tn[1], .18); h.style.background = dk; h.style.borderBottomColor = dk; c.style.borderColor = dk;
       h.appendChild(skillIcon(tab, fixed)); var lp = splitEn(label), w = el('div', 'sg-titles');
-      var bt = el('b', null, lp[0]); bt.style.color = tn[1]; w.appendChild(bt); if (lp[1]) w.appendChild(el('span', 'sg-en', lp[1])); if (hint) w.appendChild(el('span', 'sg-hint', hint));
+      var bt = el('b', null, lp[0]); w.appendChild(bt); if (lp[1]) w.appendChild(el('span', 'sg-en', lp[1])); if (hint) w.appendChild(el('span', 'sg-hint', hint));
       h.appendChild(w); if (pc && !fixed) h.appendChild(el('span', 'sg-badge', 'เลือก ' + pc));
       if (fixed) { var lt = el('span', 'sg-lock'); lt.appendChild(icon('i-lock')); txt(lt, 'ทักษะบังคับ'); h.appendChild(lt); }
       else { var mo = el('span', 'sg-more', open ? 'ซ่อน' : 'ดู ' + items.length + ' ทักษะ'); mo.appendChild(icon('i-down')); h.appendChild(mo); }
@@ -1490,7 +1521,6 @@
     (res.skills || []).forEach(function (l, i) { sk.appendChild(el('span', i === 0 ? 'must' : '', splitEn(l)[0])); });
     $('cb-form').lastChild.textContent = 'แบบฟอร์มบันทึกความรู้';
     $('celebrate').classList.remove('hidden'); $('cb-close').focus();
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     fireworks(2600);
   }
   function fireworks(ms) {

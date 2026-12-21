@@ -729,7 +729,8 @@ function submitPlan(name, plan) {
     });
     const other = clip(it.other);
     if (other) courses.push({ name: other, other: true });
-    if (!courses.length) throw new Error('กรุณาเลือกหลักสูตรของ "' + thaiOf_(skill) + '" อย่างน้อย 1 หลักสูตร หรือระบุหลักสูตรอื่นๆ');
+    if (courses.length > 1) throw new Error('"' + thaiOf_(skill) + '" เลือกหลักสูตรได้ 1 หลักสูตรต่อทักษะ');
+    if (!courses.length) throw new Error('กรุณาเลือกหลักสูตรของ "' + thaiOf_(skill) + '" 1 หลักสูตร หรือระบุหลักสูตรอื่นๆ');
     items.push({ skill: skill, courses: courses });
   });
   items.sort(function (a, b) { return (a.skill === mandatory ? 0 : 1) - (b.skill === mandatory ? 0 : 1); });

@@ -1558,7 +1558,6 @@
     var b = el('button', 'skill-tile' + (mine ? ' mine' : '')); b.type = 'button';
     if (mine) { var mt = el('span', 'mine-tag'); mt.appendChild(icon('i-star')); txt(mt, 'ทักษะของคุณ'); b.appendChild(mt); }
     b.appendChild(skillIcon(s.tab, s.mandatory)); b.appendChild(el('span', 't', splitEn(s.label)[0]));
-    b.appendChild(el('span', 'cats', s.categories.map(function (c) { return c.name; }).join(' · ')));
     var foot = el('span', 'foot'), cp = el('span', 'count-pill'); cp.appendChild(icon('i-book')); txt(cp, s.total + ' หลักสูตร'); foot.appendChild(cp);
     var ga = el('span', 'go-arrow'); ga.appendChild(icon('i-arrow')); foot.appendChild(ga); b.appendChild(foot);
     b.addEventListener('click', function () { state.courseSkill = i; state.courseCat = ''; state.courseLevel = ''; renderCourseView(); window.scrollTo({ top: 0, behavior: 'smooth' }); });

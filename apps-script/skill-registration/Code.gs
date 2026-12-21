@@ -317,7 +317,7 @@ function skillLabel_(tab) { return SKILL_LABELS[tab] || tab; }
 
 function getCourseData_() {
   const cache = CacheService.getScriptCache();
-  const cached = cache.get('courses_v3');
+  const cached = cache.get('courses_v4');
   if (cached) return JSON.parse(cached);
 
   const ss = SpreadsheetApp.openById(CONFIG.COURSE_SPREADSHEET_ID);
@@ -362,7 +362,7 @@ function getCourseData_() {
     });
   });
   skills.sort(function (a, b) { return (b.mandatory ? 1 : 0) - (a.mandatory ? 1 : 0); });
-  try { cache.put('courses_v3', JSON.stringify(skills), 600); } catch (err) { }
+  try { cache.put('courses_v4', JSON.stringify(skills), 60); } catch (err) { }
   return skills;
 }
 
@@ -549,7 +549,7 @@ function getKnowledgeInit() {
 
 /** หน้า "หลักสูตรแนะนำ" จัดตามหมวดทักษะชุดเดียวกับหน้าเลือกทักษะ */
 function getCourses() {
-  const data = getCourseData_(), byTab = {}, out = [];
+  const data = getCourseData_(), byTab = {}, out = [], orphans = [];
   data.forEach(function (s) { byTab[s.tab] = s; });
   function pack(tab, label, mandatory, categories) {
     categories = categories.filter(function (c) { return c.courses.length > 0; });
@@ -558,8 +558,9 @@ function getCourses() {
   }
   const mand = byTab[CONFIG.MANDATORY_TAB];
   if (mand) pack(mand.tab, skillLabel_(mand.tab), true, mand.categories);
+  const groups = [], used = {};
   skillGroupDefs_().forEach(function (g) {
-    const cats = [], used = {};
+    const cats = [];
     g.items.forEach(function (it) {
       const src = byTab[it.srcTab], seen = {}, courses = [];
       const add = function (c) { const k = c.name + '|' + c.link; if (!seen[k]) { seen[k] = true; courses.push(c); } };
@@ -571,13 +572,22 @@ function getCourses() {
       });
       cats.push({ name: it.cat, courses: courses });
     });
-    // หมวดหมู่ในแท็บของกลุ่มนี้ที่ยังไม่ได้จับคู่กับทักษะใด → แสดงต่อท้าย (หลักสูตรไม่หาย)
-    const own = byTab[g.tab];
-    if (own && SKILL_ITEMS[g.tab]) own.categories.forEach(function (c) { if (!used[g.tab + '|' + c.name]) cats.push(c); });
-    pack(g.tab, g.label, false, cats);
+    groups.push({ g: g, cats: cats });
   });
+  // หลักสูตรที่ติ๊ก "แนะนำ" แต่หมวดหมู่ยังไม่ได้จับคู่กับทักษะใด → แสดงต่อท้ายกลุ่มของแท็บนั้น (หลักสูตรไม่หาย)
+  data.forEach(function (s) {
+    if (s.mandatory || s.other) return;
+    const home = groups.filter(function (x) { return x.g.tab === s.tab; })[0] ||
+      groups.filter(function (x) { return x.g.items.some(function (it) { return it.srcTab === s.tab; }); })[0];
+    s.categories.forEach(function (c) {
+      if (used[s.tab + '|' + c.name]) return;
+      used[s.tab + '|' + c.name] = true;
+      if (home) home.cats.push(c); else orphans.push(c);
+    });
+  });
+  groups.forEach(function (x) { pack(x.g.tab, x.g.label, false, x.cats); });
   const other = byTab[CONFIG.OTHER_TAB];
-  if (other) pack(other.tab, skillLabel_(other.tab), false, other.categories);
+  if (other || orphans.length) pack(CONFIG.OTHER_TAB, skillLabel_(CONFIG.OTHER_TAB), false, (other ? other.categories : []).concat(orphans));
   return out;
 }
 
@@ -687,10 +697,10 @@ function setup() {
   Logger.log('ไฟล์ฐานข้อมูล: %s', hrd.getName());
   getRegSheet_();
   const backup = getBackupSheet_();
-  CacheService.getScriptCache().remove('courses_v3');
+  CacheService.getScriptCache().remove('courses_v4');
   const skills = getCourseData_(), staff = getEligibleStaff_();
   Logger.log('พร้อมใช้งาน: ผู้มีสิทธิ์ %s คน, ทักษะ %s รายการ', staff.length, skills.length);
   Logger.log('ไฟล์ Backup (ลงทะเบียนทักษะ + ประวัติการส่ง): %s', backupSS_().getUrl());
 }
 
-function clearCache() { CacheService.getScriptCache().remove('courses_v3'); }
+function clearCache() { CacheService.getScriptCache().remove('courses_v4'); }

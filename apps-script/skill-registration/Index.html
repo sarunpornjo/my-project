@@ -415,6 +415,9 @@
 
   /* Knowledge form */
   .sk-groups.locked { pointer-events: none; opacity: .75; }
+  .rec-note { display: flex; gap: 14px; align-items: flex-start; background: var(--amber-soft); border: 1.5px solid var(--amber-border); border-left: 5px solid #f59e0b; border-radius: 16px; padding: 14px 18px; margin-bottom: 20px; font-size: .9rem; color: var(--text-2); line-height: 1.6; }
+  .rec-note b { display: block; color: #92400e; font-size: .96rem; }
+  .rec-note .rn-ico { width: 36px; height: 36px; border-radius: 11px; background: #fef3c7; color: #d97706; display: grid; place-items: center; flex-shrink: 0; }
   .kf-wrap { max-width: none; }
   .kf-prog { display: flex; align-items: center; gap: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 18px; margin-bottom: 20px; box-shadow: var(--shadow-sm); font-size: .9rem; color: var(--text-2); font-weight: 600; flex-wrap: wrap; }
   .kf-prog .track { flex: 1; min-width: 160px; height: 8px; border-radius: 99px; background: var(--surface-subtle); overflow: hidden; }
@@ -628,6 +631,9 @@
     <div class="admin-links hidden" data-admin="courses"></div>
     <div id="course-gate"></div>
     <div id="course-main" class="hidden">
+      <div class="rec-note"><span class="rn-ico"><svg class="i"><use href="#i-star"/></svg></span>
+        <div><b>หลักสูตรในหน้านี้เป็นหลักสูตรที่แนะนำเท่านั้น ไม่ได้บังคับว่าต้องเรียนตามนี้</b>
+        สามารถเลือกอบรมหลักสูตรอื่นที่ตรงกับทักษะในแผน IDP ของคุณได้ เมื่ออบรมจบให้ส่งใบประกาศมายังกลุ่มพัฒนาระบบ กอง คบ. (ถ้าไม่มีใบประกาศ ให้กรอกแบบฟอร์มบันทึกความรู้)</div></div>
       <div id="course-view"></div>
     </div>
   </section>
@@ -663,14 +669,14 @@
     <div class="cb-sec">
       <b class="cb-h"><svg class="i"><use href="#i-list"/></svg>ขั้นตอนต่อไป</b>
       <ol class="cb-steps">
-        <li><span>1</span><div><b>เรียนหลักสูตรออนไลน์</b>ตามทักษะที่เลือก ดูได้ที่เมนู "หลักสูตรแนะนำ"</div></li>
-        <li><span>2</span><div><b>แนบใบประกาศ</b>เมื่อเรียนจบ นำใบประกาศมาแนบเป็นหลักฐาน</div></li>
-        <li><span>3</span><div><b>ถ้าหลักสูตรไม่มีใบประกาศ</b>ให้กรอกแบบฟอร์มบันทึกความรู้แทน (เมนู "แบบฟอร์มบันทึกความรู้")</div></li>
+        <li><span>1</span><div><b>รับทราบแผนพัฒนาบุคลากร</b>กลุ่มพัฒนาระบบจะจัดทำแผนพัฒนาบุคลากร และให้ทุกท่านเซ็นรับทราบแผนของตนเอง</div></li>
+        <li><span>2</span><div><b>อบรมตามแผน IDP</b>สามารถเลือกดูหลักสูตรที่แนะนำได้ที่เมนู "หลักสูตรแนะนำ"</div></li>
+        <li><span>3</span><div><b>ส่งใบประกาศ</b>เมื่ออบรมจบ ให้ส่งใบประกาศมายังกลุ่มพัฒนาระบบ กอง คบ.</div></li>
+        <li><span>4</span><div><b>ถ้าหลักสูตรไม่มีใบประกาศ</b>ให้กรอกแบบฟอร์มบันทึกความรู้แทน (เมนู "แบบฟอร์มบันทึกความรู้")</div></li>
       </ol>
     </div>
     <div class="btn-row">
       <button type="button" class="btn" id="cb-courses"><svg class="i"><use href="#i-book"/></svg>ดูหลักสูตรแนะนำ</button>
-      <a class="btn light hidden" id="cb-evidence" target="_blank" rel="noopener noreferrer"><svg class="i"><use href="#i-award"/></svg>แนบใบประกาศ</a>
       <button type="button" class="btn light" id="cb-form"><svg class="i"><use href="#i-file"/></svg>แบบฟอร์มบันทึกความรู้</button>
     </div>
     <button type="button" class="btn-text" id="cb-close" style="margin-top:12px">ปิดหน้าต่างนี้</button>
@@ -688,7 +694,7 @@
       <div class="st"><div class="n"><span>1</span>เลือกชื่อ</div>พิมพ์ค้นหาชื่อ หรือแตะกลุ่ม/ฝ่ายแล้วแตะชื่อของคุณ</div>
       <div class="st"><div class="n"><span>2</span>เลือกทักษะ</div>ทักษะดิจิทัลถูกเลือกให้อัตโนมัติ แตะเลือกเพิ่มอย่างน้อย 1 ทักษะ (รวมไม่เกิน 5)</div>
       <div class="st"><div class="n"><span>3</span>ยืนยัน</div>ตรวจทานรายการแล้วกด "ยืนยันและส่งข้อมูล" สามารถกลับมาแก้ไขภายหลังได้ <b class="dl-text">ไม่เกินวันที่ 6 ม.ค. 70</b></div>
-      <div class="st"><div class="n"><span>4</span>เรียนออนไลน์</div>เปิดเมนู "หลักสูตรแนะนำ" เพื่อดูคอร์สที่ตรงกับทักษะของคุณ</div>
+      <div class="st"><div class="n"><span>4</span>อบรมตามแผน IDP</div>เปิดเมนู "หลักสูตรแนะนำ" เพื่อดูหลักสูตรที่ตรงกับทักษะของคุณ (ไม่บังคับ)</div>
     </div>
     <p class="hint">หน้า "หลักสูตรแนะนำ" และ "แดชบอร์ด" จะปลดล็อกเมื่อคุณเลือกทักษะเรียบร้อยแล้ว ผู้ดูแลระบบแตะ "ผู้ดูแลระบบ (Admin)" แล้วกรอกรหัสผ่านได้เลย</p>
   </div>
@@ -1439,8 +1445,6 @@
     $('cb-text').textContent = 'ขอบคุณคุณ' + name + ' ที่ช่วยตอบแบบสำรวจ';
     var sk = $('cb-skills'); clear(sk);
     (res.skills || []).forEach(function (l, i) { sk.appendChild(el('span', i === 0 ? 'must' : '', splitEn(l)[0])); });
-    var ev = $('cb-evidence');
-    if (res.evidenceUrl && /^https:\/\//.test(res.evidenceUrl)) { ev.href = res.evidenceUrl; ev.classList.remove('hidden'); } else ev.classList.add('hidden');
     $('cb-form').lastChild.textContent = 'แบบฟอร์มบันทึกความรู้';
     $('celebrate').classList.remove('hidden'); $('cb-close').focus();
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;

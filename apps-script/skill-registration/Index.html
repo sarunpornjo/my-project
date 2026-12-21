@@ -486,7 +486,7 @@
 
   .rn-only { margin-bottom: 18px; }
   .rn-only .rn-warn { margin: 0 !important; padding: 12px 16px !important; font-size: 1rem; }
-  .ask-lead { margin: 0 0 10px; font-size: 1rem; }
+  .ask-lead { margin: 0 0 10px; font-size: 1rem; font-weight: 700; }
   .ask-skills { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
   .ask-sk { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 14px; font-size: 1.02rem; }
   .mp-note.must { color: #be123c; font-weight: 600; }
@@ -1311,11 +1311,14 @@
     var card = el('div', 'card ask-card'), h = el('div', 'card-head'), hi = el('span', 'head-ico'); hi.appendChild(icon('i-list')); h.appendChild(hi);
     var w = el('div'); w.appendChild(el('h2', null, 'แผนพัฒนารายบุคคล (IDP) ปี 2570')); h.appendChild(w); card.appendChild(h);
     var op = state.init.oldPlan;
-    card.appendChild(el('p', 'ask-lead', 'แผน IDP ปี 2570 เดิมของคุณ ได้เลือกทักษะที่ต้องการพัฒนา จำนวน ' + op.length + ' ทักษะ ได้แก่'));
+    card.appendChild(el('p', 'ask-lead', 'ทักษะที่ข้าราชการทุกคนต้องเรียน'));
     var ul = el('div', 'ask-skills'), mand = state.init.mandatory;
     var dg = el('div', 'ask-sk must'); dg.appendChild(el('span', 'mp-n', '1')); dg.appendChild(skillIcon(mand.tab, true));
     var dw = el('div', 'grow'); dw.appendChild(el('b', null, splitEn(mand.label)[0])); dw.appendChild(el('span', 'ask-note', 'หมายเหตุ: ปี 2570 อย. กำหนดให้ข้าราชการทุกคนต้องเรียน')); dg.appendChild(dw);
     var lt = el('span', 'sk-locktag'); lt.appendChild(icon('i-lock')); txt(lt, 'ทักษะบังคับ'); dg.appendChild(lt); ul.appendChild(dg);
+    card.appendChild(ul);
+    card.appendChild(el('p', 'ask-lead', 'แผน IDP ปี 2570 เดิมของคุณ ได้เลือกทักษะที่ต้องการพัฒนา จำนวน ' + op.length + ' ทักษะ ได้แก่'));
+    ul = el('div', 'ask-skills');
     op.forEach(function (o, i) { var s2 = skillItem(o.skill), li = el('div', 'ask-sk'); li.appendChild(el('span', 'mp-n', String(i + 2))); li.appendChild(skillIcon(s2.tab)); li.appendChild(el('b', 'grow', o.title || splitEn(o.skill)[0])); li.appendChild(el('span', 'ask-tag', 'ทักษะเดิม')); ul.appendChild(li); });
     card.appendChild(ul);
     card.appendChild(el('h3', 'ask-q', 'คุณต้องการแก้ไขทักษะ IDP ปี 70 ใหม่หรือไม่?'));

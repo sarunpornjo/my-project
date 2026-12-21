@@ -311,7 +311,7 @@ function skillLabel_(tab) { return SKILL_LABELS[tab] || tab; }
 
 function getCourseData_() {
   const cache = CacheService.getScriptCache();
-  const cached = cache.get('courses_v2');
+  const cached = cache.get('courses_v3');
   if (cached) return JSON.parse(cached);
 
   const ss = SpreadsheetApp.openById(CONFIG.COURSE_SPREADSHEET_ID);
@@ -356,7 +356,7 @@ function getCourseData_() {
     });
   });
   skills.sort(function (a, b) { return (b.mandatory ? 1 : 0) - (a.mandatory ? 1 : 0); });
-  try { cache.put('courses_v2', JSON.stringify(skills), 600); } catch (err) { }
+  try { cache.put('courses_v3', JSON.stringify(skills), 600); } catch (err) { }
   return skills;
 }
 
@@ -433,7 +433,7 @@ function skillGroups_() {
     EXTRA_GROUPS.forEach(function (x) { if (x.after === tab && !placed[x.key]) { placed[x.key] = true; group(x.key, x.label); } });
   }
   data.forEach(function (s) {
-    if (!s.mandatory && !s.other && HIDDEN_GROUPS.indexOf(s.tab) < 0) group(s.tab, s.label, s.categories);
+    if (!s.mandatory && !s.other && HIDDEN_GROUPS.indexOf(s.tab) < 0) group(s.tab, skillLabel_(s.tab), s.categories);
     extrasAfter(s.tab);
   });
   EXTRA_GROUPS.forEach(function (x) { if (!placed[x.key]) { placed[x.key] = true; group(x.key, x.label); } });
@@ -528,7 +528,7 @@ function getKnowledgeInit() {
 
 function getCourses() {
   return getCourseData_().filter(function (s) { return s.total > 0; }).map(function (s) {
-    return { tab: s.tab, label: s.label, mandatory: s.mandatory, total: s.total, categories: s.categories };
+    return { tab: s.tab, label: skillLabel_(s.tab), mandatory: s.mandatory, total: s.total, categories: s.categories };
   });
 }
 
@@ -617,10 +617,10 @@ function setup() {
   Logger.log('ไฟล์ฐานข้อมูล: %s', hrd.getName());
   getRegSheet_();
   const backup = getBackupSheet_();
-  CacheService.getScriptCache().remove('courses_v2');
+  CacheService.getScriptCache().remove('courses_v3');
   const skills = getCourseData_(), staff = getEligibleStaff_();
   Logger.log('พร้อมใช้งาน: ผู้มีสิทธิ์ %s คน, ทักษะ %s รายการ', staff.length, skills.length);
   Logger.log('ไฟล์ Backup (ลงทะเบียนทักษะ + ประวัติการส่ง): %s', backupSS_().getUrl());
 }
 
-function clearCache() { CacheService.getScriptCache().remove('courses_v2'); }
+function clearCache() { CacheService.getScriptCache().remove('courses_v3'); }

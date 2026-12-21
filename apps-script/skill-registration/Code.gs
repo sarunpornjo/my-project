@@ -449,7 +449,7 @@ function skillGroups_() {
     .sort(function (a, b) { return rank(a.g) - rank(b.g) || a.i - b.i; })
     .map(function (x) { return x.g; });
 }
-const GROUP_FIRST = ['การตรวจราชการ', 'ยุทธ-แผน-นโยบาย-คก-ตชว', 'งาน คบส.'];
+const GROUP_FIRST = ['การตรวจราชการ', 'งาน คบส.', 'ยุทธ-แผน-นโยบาย-คก-ตชว'];
 
 /** ชื่อทักษะเดิมที่ถูกรวม/เปลี่ยนชื่อ → ชื่อใหม่ (ข้อมูลที่ลงทะเบียนไว้แล้วจะนับเป็นทักษะใหม่อัตโนมัติ) */
 function skillAliases_() {

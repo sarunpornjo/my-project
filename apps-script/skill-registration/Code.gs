@@ -637,8 +637,11 @@ function getDashboard() {
       counts[key] = (counts[key] || 0) + 1;
     });
   });
-  const popular = Object.keys(counts).map(function (k) { return { skill: k, count: counts[k] }; })
-    .sort(function (a, b) { return b.count - a.count; });
+  // ทักษะดิจิทัลเป็นทักษะบังคับ → นับเป็นข้าราชการทุกคน และขึ้นอันดับแรกเสมอ
+  const mandLabel = skillLabel_(CONFIG.MANDATORY_TAB);
+  delete counts[mandLabel];
+  const popular = [{ skill: mandLabel, count: total, mandatory: true }].concat(Object.keys(counts).map(function (k) { return { skill: k, count: counts[k] }; })
+    .sort(function (a, b) { return b.count - a.count; }));
   return { total: total, done: done, groups: list, popular: popular, updated: Utilities.formatDate(new Date(), 'Asia/Bangkok', 'd/M/yyyy HH:mm') };
 }
 

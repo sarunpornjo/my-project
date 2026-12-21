@@ -1129,7 +1129,7 @@
   }
 
   function skillRow(key, label, desc) {
-    var on = state.selected.indexOf(key) >= 0, b = el('button', 'sk'); b.type = 'button';
+    var on = state.selected.indexOf(key) >= 0, b = el('button', 'sk'); b.type = 'button'; b.setAttribute('data-anchor', 's:' + key);
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
     if (!on && state.selected.length >= state.init.max) b.disabled = true;
     var ck = el('span', 'ck'); ck.appendChild(icon('i-check')); b.appendChild(ck);
@@ -1146,12 +1146,15 @@
   }
 
   function renderSkills() {
-    var list = $('skill-list'); clear(list);
+    // เก็บตำแหน่งเลื่อนหน้าไว้ ไม่ให้เด้งขึ้นบนสุดตอนกดเปิดหมวด/เลือกทักษะ
+    var list = $('skill-list'), keepY = window.scrollY || window.pageYOffset || 0;
+    var ae = document.activeElement, anchor = ae && list.contains(ae) ? ae.getAttribute('data-anchor') : null, anchorTop = anchor ? ae.getBoundingClientRect().top : 0;
+    list.style.minHeight = list.offsetHeight + 'px'; clear(list);
     function groupCard(tab, label, hint, items, cls, fixed) {
       var pc = items.filter(function (k) { return state.selected.indexOf(k) >= 0; }).length;
       var open = fixed || !!state.openGroups[tab];
       var c = el('div', 'sg' + (pc ? ' has-pick' : '') + (cls ? ' ' + cls : '') + (open ? '' : ' closed')), h = el('button', 'sg-head');
-      h.type = 'button'; h.setAttribute('aria-expanded', open ? 'true' : 'false');
+      h.type = 'button'; h.setAttribute('aria-expanded', open ? 'true' : 'false'); h.setAttribute('data-anchor', 'g:' + tab);
       if (fixed) h.classList.add('fixed'); else h.addEventListener('click', function () { state.openGroups[tab] = !state.openGroups[tab]; renderSkills(); });
       var tn = toneFor(tab, fixed), dk = shade(tn[1], .18); h.style.background = dk; h.style.borderBottomColor = dk; c.style.borderColor = dk;
       h.appendChild(skillIcon(tab, fixed)); var lp = splitEn(label), w = el('div', 'sg-titles');
@@ -1181,6 +1184,17 @@
       var inp = el('input', 'plain'); inp.type = 'text'; inp.id = 'other-input'; inp.maxLength = 200;
       inp.placeholder = 'พิมพ์ชื่อทักษะที่อยากพัฒนาเพิ่มเติม...'; inp.value = state.otherText;
       inp.addEventListener('input', function () { state.otherText = inp.value; updateBar(); }); oc.rows.appendChild(inp);
+    }
+    list.style.minHeight = '';
+    if (Math.abs((window.scrollY || 0) - keepY) > 1) window.scrollTo({ top: keepY, behavior: 'instant' });
+    // ให้ปุ่มที่เพิ่งกดอยู่ตำแหน่งเดิมบนจอ และคงโฟกัสไว้ที่ปุ่มนั้น
+    if (anchor) {
+      var na = list.querySelector('[data-anchor="' + anchor.replace(/"/g, '\\"') + '"]');
+      if (na) {
+        var d = na.getBoundingClientRect().top - anchorTop;
+        if (Math.abs(d) > 1) window.scrollTo({ top: (window.scrollY || 0) + d, behavior: 'instant' });
+        try { na.focus({ preventScroll: true }); } catch (e) { }
+      }
     }
   }
 
@@ -1883,12 +1897,12 @@
 
     if (d.popular && d.popular.length) {
       var pc = el('div', 'card fade'); pc.appendChild(cardHead('i-star', 'ทักษะยอดนิยมที่มีผู้เลือก', 'จัดอันดับตามจำนวนบุคลากรที่เลือกพัฒนา'));
-      var maxC = d.popular[0].count, idx = state.init ? skillIndex() : {}, pgrid = el('div', 'pop-grid');
+      var maxC = Math.max(1, d.popular[0].count), idx = state.init ? skillIndex() : {}, pgrid = el('div', 'pop-grid');
       d.popular.forEach(function (p) {
         var r = el('div', 'hbar'), gl = el('span', 'gl'), si = idx[p.skill];
         gl.appendChild(skillIcon(si ? si.tab : 'อื่นๆ', si && si.mandatory)); gl.appendChild(el('span', null, splitEn(p.skill)[0])); r.appendChild(gl);
         var tr = el('div', 'track'), f = el('div', 'fill'); f.style.width = (p.count / maxC * 100) + '%'; tr.appendChild(f); r.appendChild(tr);
-        attachTip(f, p.skill + ': ' + p.count + ' คน'); r.appendChild(el('b', null, p.count + ' คน')); pgrid.appendChild(r);
+        attachTip(f, p.skill + ': ' + p.count + ' คน' + (p.mandatory ? ' (ทักษะบังคับ ข้าราชการทุกคน)' : '')); r.appendChild(el('b', null, p.count + ' คน')); pgrid.appendChild(r);
       });
       pc.appendChild(pgrid); body.appendChild(pc);
     }

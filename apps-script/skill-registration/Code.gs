@@ -177,9 +177,9 @@ const SUBSKILL_LABELS = {
 
 // แผน IDP ปี 2570 เดิม: ถามทุกคน (ยกเว้นเจ้าหน้าที่ใหม่) ว่าจะพัฒนาทักษะเดิมต่อหรือไม่
 const OLD_PLAN = [
-  { skill: 'ทักษะการบริหารโครงการ (Project Management)',
+  { skill: 'ทักษะการบริหารโครงการ (Project Management)', title: 'ทักษะการบริหารโครงการ',
     course: { name: 'การบริหารโครงการ', provider: 'สำนักงาน ก.พ.', duration: '1 ชั่วโมง', link: 'https://learningportal.ocsc.go.th/learningspace/courses/1047' } },
-  { skill: 'ทักษะการทำงานเป็นทีม (Teamwork)',
+  { skill: 'ทักษะการทำงานเป็นทีม (Teamwork)', title: 'ทักษะการเป็นสมาชิกทีมที่ดี',
     course: { name: 'การเป็นสมาชิกทีมที่ดี', provider: 'สำนักงาน ก.พ.', duration: '4 ชั่วโมง', link: 'https://learningportal.ocsc.go.th/learningspace/courses/1074' } },
 ];
 // เจ้าหน้าที่ใหม่ (ไม่มีแผนเดิม) → ไม่ถาม ให้เลือกทักษะใหม่เลย · ใส่ชื่อ (หรือส่วนต้นของชื่อ)
@@ -194,8 +194,10 @@ const REG_EXTRA = ['หลักสูตรที่เลือก', 'ข้�
 const BACKUP_HEADERS = ['เวลาที่ส่ง', 'ชื่อ - สกุล', 'ตำแหน่ง', 'กลุ่ม/ฝ่าย',
   'ทักษะที่ 1', 'ทักษะที่ 2', 'ทักษะที่ 3', 'ทักษะที่ 4', 'ทักษะที่ 5',
   'จำนวนทักษะ', 'ประเภท', 'หลักสูตรที่เลือก'];
-const FOLLOW_SHEET = 'ติดตามผล IDP 70';
-const FOLLOW_HEADERS = ['ชื่อ - สกุล', 'กลุ่ม/ฝ่าย', 'ทักษะ', 'หลักสูตร', 'อบรมแล้ว', 'บันทึกล่าสุด'];
+// ผลการอบรม IDP ปี 70: 1 แถวต่อ 1 คน (ข้าราชการทุกคน) · ค่าเริ่มต้น "ไม่ผ่าน" · แอดมินกดเปลี่ยนในระบบหรือแก้ในชีทได้
+const FOLLOW_SHEET = 'ผลการอบรม IDP 70';
+const FOLLOW_HEADERS = ['ชื่อ - สกุล', 'ตำแหน่ง', 'กลุ่ม/ฝ่าย', 'ทักษะที่เลือก', 'หลักสูตร', 'ผลการอบรม', 'บันทึกล่าสุด'];
+const PASS = 'ผ่าน', FAIL = 'ไม่ผ่าน';
 
 function hrdSS_() { return SpreadsheetApp.openById(CONFIG.HRD_SPREADSHEET_ID); }
 
@@ -565,7 +567,7 @@ function getAdminLinks(pin) {
     register: [regLink, staffLink, backupLink],
     courses: [courseLink],
     dashboard: [regLink, staffLink, backupLink],
-    follow: [{ label: 'ชีทติดตามผล IDP 70', url: link(backupSS_(), getFollowSheet_()) }, regLink],
+    follow: [{ label: 'ชีทผลการอบรม IDP 70', url: link(backupSS_(), getFollowSheet_()) }, regLink],
     knowledge: knowledgeLinks_(),
   };
 }
@@ -793,7 +795,7 @@ function writePlan_(person, items, source) {
   return { ok: true, name: person.name, skills: items.map(function (it) { return it.skill; }), plan: items, source: source, type: type };
 }
 
-/* ===== ติดตามผล IDP ปี 70 (เฉพาะผู้ดูแล) · สถานะเก็บในแท็บ "ติดตามผล IDP 70" ของไฟล์ Backup ===== */
+/* ===== ติดตามผล IDP ปี 70 (เฉพาะผู้ดูแล) · แท็บ "ผลการอบรม IDP 70" ในไฟล์ Backup ===== */
 function getFollowSheet_() {
   const ss = backupSS_();
   let sh = ss.getSheetByName(FOLLOW_SHEET);
@@ -804,63 +806,60 @@ function getFollowSheet_() {
   }
   return sh;
 }
-function followRows_(sh) {
-  const map = {}, last = sh.getLastRow();
-  if (last < 2) return map;
-  sh.getRange(2, 1, last - 1, FOLLOW_HEADERS.length).getDisplayValues().forEach(function (r, i) {
-    const k = String(r[0]).trim() + '|' + String(r[2]).trim();
-    map[k] = { row: i + 2, done: /^(true|ใช่|✓|1|อบรมแล้ว)$/i.test(String(r[4]).trim()), time: r[5] };
-  });
-  return map;
-}
-function getFollowup(pin) {
-  if (!verifyAdmin(pin)) throw new Error('หน้านี้สำหรับผู้ดูแลระบบเท่านั้น');
-  const staff = getEligibleStaff_(), regs = getRegistrations_(), sh = getFollowSheet_();
+/** จัดชีทให้มีข้าราชการครบทุกคน (เรียงตามรายชื่อ) อัปเดตทักษะ/หลักสูตรล่าสุด และคงผลการอบรมเดิมไว้ */
+function syncFollow_() {
+  const staff = getEligibleStaff_(), regs = getRegistrations_(), sh = getFollowSheet_(), W = FOLLOW_HEADERS.length;
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
-  let people;
   try {
-    const map = followRows_(sh), add = [];
-    people = staff.map(function (p) {
-      const r = regs[p.name];
-      const base = { name: p.name, group: p.group, position: p.position, registered: !!r, skills: [] };
-      if (!r) return base;
-      const items = r.plan || r.skills.map(function (s) { return { skill: s, courses: [] }; });
-      base.skills = items.map(function (it) {
-        const m = map[p.name + '|' + it.skill], names = (it.courses || []).map(function (c) { return c.name; });
-        if (!m) { add.push([p.name, p.group, it.skill, names.join(', '), false, '']); }
-        return { skill: it.skill, courses: names, done: m ? m.done : false };
-      });
-      return base;
+    const last = sh.getLastRow(), old = {}, oldOrder = [];
+    if (last > 1) sh.getRange(2, 1, last - 1, W).getDisplayValues().forEach(function (r) {
+      const n = String(r[0]).trim(); if (!n) return; old[n] = r; oldOrder.push(n);
     });
-    if (add.length) {
-      const start = sh.getLastRow() + 1;
-      sh.getRange(start, 1, add.length, FOLLOW_HEADERS.length).setValues(add);
-      sh.getRange(start, 5, add.length, 1).insertCheckboxes();
+    const seen = {}, rows = [], people = [];
+    staff.forEach(function (p) {
+      seen[p.name] = true;
+      const r = regs[p.name], items = r ? (r.plan || r.skills.map(function (x) { return { skill: x, courses: [] }; })) : [];
+      const o = old[p.name], pass = o && String(o[5]).trim() === PASS;
+      rows.push([p.name, p.position, p.group,
+        items.map(function (it) { return thaiOf_(it.skill); }).join('\n'),
+        items.map(function (it) { return (it.courses || []).map(function (c) { return c.name; }).join(', '); }).join('\n'),
+        pass ? PASS : FAIL, o ? o[6] : '']);
+      people.push({ name: p.name, position: p.position, group: p.group, registered: !!r, pass: pass,
+        skills: items.map(function (it) { return { skill: it.skill, courses: (it.courses || []).map(function (c) { return c.name; }) }; }) });
+    });
+    oldOrder.forEach(function (n) { if (!seen[n]) rows.push(old[n]); }); // คนที่ไม่อยู่ในรายชื่อแล้ว เก็บไว้ท้ายตาราง
+    if (rows.length) {
+      sh.getRange(2, 1, rows.length, W).setValues(rows);
+      try {
+        const rule = SpreadsheetApp.newDataValidation().requireValueInList([PASS, FAIL], true).build();
+        sh.getRange(2, 6, rows.length, 1).setDataValidation(rule);
+      } catch (err) { }
     }
+    return people;
   } finally {
     lock.releaseLock();
   }
-  return { people: people, updated: Utilities.formatDate(new Date(), 'Asia/Bangkok', 'd/M/yyyy HH:mm') };
 }
-function setTrained(pin, name, skill, done) {
+function getFollowup(pin) {
+  if (!verifyAdmin(pin)) throw new Error('หน้านี้สำหรับผู้ดูแลระบบเท่านั้น');
+  return { people: syncFollow_(), updated: Utilities.formatDate(new Date(), 'Asia/Bangkok', 'd/M/yyyy HH:mm') };
+}
+function setTrained(pin, name, pass) {
   if (!verifyAdmin(pin)) throw new Error('หน้านี้สำหรับผู้ดูแลระบบเท่านั้น');
   const person = eligiblePerson_(name), sh = getFollowSheet_();
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    const now = Utilities.formatDate(new Date(), 'Asia/Bangkok', 'd/M/yyyy HH:mm');
-    const m = followRows_(sh)[person.name + '|' + skill];
-    if (m) sh.getRange(m.row, 5, 1, 2).setValues([[!!done, now]]);
-    else {
-      const row = sh.getLastRow() + 1;
-      sh.getRange(row, 1, 1, FOLLOW_HEADERS.length).setValues([[person.name, person.group, skill, '', !!done, now]]);
-      sh.getRange(row, 5).insertCheckboxes();
-    }
+    const now = Utilities.formatDate(new Date(), 'Asia/Bangkok', 'd/M/yyyy HH:mm'), last = sh.getLastRow();
+    let row = 0;
+    if (last > 1) sh.getRange(2, 1, last - 1, 1).getDisplayValues().forEach(function (r, i) { if (!row && String(r[0]).trim() === person.name) row = i + 2; });
+    if (!row) { row = Math.max(last, 1) + 1; sh.getRange(row, 1, 1, 3).setValues([[person.name, person.position, person.group]]); }
+    sh.getRange(row, 6, 1, 2).setValues([[pass ? PASS : FAIL, now]]);
   } finally {
     lock.releaseLock();
   }
-  return { name: person.name, skill: skill, done: !!done };
+  return { name: person.name, pass: !!pass };
 }
 
 function setup() {
@@ -868,6 +867,7 @@ function setup() {
   Logger.log('ไฟล์ฐานข้อมูล: %s', hrd.getName());
   getRegSheet_();
   const backup = getBackupSheet_();
+  syncFollow_();
   CacheService.getScriptCache().remove('courses_v4');
   const skills = getCourseData_(), staff = getEligibleStaff_();
   Logger.log('พร้อมใช้งาน: ผู้มีสิทธิ์ %s คน, ทักษะ %s รายการ', staff.length, skills.length);

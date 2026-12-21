@@ -413,6 +413,7 @@
   @keyframes fade { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
 
   /* Knowledge form */
+  .sk-groups.locked { pointer-events: none; opacity: .75; }
   .kf-wrap { max-width: none; }
   .kf-prog { display: flex; align-items: center; gap: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 18px; margin-bottom: 20px; box-shadow: var(--shadow-sm); font-size: .9rem; color: var(--text-2); font-weight: 600; flex-wrap: wrap; }
   .kf-prog .track { flex: 1; min-width: 160px; height: 8px; border-radius: 99px; background: var(--surface-subtle); overflow: hidden; }
@@ -685,7 +686,7 @@
     <div class="flow">
       <div class="st"><div class="n"><span>1</span>เลือกชื่อ</div>พิมพ์ค้นหาชื่อ หรือแตะกลุ่ม/ฝ่ายแล้วแตะชื่อของคุณ</div>
       <div class="st"><div class="n"><span>2</span>เลือกทักษะ</div>ทักษะดิจิทัลถูกเลือกให้อัตโนมัติ แตะเลือกเพิ่มอย่างน้อย 1 ทักษะ (รวมไม่เกิน 5)</div>
-      <div class="st"><div class="n"><span>3</span>ยืนยัน</div>ตรวจทานรายการแล้วกด "ยืนยันและส่งข้อมูล" สามารถกลับมาแก้ไขภายหลังได้</div>
+      <div class="st"><div class="n"><span>3</span>ยืนยัน</div>ตรวจทานรายการแล้วกด "ยืนยันและส่งข้อมูล" สามารถกลับมาแก้ไขภายหลังได้ <b class="dl-text">ไม่เกินวันที่ 6 ม.ค. 70</b></div>
       <div class="st"><div class="n"><span>4</span>เรียนออนไลน์</div>เปิดเมนู "หลักสูตรแนะนำ" เพื่อดูคอร์สที่ตรงกับทักษะของคุณ</div>
     </div>
     <p class="hint">หน้า "หลักสูตรแนะนำ" และ "แดชบอร์ด" จะปลดล็อกเมื่อคุณเลือกทักษะเรียบร้อยแล้ว ผู้ดูแลระบบแตะ "ผู้ดูแลระบบ (Admin)" แล้วกรอกรหัสผ่านได้เลย</p>
@@ -1009,6 +1010,7 @@
     loading($('reg-picker'), 'กำลังโหลดรายชื่อบุคลากร…');
     call('getInitData', [], function (data) {
       state.init = data; state.idx = null;
+      document.querySelectorAll('.dl-text').forEach(function (d) { d.textContent = data.editDeadline ? 'ไม่เกินวันที่ ' + data.editDeadline : ''; });
       var s = stored(); if (isRegistered(s)) state.me = s;
       try {
         if (sessionStorage.getItem(ADMIN_STORE) === '1') state.admin = true;
@@ -1050,7 +1052,13 @@
       else if (idx[s] && state.selected.indexOf(s) < 0) state.selected.push(s);
     });
     personStrip(p); var pn = $('prev-note'); clear(pn);
-    if (prev) { var n = el('div', 'notice'); n.appendChild(icon('i-info')); n.appendChild(el('span', null, 'คุณเคยลงทะเบียนเลือกทักษะไว้แล้ว ระบบดึงรายการเดิมมาให้ สามารถปรับแก้แล้วกดยืนยันเพื่อบันทึกใหม่ได้')); pn.appendChild(n); }
+    var locked = !!prev && state.init.editOpen === false;
+    $('skill-list').classList.toggle('locked', locked); $('action-bar').classList.toggle('hidden', locked);
+    if (locked) {
+      var ln = el('div', 'error'); ln.appendChild(icon('i-lock'));
+      ln.appendChild(el('span', null, 'หมดเวลาแก้ไขแล้ว (แก้ไขได้ถึงวันที่ ' + state.init.editDeadline + ') ด้านล่างคือทักษะที่คุณลงทะเบียนไว้ หากต้องการแก้ไข กรุณาติดต่อทีม HRD'));
+      pn.appendChild(ln);
+    } else if (prev) { var n = el('div', 'notice'); n.appendChild(icon('i-info')); n.appendChild(el('span', null, 'คุณเคยลงทะเบียนเลือกทักษะไว้แล้ว ระบบดึงรายการเดิมมาให้ สามารถปรับแก้แล้วกดยืนยันเพื่อบันทึกใหม่ได้' + (state.init.editDeadline ? ' (แก้ไขได้ถึงวันที่ ' + state.init.editDeadline + ')' : ''))); pn.appendChild(n); }
     showStep(2); renderSkills(); updateBar();
   }
 

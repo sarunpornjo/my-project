@@ -15,6 +15,8 @@ const CONFIG = {
   OTHER_TAB: 'อื่นๆ',
   OTHER_LABEL: 'อื่นๆ',
   MAX_SKILLS: 5,
+  // วันสุดท้ายที่แก้ไขทักษะที่ลงทะเบียนไว้ได้ (ปี ค.ศ.-เดือน-วัน · นับถึง 23:59 น. ของวันนั้น) · เว้นว่าง = แก้ไขได้ตลอด
+  EDIT_DEADLINE: '2027-01-06',
   MIN_SKILLS: 2,
   ACTIVE_STATUS: 'ยังปฏิบัติงานอยู่',
   EXCLUDE_POSITION_WORDS: ['นักวิเคราะห์', 'ลูกจ้าง', 'พนักงานราชการ'],
@@ -376,6 +378,7 @@ function getInitData() {
     staff: staff, mandatory: { label: skillLabel_(CONFIG.MANDATORY_TAB), tab: CONFIG.MANDATORY_TAB },
     groups: skillGroups_(), registered: registered, max: CONFIG.MAX_SKILLS, otherLabel: CONFIG.OTHER_LABEL,
     hasAdmin: true, adminPin: !!CONFIG.ADMIN_PIN,
+    editDeadline: editDeadlineText_(), editOpen: editOpen_(),
   };
 }
 
@@ -461,6 +464,17 @@ function getDashboard() {
   return { total: total, done: done, groups: list, popular: popular, updated: Utilities.formatDate(new Date(), 'Asia/Bangkok', 'd/M/yyyy HH:mm') };
 }
 
+function editOpen_() {
+  if (!CONFIG.EDIT_DEADLINE) return true;
+  return new Date().getTime() <= new Date(CONFIG.EDIT_DEADLINE + 'T23:59:59+07:00').getTime();
+}
+function editDeadlineText_() {
+  if (!CONFIG.EDIT_DEADLINE) return '';
+  const p = CONFIG.EDIT_DEADLINE.split('-').map(Number);
+  const m = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+  return p[2] + ' ' + m[p[1] - 1] + ' ' + String(p[0] + 543).slice(-2);
+}
+
 function submitRegistration(name, skills, otherText) {
   name = String(name || '').trim();
   const person = getEligibleStaff_().filter(function (p) { return p.name === name; })[0];
@@ -484,6 +498,7 @@ function submitRegistration(name, skills, otherText) {
     const now = Utilities.formatDate(new Date(), 'Asia/Bangkok', 'd/M/yyyy HH:mm:ss');
     const padded = final.concat(['', '', '', '', '']).slice(0, 5);
     const sh = getRegSheet_(), existing = getRegistrations_()[name];
+    if (existing && !editOpen_()) throw new Error('หมดเวลาแก้ไขแล้ว (แก้ไขได้ถึงวันที่ ' + editDeadlineText_() + ') หากต้องการแก้ไข กรุณาติดต่อทีม HRD');
     if (existing) {
       const firstTime = sh.getRange(existing.row, 1).getDisplayValue();
       sh.getRange(existing.row, 1, 1, REG_HEADERS.length).setValues([[firstTime, name, person.position, person.group].concat(padded, [final.length, now])]);

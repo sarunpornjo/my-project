@@ -234,7 +234,7 @@ function groupRank_(g) {
 }
 function levelRank_(position) {
   const p = String(position || '');
-  const order = ['ชำนาญการพิเศษ', 'ชำนาญการ', 'ปฏิบัติการ', 'ชำนาญงาน', 'ปฏิบัติงาน'];
+  const order = ['ชำนาญการพิเศษ', 'ชำนาญการ', 'ปฏิบัติการ', 'อาวุโส', 'ชำนาญงาน', 'ปฏิบัติงาน'];
   for (let i = 0; i < order.length; i++) if (p.indexOf(order[i]) >= 0) return i + 1;
   return 9;
 }

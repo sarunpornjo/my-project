@@ -444,6 +444,14 @@
   .cp-row:hover { border-color: var(--line-strong); }
   .cp-row.on { border-color: var(--primary); background: #eff6ff; }
   .cp-row input[type=checkbox], .cp-row input[type=radio] { width: 20px; height: 20px; flex: none; accent-color: var(--primary); }
+  .cp-q { padding: 4px 2px 6px; }
+  .cp-q > b { display: block; font-size: 1.05rem; }
+  .cp-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .cp-chip { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 9px 16px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; font: inherit; font-weight: 700; color: var(--text); cursor: pointer; }
+  .cp-chip small { font-weight: 500; color: var(--muted); font-size: .8rem; }
+  .cp-chip:hover { border-color: var(--line-strong); }
+  .cp-chip.on { border-color: var(--primary); background: #eff6ff; color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+  .cp-other { display: flex; flex-direction: column; gap: 8px; }
   .cp-row.other.on { border-color: #d97706; background: #fffbeb; }
   .cp-t { flex: 1; min-width: 0; }
   .cp-t b { display: block; font-weight: 600; }
@@ -507,7 +515,10 @@
   .me-plan .cl .grow b { display: inline; }
   .me-plan .cl-m { display: inline; }
   .me-plan .mp-note { font-size: .85rem; }
-  .me-steps .card-head { margin-bottom: 8px; }
+  .me-todo { margin: 0 0 14px; }
+  .me-todo svg.i:last-child { transition: transform .2s; }
+  .me-todo.on svg.i:last-child { transform: rotate(180deg); }
+  .me-steps .card-head { display: none; }
   .me-steps .cb-steps { grid-template-columns: repeat(4, 1fr); }
   .me-steps .cb-steps li { padding: 8px 10px; font-size: .8rem; line-height: 1.45; }
   #v-me .person-strip { padding: 10px 16px; margin-bottom: 14px; }
@@ -1368,7 +1379,7 @@
       tw.appendChild(el('span', 'me-sub' + (isMand ? ' must' : (!courses.length ? ' warn' : '')), sub)); hb.appendChild(tw);
       if (isMand) { var lt2 = el('span', 'sk-locktag'); lt2.appendChild(icon('i-lock')); txt(lt2, 'ทักษะบังคับ'); hb.appendChild(lt2); }
       var more = el('span', 'me-more'); txt(more, open ? 'ซ่อน' : 'ดูหลักสูตร' + (courses.length ? ' (' + courses.length + ')' : '')); more.appendChild(icon('i-down')); hb.appendChild(more);
-      hb.addEventListener('click', function () { var o = {}; if (!state.meOpen[key]) o[key] = true; state.meOpen = o; renderMe(); });
+      hb.addEventListener('click', function () { state.meOpen[key] = !state.meOpen[key]; renderMe(); });
       row.appendChild(hb);
       if (open) {
         var body = el('div', 'me-rb');
@@ -1380,7 +1391,11 @@
       list.appendChild(row);
     });
     card.appendChild(list); box.appendChild(card);
-    var st = stepsCard(); st.classList.add('me-steps'); box.appendChild(st);
+    var sb = el('button', 'btn light me-todo' + (state.meSteps ? ' on' : '')); sb.type = 'button'; sb.setAttribute('aria-expanded', state.meSteps ? 'true' : 'false');
+    sb.appendChild(icon('i-list')); txt(sb, 'สิ่งที่ต้องดำเนินการ'); sb.appendChild(icon('i-down'));
+    sb.addEventListener('click', function () { state.meSteps = !state.meSteps; renderMe(); if (state.meSteps) { var t = $('v-me').querySelector('.me-steps'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } });
+    box.appendChild(sb);
+    if (state.meSteps) { var st = stepsCard(); st.classList.add('me-steps'); box.appendChild(st); }
   }
   function onSaved(res) {
     state.init.registered[res.name] = res.skills; state.init.plans[res.name] = res.plan; state.dash = null; state.follow = null;
@@ -1433,6 +1448,8 @@
     if (on) wrap.appendChild(coursePicker(key));
     return wrap;
   }
+  var CAT_TH = { 'AI': 'ปัญญาประดิษฐ์ (AI)', 'PDPA': 'การคุ้มครองข้อมูลส่วนบุคคล (PDPA)', 'Cyber Security': 'ความปลอดภัยไซเบอร์ (Cyber Security)', 'Digital Literacy': 'ความรู้ดิจิทัลพื้นฐาน (Digital Literacy)', 'Canva': 'ออกแบบสื่อด้วย Canva', 'เครื่องมือ': 'โปรแกรมสำนักงาน (Office / Google)', 'Data Driven': 'การใช้ข้อมูลขับเคลื่อนองค์กร (Data Driven)', 'IT': 'เทคโนโลยีสารสนเทศ (IT)', 'Python': 'การเขียนโปรแกรม Python', 'Digital Transformation': 'การเปลี่ยนผ่านสู่ดิจิทัล (Digital Transformation)' };
+  function catLabel(c) { return CAT_TH[c] || c; }
   function coursePicker(label) {
     var box = el('div', 'cp'), list = coursesFor(label), grp = 'cp_' + Math.random().toString(36).slice(2);
     var sel = state.courseSel[label] || (state.courseSel[label] = []);
@@ -1441,7 +1458,29 @@
     var hd = el('div', 'cp-h'); box.appendChild(hd);
     function head() { clear(hd); var ok = hasCourse(label); hd.className = 'cp-h' + (ok ? ' ok' : ' need'); hd.appendChild(icon(ok ? 'i-check' : 'i-book')); txt(hd, ok ? 'เลือกหลักสูตรแล้ว (เปลี่ยนได้ เลือกได้ 1 หลักสูตร)' : 'เลือกหลักสูตรที่จะอบรม 1 หลักสูตร'); }
     head();
-    var rows = [];
+    var rows = [], cats = [], isMand = label === state.init.mandatory.label;
+    list.forEach(function (c) { if (c.cat && cats.indexOf(c.cat) < 0) cats.push(c.cat); });
+    var useCat = isMand && cats.length > 1, catSel = null, chipBtns = [];
+    if (useCat) {
+      state.courseCat = state.courseCat || {};
+      var cur = list.filter(function (c) { return c.name === sel[0]; })[0];
+      catSel = state.courseCat[label] || (cur ? cur.cat : null);
+      var q = el('div', 'cp-q'); q.appendChild(el('b', null, 'ต้องการอบรมด้านไหน?'));
+      q.appendChild(el('span', 'cp-m', 'เลือกด้านที่สนใจก่อน แล้วระบบจะแสดงหลักสูตรของด้านนั้นให้เลือก 1 หลักสูตร'));
+      var chips = el('div', 'cp-chips');
+      cats.forEach(function (ct) {
+        var n = list.filter(function (c) { return c.cat === ct; }).length;
+        var bt = el('button', 'cp-chip' + (ct === catSel ? ' on' : '')); bt.type = 'button';
+        bt.appendChild(el('span', null, catLabel(ct))); bt.appendChild(el('small', null, n + ' หลักสูตร'));
+        bt.addEventListener('click', function () { catSel = ct; state.courseCat[label] = ct; chipBtns.forEach(function (x) { x.b.classList.toggle('on', x.c === ct); });
+          var sc = list.filter(function (c) { return c.name === sel[0]; })[0]; if (sc && sc.cat !== ct) { sel.length = 0; rows.forEach(function (x) { if (x.cat !== undefined) x.rb.checked = false; }); sync(); }
+          filt(); });
+        chipBtns.push({ b: bt, c: ct }); chips.appendChild(bt);
+      });
+      q.appendChild(chips); box.appendChild(q);
+    }
+    function filt() { rows.forEach(function (x) { if (x.cat !== undefined) x.r.classList.toggle('hidden', useCat && x.cat !== catSel); }); if (otherWrap) otherWrap.classList.toggle('hidden', useCat && !catSel); }
+    var otherWrap = null;
     function sync() { rows.forEach(function (x) { x.r.classList.toggle('on', x.rb.checked); }); inp.classList.toggle('hidden', !ocb.checked); head(); updateBar(); }
     list.forEach(function (c) {
       var on = sel[0] === c.name, r = el('label', 'cp-row' + (on ? ' on' : ''));
@@ -1452,16 +1491,17 @@
       r.appendChild(t);
       if (c.link && /^https:\/\//.test(c.link)) { var a = el('a', 'cp-link'); a.href = c.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; txt(a, 'ดูหลักสูตร'); a.appendChild(icon('i-ext')); r.appendChild(a); }
       rb.addEventListener('change', function () { if (!rb.checked) return; sel.length = 0; sel.push(c.name); delete state.courseOther[label]; sync(); });
-      rows.push({ r: r, rb: rb });
+      rows.push({ r: r, rb: rb, cat: c.cat || '' });
       box.appendChild(r);
     });
     var hasO = state.courseOther[label] != null, orow = el('label', 'cp-row other' + (hasO ? ' on' : ''));
     var ocb = el('input'); ocb.type = 'radio'; ocb.name = grp; ocb.checked = hasO; orow.appendChild(ocb);
     var ot = el('span', 'cp-t'); ot.appendChild(el('b', null, 'หลักสูตรอื่นๆ')); ot.appendChild(el('span', 'cp-m', 'กรณีไม่มีหลักสูตรที่ต้องการในรายการ ให้พิมพ์ชื่อหลักสูตรหรือหัวข้อที่ต้องการพัฒนา')); orow.appendChild(ot);
     rows.push({ r: orow, rb: ocb });
-    box.appendChild(orow);
+    otherWrap = el('div', 'cp-other'); otherWrap.appendChild(orow); box.appendChild(otherWrap);
     var inp = el('input', 'plain cp-input'); inp.type = 'text'; inp.maxLength = 200; inp.placeholder = 'พิมพ์ชื่อหลักสูตรหรือหัวข้อที่ต้องการพัฒนา...';
-    inp.value = state.courseOther[label] || ''; inp.classList.toggle('hidden', !hasO); box.appendChild(inp);
+    inp.value = state.courseOther[label] || ''; inp.classList.toggle('hidden', !hasO); otherWrap.appendChild(inp);
+    filt();
     ocb.addEventListener('change', function () { if (!ocb.checked) return; sel.length = 0; state.courseOther[label] = inp.value; sync(); inp.focus(); });
     inp.addEventListener('input', function () { state.courseOther[label] = inp.value; head(); updateBar(); });
     return box;

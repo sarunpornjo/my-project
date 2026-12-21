@@ -474,7 +474,7 @@ function skillCourses_() {
   courses.forEach(function (s) { s.categories.forEach(function (c) { byKey[s.tab + '|' + c.name] = c.courses; }); });
   const pick = function (c) { return { name: c.name, link: c.link || '', provider: c.provider || '', duration: c.duration || '', cert: c.cert || '', level: c.level || '' }; };
   const mand = courses.filter(function (s) { return s.mandatory; })[0];
-  out[skillLabel_(CONFIG.MANDATORY_TAB)] = mand ? [].concat.apply([], mand.categories.map(function (c) { return c.courses.map(pick); })) : [];
+  out[skillLabel_(CONFIG.MANDATORY_TAB)] = mand ? [].concat.apply([], mand.categories.map(function (c) { return c.courses.map(function (x) { const o = pick(x); o.cat = c.name; return o; }); })) : [];
   skillGroupDefs_().forEach(function (g) {
     g.items.forEach(function (it) { out[it.label] = (byKey[g.tab + '|' + it.cat] || []).map(pick); });
   });

@@ -271,6 +271,7 @@
   .pill.lv-int { background: #fef9c3; color: #854d0e; border-color: #fde047; }
   .pill.lv-other { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
   .pill.cert { background: var(--sky-soft); color: var(--sky); border-color: var(--sky-border); }
+  .pill.dur { background: var(--purple-soft); color: var(--purple); border-color: var(--purple-border); }
   .pill.end { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
   details { margin-bottom: 12px; border-top: 1px solid var(--line); padding-top: 6px; }
   summary { cursor: pointer; color: var(--primary); font-weight: 600; font-size: .86rem; min-height: 36px; display: flex; align-items: center; gap: 6px; list-style: none; }
@@ -412,7 +413,7 @@
   @keyframes fade { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
 
   /* Knowledge form */
-  .kf-wrap { max-width: 920px; }
+  .kf-wrap { max-width: none; }
   .kf-prog { display: flex; align-items: center; gap: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 18px; margin-bottom: 20px; box-shadow: var(--shadow-sm); font-size: .9rem; color: var(--text-2); font-weight: 600; flex-wrap: wrap; }
   .kf-prog .track { flex: 1; min-width: 160px; height: 8px; border-radius: 99px; background: var(--surface-subtle); overflow: hidden; }
   .kf-prog .track i { display: block; height: 100%; width: 0; background: var(--primary); border-radius: 99px; transition: width .3s var(--ease); }
@@ -433,9 +434,21 @@
   .kf-f .emsg { display: none; color: #be123c; font-size: .82rem; font-weight: 500; margin-top: 6px; }
   .kf-f.err .emsg { display: block; }
   .kf-f select.ctrl { padding-left: 16px; }
-  .kf-date { display: grid; grid-template-columns: 82px 1fr 100px; gap: 8px; }
-  .kf-date select.ctrl { padding-left: 12px; padding-right: 30px; }
-  .kf-date .select-wrap > svg.chev-i { right: 10px; }
+  .kf-dwrap { position: relative; }
+  .kf-dshow { cursor: pointer; caret-color: transparent; }
+  .kf-cal { position: absolute; left: 0; top: calc(100% + 6px); z-index: 30; width: 320px; max-width: calc(100vw - 40px); background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow-lg); padding: 12px; }
+  .kc-head { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; }
+  .kc-head select { flex: 1; min-width: 0; min-height: 36px; border: 1.5px solid var(--line-strong); border-radius: 10px; background: var(--surface); padding: 0 8px; cursor: pointer; }
+  .kc-nav { width: 36px; height: 36px; flex-shrink: 0; display: grid; place-items: center; border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface); cursor: pointer; color: var(--text-2); }
+  .kc-nav:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+  .kc-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+  .kc-wd { text-align: center; font-size: .74rem; font-weight: 600; color: var(--muted); padding: 4px 0; }
+  .kc-d { height: 36px; border: 0; border-radius: 9px; background: none; cursor: pointer; font-size: .88rem; color: var(--text); }
+  .kc-d:hover:not([disabled]) { background: var(--primary-soft); color: var(--primary); }
+  .kc-d.today { box-shadow: inset 0 0 0 1.5px var(--primary-border); font-weight: 700; color: var(--primary); }
+  .kc-d.sel { background: var(--primary); color: #fff; font-weight: 700; }
+  .kc-d[disabled] { color: #cbd5e1; cursor: not-allowed; }
+  .kc-foot { display: flex; justify-content: flex-end; margin-top: 8px; }
   .kf-combo { position: relative; }
   .kf-list { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 30; max-height: 280px; overflow: auto; margin: 0; padding: 6px; list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-lg); }
   .kf-list li { padding: 9px 12px; border-radius: 10px; cursor: pointer; font-size: .92rem; line-height: 1.35; }
@@ -496,6 +509,7 @@
     <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
     <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
@@ -534,7 +548,7 @@
     <button type="button" data-page="register"><svg class="i"><use href="#i-hand"/></svg><span>เลือกทักษะ</span></button>
     <button type="button" data-page="courses"><svg class="i"><use href="#i-book"/></svg><span>หลักสูตรแนะนำ</span><svg class="i lk" data-lock><use href="#i-lock"/></svg></button>
     <button type="button" data-page="dashboard"><svg class="i"><use href="#i-chart"/></svg><span>แดชบอร์ด</span><svg class="i lk" data-lock><use href="#i-lock"/></svg></button>
-    <button type="button" data-page="knowledge"><svg class="i"><use href="#i-file"/></svg><span>บันทึกความรู้</span></button>
+    <button type="button" data-page="knowledge"><svg class="i"><use href="#i-file"/></svg><span>แบบฟอร์มบันทึกความรู้</span></button>
   </nav>
   <div class="spacer"></div>
   <div class="me hidden" id="me-box"></div>
@@ -1176,11 +1190,12 @@
       if (!armed) { armed = true; clr.lastChild.textContent = 'กดอีกครั้งเพื่อยืนยันการล้าง'; setTimeout(function () { armed = false; clr.lastChild.textContent = 'ล้างข้อมูล'; }, 3500); return; }
       armed = false; clr.lastChild.textContent = 'ล้างข้อมูล'; kfReset();
     });
-    document.addEventListener('click', function (e) { if (!e.target.closest('.kf-combo')) kfCloseList(); });
+    document.addEventListener('click', function (e) { if (!e.target.closest('.kf-combo')) kfCloseList(); if (!e.target.closest('.kf-dwrap')) kfCloseCals(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') kfCloseCals(); });
     kfRefresh();
   }
   function kfField(f) {
-    var box = el('div', 'kf-f' + (f.type === 'textarea' ? ' wide' : '')); box.kf = f;
+    var box = el('div', 'kf-f' + (f.type === 'textarea' || f.type === 'text' ? ' wide' : '')); box.kf = f;
     var id = 'kf-' + KF.boxes.length, lab = el('label'); lab.htmlFor = id; txt(lab, f.key); lab.appendChild(el('span', 'req', '*')); lab.appendChild(icon('i-check', 'ok')); box.appendChild(lab);
     if (f.hint) box.appendChild(el('p', 'hint', f.hint));
     if (f.type === 'person') {
@@ -1223,19 +1238,30 @@
         else { ss.sel.value = OTHER; ot.value = v; ot.classList.remove('hidden'); }
       };
     } else if (f.type === 'date') {
-      var row = el('div', 'kf-date'), days = [], yrs = [], y0 = new Date().getFullYear();
-      for (var i = 1; i <= 31; i++) days.push({ value: String(i), label: String(i) });
-      for (var y = y0 + 1; y >= y0 - 4; y--) yrs.push({ value: String(y), label: String(y + 543) });
-      var sd = kfSelect('', days, 'วัน'), sm = kfSelect('', TH_MONTHS.map(function (m, j) { return { value: String(j + 1), label: m }; }), 'เดือน'), sy = kfSelect('', yrs, 'ปี พ.ศ.');
-      sd.sel.id = id; sd.sel.setAttribute('aria-label', f.key + ' วัน'); sm.sel.setAttribute('aria-label', f.key + ' เดือน'); sy.sel.setAttribute('aria-label', f.key + ' ปี');
-      row.appendChild(sd.wrap); row.appendChild(sm.wrap); row.appendChild(sy.wrap); box.appendChild(row);
-      box.focusEl = sd.sel; box.parts = [sd.sel, sm.sel, sy.sel];
-      box.get = function () {
-        if (!sd.sel.value || !sm.sel.value || !sy.sel.value) return '';
-        var dd = +sd.sel.value, mm = +sm.sel.value, yy = +sy.sel.value, dt = new Date(yy, mm - 1, dd);
-        if (dt.getMonth() !== mm - 1) return 'invalid';
-        return yy + '-' + (mm < 10 ? '0' : '') + mm + '-' + (dd < 10 ? '0' : '') + dd;
-      };
+      var dw = el('div', 'kf-dwrap select-wrap'); dw.appendChild(icon('i-calendar', 'lead-i'));
+      var di = el('input', 'kf-dshow'); di.type = 'text'; di.id = id; di.readOnly = true; di.placeholder = 'กดเพื่อเลือกวันที่จากปฏิทิน';
+      di.setAttribute('aria-haspopup', 'dialog'); dw.appendChild(di); dw.appendChild(icon('i-down', 'chev-i'));
+      var cal = el('div', 'kf-cal hidden'); cal.setAttribute('role', 'dialog'); cal.setAttribute('aria-label', 'เลือก' + f.key); dw.appendChild(cal);
+      box.appendChild(dw); box.focusEl = di; box.value = ''; box.cal = cal; box.dshow = di;
+      box.get = function () { return box.value; };
+      box.setDate = function (v) { box.value = v || ''; di.value = v ? kfThaiDate(v) : ''; kfRefresh(); };
+      di.addEventListener('click', function () { if (cal.classList.contains('hidden')) kfOpenCal(box); else kfCloseCals(); });
+      di.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') { e.preventDefault(); kfOpenCal(box); }
+        else if (e.key === 'Escape') kfCloseCals();
+        else if ((e.key === 'Backspace' || e.key === 'Delete') && box.value) { e.preventDefault(); box.setDate(''); }
+      });
+      cal.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var nav = e.target.closest('[data-nav]'), day = e.target.closest('[data-d]');
+        if (nav) { var m = box.calM + (+nav.getAttribute('data-nav')), y = box.calY; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } kfDrawCal(box, y, m); }
+        else if (day && !day.disabled) { box.setDate(day.getAttribute('data-d')); kfCloseCals(); di.focus(); }
+        else if (e.target.closest('[data-today]')) { var t0 = new Date(); box.setDate(kfIso(t0.getFullYear(), t0.getMonth(), t0.getDate())); kfCloseCals(); di.focus(); }
+      });
+      cal.addEventListener('change', function (e) {
+        e.stopPropagation();
+        kfDrawCal(box, +cal.querySelector('.cy').value, +cal.querySelector('.cm').value);
+      });
     } else {
       var t = f.type === 'textarea' ? el('textarea') : el('input', 'plain');
       if (f.type !== 'textarea') t.type = 'text'; else t.rows = 5;
@@ -1244,6 +1270,41 @@
     }
     box.appendChild(el('div', 'emsg'));
     KF.boxes.push(box); return box;
+  }
+  function kfIso(y, m, d) { return y + '-' + (m < 9 ? '0' : '') + (m + 1) + '-' + (d < 10 ? '0' : '') + d; }
+  function kfThaiDate(iso) { var p = iso.split('-'); return +p[2] + ' ' + TH_MONTHS[+p[1] - 1] + ' ' + (+p[0] + 543); }
+  function kfCloseCals() { KF.boxes.forEach(function (b) { if (b.cal) b.cal.classList.add('hidden'); }); }
+  function kfMinDate(box) {
+    var dates = KF.boxes.filter(function (b) { return b.kf.type === 'date'; });
+    return dates.length >= 2 && box === dates[1] ? dates[0].value : '';
+  }
+  function kfOpenCal(box) {
+    kfCloseCals();
+    var base = box.value || kfMinDate(box), d = base ? new Date(base + 'T00:00:00') : new Date();
+    kfDrawCal(box, d.getFullYear(), d.getMonth()); box.cal.classList.remove('hidden');
+  }
+  function kfDrawCal(box, y, m) {
+    box.calY = y; box.calM = m; var cal = box.cal; clear(cal);
+    var head = el('div', 'kc-head');
+    var pv = el('button', 'kc-nav'); pv.type = 'button'; pv.setAttribute('data-nav', '-1'); pv.setAttribute('aria-label', 'เดือนก่อน'); pv.appendChild(icon('i-back')); head.appendChild(pv);
+    var sm = el('select', 'cm'); TH_MONTHS.forEach(function (n, i) { var o = el('option', null, n); o.value = i; if (i === m) o.selected = true; sm.appendChild(o); }); head.appendChild(sm);
+    var sy = el('select', 'cy'), y0 = new Date().getFullYear();
+    for (var yy = Math.max(y, y0 + 1); yy >= Math.min(y, y0 - 6); yy--) { var o = el('option', null, String(yy + 543)); o.value = yy; if (yy === y) o.selected = true; sy.appendChild(o); }
+    head.appendChild(sy);
+    var nx = el('button', 'kc-nav'); nx.type = 'button'; nx.setAttribute('data-nav', '1'); nx.setAttribute('aria-label', 'เดือนถัดไป'); nx.appendChild(icon('i-arrow')); head.appendChild(nx);
+    cal.appendChild(head);
+    var g = el('div', 'kc-grid');
+    ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'].forEach(function (w) { g.appendChild(el('div', 'kc-wd', w)); });
+    var first = new Date(y, m, 1).getDay(), n = new Date(y, m + 1, 0).getDate(), t = new Date(), today = kfIso(t.getFullYear(), t.getMonth(), t.getDate()), min = kfMinDate(box);
+    for (var i = 0; i < first; i++) g.appendChild(el('div'));
+    for (var d = 1; d <= n; d++) {
+      var iso = kfIso(y, m, d), b = el('button', 'kc-d', String(d)); b.type = 'button'; b.setAttribute('data-d', iso);
+      if (iso === today) b.classList.add('today'); if (iso === box.value) b.classList.add('sel');
+      if (min && iso < min) b.disabled = true;
+      g.appendChild(b);
+    }
+    cal.appendChild(g);
+    var ft = el('div', 'kc-foot'), tb = el('button', 'btn-text', 'วันนี้'); tb.type = 'button'; tb.setAttribute('data-today', '1'); ft.appendChild(tb); cal.appendChild(ft);
   }
   function kfBox(key) { return KF.boxes.filter(function (b) { return b.kf.key === key; })[0]; }
   function kfOpenList() {
@@ -1296,12 +1357,11 @@
   function kfCheck(box) {
     var f = box.kf, v = box.get();
     if (f.type === 'select' && box.sel.value === OTHER && !v) return 'กรุณาพิมพ์ระบุในช่อง "อื่นๆ"';
-    if (f.type === 'date' && v === 'invalid') return 'วันที่ไม่ถูกต้อง';
-    if (!v) return f.type === 'select' || f.type === 'date' ? 'กรุณาเลือกให้ครบ' : 'กรุณากรอกช่องนี้';
+        if (!v) return f.type === 'select' ? 'กรุณาเลือกตัวเลือก' : f.type === 'date' ? 'กรุณาเลือกวันที่' : 'กรุณากรอกช่องนี้';
     if (f.type === 'person' && !KF.people[kfKey(v)]) return 'ไม่พบชื่อในฐานข้อมูล HRD กอง คบ. กรุณาเลือกจากรายการ';
     if (f.type === 'date') {
       var dates = KF.boxes.filter(function (b) { return b.kf.type === 'date'; });
-      if (dates.length >= 2 && box === dates[1] && dates[0].get() && dates[0].get() !== 'invalid' && v < dates[0].get()) return 'วันที่สิ้นสุดต้องไม่ก่อนวันที่เริ่มอบรม';
+      if (dates.length >= 2 && box === dates[1] && dates[0].get() && v < dates[0].get()) return 'วันที่สิ้นสุดต้องไม่ก่อนวันที่เริ่มอบรม';
     }
     return '';
   }
@@ -1317,7 +1377,7 @@
   function kfReset() {
     KF.boxes.forEach(function (b) {
       b.classList.remove('err');
-      if (b.set) b.set(''); else if (b.parts) b.parts.forEach(function (s) { s.value = ''; }); else b.focusEl.value = '';
+      if (b.set) b.set(''); else if (b.setDate) b.setDate(''); else b.focusEl.value = '';
     });
     KF.filledFor = ''; kfCheckName(false); clear($('kf-msg')); kfRefresh(); window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -1580,6 +1640,7 @@
     var pills = el('div', 'pills');
     function p(cls, ic, t) { var s = el('span', 'pill ' + cls); s.appendChild(icon(ic)); txt(s, t); pills.appendChild(s); }
     var lv = normLevel(c.level); if (lv) p(levelClass(lv), 'i-signal', 'ระดับ' + levelText(lv));
+    if (c.duration && c.duration !== '-') p('dur', 'i-clock', 'ระยะเวลา ' + c.duration);
     if (c.cert && c.cert.indexOf('มี') === 0) p('cert', 'i-award', c.cert);
     if (pills.childNodes.length) d.appendChild(pills);
     if (c.about) {

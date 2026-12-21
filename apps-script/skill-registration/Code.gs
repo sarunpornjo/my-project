@@ -65,10 +65,10 @@ const SKILL_ITEMS = {
     { label: 'ทักษะการแก้ปัญหาเชิงพื้นที่ (Area-based Problem Solving)', tab: 'งาน คบส.', cats: ['การแก้ปัญหาเชิงพื้นที่'] },
   ],
   'งาน คบส.': [
+    { label: 'ความรู้เกี่ยวกับผลิตภัณฑ์สุขภาพ (Health Product Knowledge)', cats: ['ผลิตภัณฑ์สุขภาพ'] },
     { label: 'การดำเนินงานคุ้มครองผู้บริโภคด้านผลิตภัณฑ์สุขภาพ (Consumer Protection Operations)', cats: ['การคุ้มครองผู้บริโภค', 'OTOP', 'เศรษฐกิจฐานราก', 'BCG', 'SDGs', 'ผู้ประกอบการ', 'ชุมชน'] },
     { label: 'การกำกับดูแลผลิตภัณฑ์สุขภาพก่อนออกสู่ตลาด (Pre-Marketing)', cats: ['Pre-Marketing'] },
     { label: 'การกำกับดูแลผลิตภัณฑ์สุขภาพหลังออกสู่ตลาด (Post-Marketing)', cats: ['Post-Marketing'] },
-    { label: 'ความรู้เกี่ยวกับผลิตภัณฑ์สุขภาพ (Health Product Knowledge)', cats: ['ผลิตภัณฑ์สุขภาพ'] },
   ],
   'ยุทธ-แผน-นโยบาย-คก-ตชว': [
     { label: 'ทักษะการจัดทำนโยบายและยุทธศาสตร์ (Policy & Strategy)', cats: ['นโยบาย', 'ยุทธศาสตร์'] },
@@ -427,12 +427,22 @@ function subSkillLabel_(cat) {
   return s.indexOf('ทักษะ') === 0 ? s : 'ทักษะ' + s;
 }
 
+function thaiOf_(label) { return String(label).replace(/\s*\([^)]*\)\s*$/, '').trim(); }
+
+/** หมวดทักษะสำหรับหน้าเลือกทักษะ (ไม่ส่งข้อมูลภายในไปหน้าเว็บ) */
 function skillGroups_() {
+  return skillGroupDefs_().map(function (g) {
+    return { tab: g.tab, label: g.label, hint: g.hint, items: g.items.map(function (it) { return { label: it.label, desc: it.desc || '', tab: it.tab, cat: it.cat }; }) };
+  });
+}
+
+function skillGroupDefs_() {
   const data = getCourseData_(), out = [], placed = {};
   function group(key, label, derived) {
+    // cat = ชื่อหมวดย่อยในหน้า "หลักสูตรแนะนำ" · srcTab/srcCats = แท็บและหมวดหมู่ในไฟล์หลักสูตรที่นำมารวม
     const items = SKILL_ITEMS[key]
-      ? SKILL_ITEMS[key].map(function (it) { return { label: it.label, desc: it.desc || '', tab: it.tab || key, cat: (it.cats || []).join('|') }; })
-      : (derived || []).map(function (c) { return { label: subSkillLabel_(c.name), cat: c.name, tab: key }; });
+      ? SKILL_ITEMS[key].map(function (it) { return { label: it.label, desc: it.desc || '', tab: key, cat: thaiOf_(it.label), srcTab: it.tab || key, srcCats: it.cats || [] }; })
+      : (derived || []).map(function (c) { return { label: subSkillLabel_(c.name), cat: c.name, tab: key, srcTab: key, srcCats: [c.name] }; });
     if (items.length) out.push({ tab: key, label: label, hint: GROUP_HINTS[key] || '', items: items });
   }
   function extrasAfter(tab) {
@@ -537,11 +547,60 @@ function getKnowledgeInit() {
   };
 }
 
+/** หน้า "หลักสูตรแนะนำ" จัดตามหมวดทักษะชุดเดียวกับหน้าเลือกทักษะ */
 function getCourses() {
-  return getCourseData_().filter(function (s) { return s.total > 0; }).map(function (s) {
-    return { tab: s.tab, label: skillLabel_(s.tab), mandatory: s.mandatory, total: s.total, categories: s.categories };
+  const data = getCourseData_(), byTab = {}, out = [];
+  data.forEach(function (s) { byTab[s.tab] = s; });
+  function pack(tab, label, mandatory, categories) {
+    categories = categories.filter(function (c) { return c.courses.length > 0; });
+    const total = categories.reduce(function (n, c) { return n + c.courses.length; }, 0);
+    if (total) out.push({ tab: tab, label: label, mandatory: !!mandatory, total: total, categories: categories });
+  }
+  const mand = byTab[CONFIG.MANDATORY_TAB];
+  if (mand) pack(mand.tab, skillLabel_(mand.tab), true, mand.categories);
+  skillGroupDefs_().forEach(function (g) {
+    const cats = [], used = {};
+    g.items.forEach(function (it) {
+      const src = byTab[it.srcTab], seen = {}, courses = [];
+      const add = function (c) { const k = c.name + '|' + c.link; if (!seen[k]) { seen[k] = true; courses.push(c); } };
+      (EXTRA_COURSES[it.label] || []).forEach(function (x) {
+        add({ name: x.name, level: x.level || '', provider: x.provider || '', duration: x.duration || '', cert: x.cert || '', end: '', access: x.access || '', rec: true, link: x.link || '', about: x.about || '' });
+      });
+      if (src) src.categories.forEach(function (c) {
+        if (it.srcCats.indexOf(c.name) >= 0) { used[it.srcTab + '|' + c.name] = true; c.courses.forEach(add); }
+      });
+      cats.push({ name: it.cat, courses: courses });
+    });
+    // หมวดหมู่ในแท็บของกลุ่มนี้ที่ยังไม่ได้จับคู่กับทักษะใด → แสดงต่อท้าย (หลักสูตรไม่หาย)
+    const own = byTab[g.tab];
+    if (own && SKILL_ITEMS[g.tab]) own.categories.forEach(function (c) { if (!used[g.tab + '|' + c.name]) cats.push(c); });
+    pack(g.tab, g.label, false, cats);
   });
+  const other = byTab[CONFIG.OTHER_TAB];
+  if (other) pack(other.tab, skillLabel_(other.tab), false, other.categories);
+  return out;
 }
+
+/* หลักสูตร/แหล่งเรียนรู้ที่กำหนดเพิ่มเอง (ไม่อยู่ในไฟล์หลักสูตร) · key = ชื่อทักษะใน SKILL_ITEMS */
+const NO_CERT = 'ไม่มีใบประกาศ';
+const KBS = 'คลังความรู้ คบส. (กอง คบ.)';
+const EXTRA_COURSES = {
+  'ความรู้เกี่ยวกับผลิตภัณฑ์สุขภาพ (Health Product Knowledge)': [
+    { name: 'คลังความรู้ คบส.: ความรู้เกี่ยวกับผลิตภัณฑ์สุขภาพ', provider: KBS, link: 'https://kbs.fda.moph.go.th/knowleadge-kbs/category/fda09', cert: NO_CERT },
+  ],
+  'การดำเนินงานคุ้มครองผู้บริโภคด้านผลิตภัณฑ์สุขภาพ (Consumer Protection Operations)': [
+    { name: 'คลังความรู้ คบส.: การดำเนินงานคุ้มครองผู้บริโภค', provider: KBS, link: 'https://kbs.fda.moph.go.th/knowleadge-kbs/category/hard-skills1', cert: NO_CERT },
+  ],
+  'การกำกับดูแลผลิตภัณฑ์สุขภาพก่อนออกสู่ตลาด (Pre-Marketing)': [
+    { name: 'คลังความรู้ คบส.: การกำกับดูแลผลิตภัณฑ์สุขภาพก่อนออกสู่ตลาด (Pre-Marketing)', provider: KBS, link: 'https://kbs.fda.moph.go.th/knowleadge-kbs/category/1467', cert: NO_CERT },
+  ],
+  'การกำกับดูแลผลิตภัณฑ์สุขภาพหลังออกสู่ตลาด (Post-Marketing)': [
+    { name: 'คลังความรู้ คบส.: การกำกับดูแลผลิตภัณฑ์สุขภาพหลังออกสู่ตลาด (Post-Marketing)', provider: KBS, link: 'https://kbs.fda.moph.go.th/knowleadge-kbs/category/post-marketing', cert: NO_CERT },
+  ],
+  'ความรู้การตรวจราชการและนิเทศงาน (Inspection & Supervision Knowledge)': [
+    { name: 'ความรู้การตรวจราชการและนิเทศงาน (วิดีโอ)', provider: 'มหาวิทยาลัยสุโขทัยธรรมาธิราช', link: 'https://media.stou.ac.th/view_video_10192.php?act=5&vid=26835', cert: NO_CERT },
+  ],
+};
 
 function getDashboard() {
   const staff = getEligibleStaff_(), regs = getRegistrations_(), groups = {}, order = [];

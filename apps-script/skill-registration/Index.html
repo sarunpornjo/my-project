@@ -290,6 +290,7 @@
   .pill.lv-int { background: #fef9c3; color: #854d0e; border-color: #fde047; }
   .pill.lv-other { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
   .pill.cert { background: var(--sky-soft); color: var(--sky); border-color: var(--sky-border); }
+  .pill.nocert { background: var(--rose-soft); color: #be123c; border-color: var(--rose-border); }
   .pill.dur { background: var(--purple-soft); color: var(--purple); border-color: var(--purple-border); }
   .pill.end { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
   details { margin-bottom: 12px; border-top: 1px solid var(--line); padding-top: 6px; }
@@ -442,6 +443,7 @@
   .rn-btn { display: inline-flex; align-items: center; gap: 6px; margin-left: 4px; min-height: 34px; padding: 0 12px; border-radius: 9px; border: 0; background: var(--rose); color: #fff; font: inherit; font-size: .84rem; font-weight: 700; cursor: pointer; }
   .rn-btn:hover { background: #be123c; }
   .rn-btn svg.i { width: 15px; height: 15px; }
+  .rec-note .rn-sub { display: block; margin-top: 4px; color: #92400e; font-weight: 600; }
   .rec-note .rn-ico { width: 36px; height: 36px; border-radius: 11px; background: #fef3c7; color: #d97706; display: grid; place-items: center; flex-shrink: 0; }
   .kf-wrap { max-width: none; }
   .kf-prog { display: flex; align-items: center; gap: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 18px; margin-bottom: 20px; box-shadow: var(--shadow-sm); font-size: .9rem; color: var(--text-2); font-weight: 600; flex-wrap: wrap; }
@@ -654,6 +656,7 @@
       <div class="rec-note"><span class="rn-ico"><svg class="i"><use href="#i-star"/></svg></span>
         <div><b>หลักสูตรในหน้านี้เป็นหลักสูตรที่ขอแนะนำ มิได้เป็นข้อบังคับในการเข้ารับการอบรม</b>
         ท่านสามารถเลือกเข้ารับการอบรมหลักสูตรอื่นที่สอดคล้องกับทักษะตามแผนพัฒนารายบุคคล (IDP) ของท่านได้ เมื่อเสร็จสิ้นการอบรมแล้ว ขอให้จัดส่งใบประกาศนียบัตรมายังกลุ่มพัฒนาระบบ กอง คบ.
+        <span class="rn-sub">หมายเหตุ: บางทักษะยังมีหลักสูตรอบรมออนไลน์ไม่ครบถ้วน ท่านสามารถเลือกอบรมจากแหล่งอื่นที่สอดคล้องกับทักษะได้</span>
         <span class="rn-warn"><svg class="i"><use href="#i-alert"/></svg><span>กรณีหลักสูตรที่ไม่มีใบประกาศนียบัตร ขอให้จัดทำแบบฟอร์มบันทึกความรู้แทน</span><button type="button" class="rn-btn" id="rn-form"><svg class="i"><use href="#i-file"/></svg>ไปที่แบบฟอร์มบันทึกความรู้<svg class="i"><use href="#i-arrow"/></svg></button></span></div></div>
       <div id="course-view"></div>
     </div>
@@ -1697,6 +1700,7 @@
     var lv = normLevel(c.level); if (lv) p(levelClass(lv), 'i-signal', 'ระดับ' + levelText(lv));
     if (c.duration && c.duration !== '-') p('dur', 'i-clock', 'ระยะเวลา ' + c.duration);
     if (c.cert && c.cert.indexOf('มี') === 0) p('cert', 'i-award', c.cert);
+    else if (c.cert && c.cert.indexOf('ไม่มี') === 0) p('nocert', 'i-alert', 'ไม่มีใบประกาศ · จัดทำแบบฟอร์มบันทึกความรู้');
     if (pills.childNodes.length) d.appendChild(pills);
     if (c.about) {
       var det = el('details'), sm = el('summary'); sm.appendChild(icon('i-info')); txt(sm, 'เกี่ยวกับหลักสูตร'); sm.appendChild(icon('i-down', 'dn'));

@@ -849,13 +849,11 @@
   .fo-kpis .kpi.fk-partial { background: linear-gradient(135deg,#fcd34d,#fef9c3); } .fo-kpis .kpi.fk-partial .v, .fo-kpis .kpi.fk-partial .l { color: #713f12; } .fo-kpis .kpi.fk-partial .ico { color: #a16207 !important; }
   .fo-kpis .kpi.fk-fail { background: linear-gradient(135deg,#fda4af,#ffe4e6); } .fo-kpis .kpi.fk-fail .v, .fo-kpis .kpi.fk-fail .l { color: #881337; } .fo-kpis .kpi.fk-fail .ico { color: #be123c !important; }
   .fo-kpis .kpi.fk:hover { filter: brightness(1.06); transform: translateY(-1px); }
-  .ph-line { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .ph-person { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 6px 14px 6px 6px; border-radius: 99px; background: linear-gradient(100deg,#1e40af 0%,#2563eb 40%,#60a5fa 75%,#dbeafe 100%); color: #fff; box-shadow: var(--shadow-sm); }
-  .ph-person .pp-av { width: 30px; height: 30px; border-radius: 50%; background: #fff; color: var(--primary); display: grid; place-items: center; }
-  .ph-person .pp-av svg.i { width: 16px; height: 16px; }
-  .ph-person b { font-size: 1rem; }
-  .ph-person .pp-m { font-size: .84rem; color: #e0edff; }
-  .ph-person .role-pill { font-size: .76rem; }
+  #page-register.ph-named > .page-head .ph-ico { display: none; }
+  #page-register.ph-named #me-h1 { font-size: 2rem; color: var(--primary-dark, #1e3a8a); }
+  #page-register.ph-named #ph-sub { display: flex; align-items: center; gap: 6px 16px; flex-wrap: wrap; margin-top: 4px; }
+  #ph-sub .pp-m { display: inline-flex; align-items: center; gap: 6px; }
+  #ph-sub .pp-m svg.i { width: 17px; height: 17px; color: var(--primary); }
   #st-2 > .person-strip, #v-ask > .person-strip { display: none; }
 </style>
 </head>
@@ -936,7 +934,7 @@
     <div class="page-head">
       <button type="button" class="ph-back hidden" id="ph-back" title="ย้อนกลับ" aria-label="ย้อนกลับ"><svg class="i"><use href="#i-back"/></svg></button>
       <span class="ph-ico"><svg class="i"><use href="#i-user"/></svg></span>
-      <div class="grow"><div class="ph-line"><h1 id="me-h1">ข้อมูลของฉัน</h1><span class="ph-person hidden" id="ph-person"></span></div><p class="sub">แผนพัฒนารายบุคคล (IDP) ประจำปีงบประมาณ 2570</p></div>
+      <div class="grow"><h1 id="me-h1">ข้อมูลของฉัน</h1><p class="sub" id="ph-sub">แผนพัฒนารายบุคคล (IDP) ประจำปีงบประมาณ 2570</p></div>
     </div>
     <div class="admin-links hidden" data-admin="register"></div>
     <div id="init-msg"></div>
@@ -1454,10 +1452,13 @@
     mid.appendChild(mi); box.appendChild(mid); return box;
   }
   function fillPhPerson(on) {
-    var b = $('ph-person'), p = state.person; clear(b); b.classList.toggle('hidden', !(on && p)); if (!(on && p)) return;
-    var av = el('span', 'pp-av'); av.appendChild(icon('i-user')); b.appendChild(av);
-    b.appendChild(el('b', null, p.name)); b.appendChild(el('span', 'pp-m', p.position + ' · ' + p.group));
-    if (p.role) { var rp = el('span', 'role-pill'); rp.appendChild(icon(p.role.indexOf('เขต') >= 0 && p.role.indexOf('หัวหน้า') < 0 ? 'i-pin' : 'i-star')); txt(rp, p.role); b.appendChild(rp); }
+    var p = state.person, named = !!(on && p), sub = $('ph-sub'); clear(sub);
+    $('page-register').classList.toggle('ph-named', named);
+    $('me-h1').textContent = named ? p.name : 'ข้อมูลของฉัน';
+    if (!named) { txt(sub, 'แผนพัฒนารายบุคคล (IDP) ประจำปีงบประมาณ 2570'); return; }
+    var a = el('span', 'pp-m'); a.appendChild(icon('i-badge')); txt(a, p.position); sub.appendChild(a);
+    var g = el('span', 'pp-m'); g.appendChild(icon('i-building')); txt(g, p.group); sub.appendChild(g);
+    if (p.role) { var rp = el('span', 'role-pill'); rp.appendChild(icon(p.role.indexOf('เขต') >= 0 && p.role.indexOf('หัวหน้า') < 0 ? 'i-pin' : 'i-star')); txt(rp, p.role); sub.appendChild(rp); }
   }
   function personCard(p, sub) {
     var b = el('button', 'n-btn'); b.type = 'button'; b.appendChild(el('span', 'avatar', initials(p.name)));

@@ -935,13 +935,13 @@ function syncFollow_() {
     lock.releaseLock();
   }
 }
-/** ทุกคนดูกราฟและรายชื่อได้ · แอดมินเท่านั้นที่เห็นลิงก์ไดรฟ์และเปลี่ยนสถานะได้ */
+/** ทุกคนดูกราฟ รายชื่อ และลิงก์ไดรฟ์ได้ · แอดมินเท่านั้นที่เปลี่ยนสถานะได้ */
 function getFollowup(pin) {
   const admin = !!(pin && verifyAdmin(pin)), people = syncFollow_();
   if (!admin) {
-    // ผู้ใช้ทั่วไป: ดูกราฟและรายชื่อได้ (อ่านอย่างเดียว) · ไม่ส่งลิงก์ไดรฟ์และลิงก์ชีท
+    // ผู้ใช้ทั่วไป: ดูกราฟและรายชื่อได้ (อ่านอย่างเดียว) รวมลิงก์ไดรฟ์รายบุคคล · ไม่ส่งลิงก์ชีท
     return { admin: false, statusLabels: STATUS, fiscalYear: CONFIG.FISCAL_YEAR,
-      people: people.map(function (p) { return { name: p.name, position: p.position, group: p.group, registered: p.registered, status: p.status, pass: p.pass, skills: p.skills }; }),
+      people: people.map(function (p) { return { name: p.name, position: p.position, group: p.group, registered: p.registered, status: p.status, pass: p.pass, drive: p.drive, skills: p.skills }; }),
       updated: Utilities.formatDate(new Date(), 'Asia/Bangkok', 'd/M/yyyy HH:mm') };
   }
   return { admin: true, people: people, statusLabels: STATUS, fiscalYear: CONFIG.FISCAL_YEAR, driveSheetUrl: 'https://docs.google.com/spreadsheets/d/' + CONFIG.DRIVE_SHEET_ID + '/edit#gid=' + CONFIG.DRIVE_SHEET_GID,
@@ -1003,9 +1003,12 @@ function getDriveLinks_() {
 function driveFor_(map, name) {
   const n = normName_(name);
   if (map[n]) return map[n];
-  const k = Object.keys(map).filter(function (x) { return x === n || x.indexOf(n) === 0 || n.indexOf(x) === 0; })[0];
-  return k ? map[k] : '';
+  // ชื่อในชีทไม่ครบ: ใช้ได้เฉพาะเมื่อตรงกับคนเดียว (กันลิงก์สลับคนที่ชื่อเหมือนกัน)
+  const ks = Object.keys(map).filter(function (x) { return x.indexOf(n + ' ') === 0 || (x.indexOf(' ') > 0 && n.indexOf(x) === 0); });
+  return ks.length === 1 ? map[ks[0]] : '';
 }
+/** ลิงก์ไดรฟ์ของคนที่เข้าสู่ระบบ (หน้า "ข้อมูลของฉัน") */
+function getMyDrive(name) { return { name: name, url: driveFor_(getDriveLinks_(), eligiblePerson_(name).name) }; }
 
 function setup() {
   const hrd = hrdSS_();

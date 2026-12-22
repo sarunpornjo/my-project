@@ -333,7 +333,7 @@ function evidenceLink_(name) {
 
 function skillLabel_(tab) { return SKILL_LABELS[tab] || tab; }
 
-/** เรียงหลักสูตรจากระดับง่าย → กลาง → ยาก (ระดับเดียวกันคงลำดับเดิมในชีท) */
+/** เรียงหลักสูตร: ของสำนักงาน ก.พ. ขึ้นก่อน แล้วเรียงระดับง่าย → กลาง → ยาก (ระดับเดียวกันคงลำดับเดิมในชีท) */
 function levelRank_(lv) {
   const t = String(lv || '').toLowerCase();
   if (/begin|ง่าย|พื้นฐาน|ต้น/.test(t)) return 0;
@@ -341,9 +341,10 @@ function levelRank_(lv) {
   if (/adv|ยาก|สูง/.test(t)) return 2;
   return 3;
 }
+function isOcsc_(c) { return /สำนักงาน\s*ก\.พ\.(?!ร)/.test(String((c && c.provider) || '')); }
 function byLevel_(list) {
   return list.map(function (c, i) { return { c: c, i: i }; })
-    .sort(function (a, b) { return (levelRank_(a.c.level) - levelRank_(b.c.level)) || (a.i - b.i); })
+    .sort(function (a, b) { return ((isOcsc_(a.c) ? 0 : 1) - (isOcsc_(b.c) ? 0 : 1)) || (levelRank_(a.c.level) - levelRank_(b.c.level)) || (a.i - b.i); })
     .map(function (x) { return x.c; });
 }
 

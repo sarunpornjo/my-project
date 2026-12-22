@@ -534,28 +534,28 @@
   .fb-l span { font-size: .8rem; color: var(--muted); }
   .fb-track { display: flex; gap: 0; height: 26px; border-radius: 8px; overflow: hidden; background: #f1f5f9; }
   .fb-seg { border: 0; color: #fff; font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; min-width: 24px; }
-  .fb-seg.g { background: #059669; } .fb-seg.r { background: #e11d48; } .fb-seg.o { background: #ea580c; }
+  .fb-seg.g { background: #059669; } .fb-seg.r { background: #e11d48; } .fb-seg.o { background: #fcd34d; color: #713f12; }
   .fb-n { font-weight: 700; font-size: .88rem; min-width: 48px; text-align: right; }
   .f-legend { display: flex; gap: 16px; margin: 4px 0 8px; font-size: .85rem; color: var(--muted); }
   .f-legend span { display: inline-flex; align-items: center; gap: 6px; }
   .f-legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
-  .f-legend i.g { background: #059669; } .f-legend i.r { background: #e11d48; } .f-legend i.o { background: #ea580c; }
+  .f-legend i.g { background: #059669; } .f-legend i.r { background: #e11d48; } .f-legend i.o { background: #facc15; }
   .f-over .fo-body { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
   .f-donut { width: 190px; height: 190px; flex: none; }
   .dn-bg { fill: none; stroke: #f1f5f9; stroke-width: 26; }
   .dn-seg { fill: none; stroke-width: 26; }
-  .dn-seg.g { stroke: #059669; } .dn-seg.o { stroke: #ea580c; } .dn-seg.r { stroke: #e11d48; }
+  .dn-seg.g { stroke: #059669; } .dn-seg.o { stroke: #facc15; } .dn-seg.r { stroke: #e11d48; }
   .dn-v { text-anchor: middle; font-size: 30px; font-weight: 800; fill: var(--text); }
   .dn-l { text-anchor: middle; font-size: 13px; fill: var(--muted); }
   .fo-legend { flex: 1; min-width: 280px; display: grid; gap: 10px; }
   .fo-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; font: inherit; text-align: left; cursor: pointer; }
   .fo-item:hover { box-shadow: var(--shadow-sm); }
   .fo-item > i { width: 16px; height: 16px; border-radius: 4px; flex: none; }
-  .fo-item.g > i { background: #059669; } .fo-item.o > i { background: #ea580c; } .fo-item.r > i { background: #e11d48; }
+  .fo-item.g > i { background: #059669; } .fo-item.o > i { background: #facc15; } .fo-item.r > i { background: #e11d48; }
   .fo-item b { display: block; } .fo-item small { color: var(--muted); }
   div.fo-item { cursor: default; }
   .fo-n { font-size: 1.5rem; font-weight: 800; white-space: nowrap; }
-  .fo-item.g .fo-n { color: #047857; } .fo-item.o .fo-n { color: #c2410c; } .fo-item.r .fo-n { color: #be123c; }
+  .fo-item.g .fo-n { color: #047857; } .fo-item.o .fo-n { color: #a16207; } .fo-item.r .fo-n { color: #be123c; }
   .f-nm { display: flex; align-items: center; gap: 8px; }
   .f-drive { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--line); background: #fff; flex: none; }
   .f-drive:hover { border-color: var(--primary); box-shadow: var(--shadow-sm); }
@@ -565,8 +565,8 @@
   .f-sb { display: inline-flex; align-items: center; gap: 5px; border: 0; background: transparent; font: inherit; font-size: .84rem; font-weight: 700; color: #64748b; padding: 7px 12px; border-radius: 10px; cursor: pointer; white-space: nowrap; }
   .f-sb svg.i { width: 15px; height: 15px; }
   .f-sb:hover:not(.on) { background: #fff; }
-  .f-sb.on.g { background: #059669; color: #fff; } .f-sb.on.o { background: #ea580c; color: #fff; } .f-sb.on.r { background: #e11d48; color: #fff; }
-  .f-row.st-pass { border-left: 4px solid #059669; } .f-row.st-partial { border-left: 4px solid #ea580c; } .f-row.st-fail { border-left: 4px solid #e11d48; }
+  .f-sb.on.g { background: #059669; color: #fff; } .f-sb.on.o { background: #fcd34d; color: #713f12; } .f-sb.on.r { background: #e11d48; color: #fff; }
+  .f-row.st-pass { border-left: 4px solid #059669; } .f-row.st-partial { border-left: 4px solid #eab308; } .f-row.st-fail { border-left: 4px solid #e11d48; }
   .f-ctrl .select-wrap input, .f-ctrl .select-wrap select, .f-ctrl .f-clear { height: 48px; min-height: 48px; margin: 0; }
   .f-ctrl .f-clear { padding: 0 16px; }
   .f-table { display: flex; flex-direction: column; gap: 8px; }
@@ -580,7 +580,7 @@
   .f-drive .gdrive { width: 22px; height: 20px; }
   .f-st select.ctrl { padding-left: 16px; min-height: 44px; font-weight: 700; }
   .f-st select.st-pass { color: #047857; border-color: #6ee7b7; background: #ecfdf5; }
-  .f-st select.st-partial { color: #c2410c; border-color: #fdba74; background: #fff7ed; }
+  .f-st select.st-partial { color: #854d0e; border-color: #fcd34d; background: #fefce8; }
   .f-st select.st-fail { color: #be123c; border-color: #fda4af; background: #fff1f2; }
   .f-st option { color: var(--text); background: #fff; }
   .fo-kpis { flex: 1; min-width: 300px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
@@ -589,7 +589,7 @@
   .f-badge { display: inline-flex; align-items: center; gap: 6px; justify-self: start; padding: 8px 14px; border-radius: 12px; font-weight: 700; font-size: .9rem; border: 1.5px solid; }
   .f-badge svg.i { width: 16px; height: 16px; }
   .f-badge.st-pass { color: #047857; border-color: #6ee7b7; background: #ecfdf5; }
-  .f-badge.st-partial { color: #c2410c; border-color: #fdba74; background: #fff7ed; }
+  .f-badge.st-partial { color: #854d0e; border-color: #fcd34d; background: #fefce8; }
   .f-badge.st-fail { color: #be123c; border-color: #fda4af; background: #fff1f2; }
   .f-adm { margin-bottom: 12px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 18px; border-radius: 14px; background: #f8fafc; border: 1.5px dashed var(--line-strong); color: var(--text-2); }
   .f-adm > svg.i { width: 20px; height: 20px; color: var(--muted); }
@@ -848,9 +848,19 @@
   .fo-kpis .kpi.fk .ico { background: rgba(255,255,255,.22) !important; color: #fff !important; }
   .fo-kpis .kpi.fk-all { background: linear-gradient(135deg,#1d4ed8,#3b82f6); }
   .fo-kpis .kpi.fk-pass { background: linear-gradient(135deg,#047857,#10b981); }
-  .fo-kpis .kpi.fk-partial { background: linear-gradient(135deg,#c2410c,#f97316); }
+  .fo-kpis .kpi.fk-partial { background: linear-gradient(135deg,#fcd34d,#fef08a); }
+  .fo-kpis .kpi.fk-partial .v, .fo-kpis .kpi.fk-partial .l { color: #713f12; }
+  .fo-kpis .kpi.fk-partial .ico { background: rgba(255,255,255,.55) !important; color: #a16207 !important; }
   .fo-kpis .kpi.fk-fail { background: linear-gradient(135deg,#be123c,#f43f5e); }
   .fo-kpis .kpi.fk:hover { filter: brightness(1.06); transform: translateY(-1px); }
+  .ph-line { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .ph-person { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 6px 14px 6px 6px; border-radius: 99px; background: linear-gradient(100deg,#1e40af 0%,#2563eb 40%,#60a5fa 75%,#dbeafe 100%); color: #fff; box-shadow: var(--shadow-sm); }
+  .ph-person .pp-av { width: 30px; height: 30px; border-radius: 50%; background: #fff; color: var(--primary); display: grid; place-items: center; }
+  .ph-person .pp-av svg.i { width: 16px; height: 16px; }
+  .ph-person b { font-size: 1rem; }
+  .ph-person .pp-m { font-size: .84rem; color: #e0edff; }
+  .ph-person .role-pill { font-size: .76rem; }
+  #st-2 > .person-strip, #v-ask > .person-strip { display: none; }
 </style>
 </head>
 <body>
@@ -930,7 +940,7 @@
     <div class="page-head">
       <button type="button" class="ph-back hidden" id="ph-back" title="ย้อนกลับ" aria-label="ย้อนกลับ"><svg class="i"><use href="#i-back"/></svg></button>
       <span class="ph-ico"><svg class="i"><use href="#i-user"/></svg></span>
-      <div class="grow"><h1 id="me-h1">ข้อมูลของฉัน</h1><p class="sub">แผนพัฒนารายบุคคล (IDP) ประจำปีงบประมาณ 2570</p></div>
+      <div class="grow"><div class="ph-line"><h1 id="me-h1">ข้อมูลของฉัน</h1><span class="ph-person hidden" id="ph-person"></span></div><p class="sub">แผนพัฒนารายบุคคล (IDP) ประจำปีงบประมาณ 2570</p></div>
     </div>
     <div class="admin-links hidden" data-admin="register"></div>
     <div id="init-msg"></div>
@@ -1410,7 +1420,7 @@
   }
 
   var VIEWS = ['v-login', 'v-ask', 'v-me', 'st-2'];
-  function showView(v) { VIEWS.forEach(function (id) { $(id).classList.toggle('hidden', id !== v); }); $('ph-back').classList.toggle('hidden', !(v === 'st-2' && state.backTo)); $('page-register').classList.toggle('on-me', v === 'v-me'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  function showView(v) { VIEWS.forEach(function (id) { $(id).classList.toggle('hidden', id !== v); }); $('ph-back').classList.toggle('hidden', !(v === 'st-2' && state.backTo)); $('page-register').classList.toggle('on-me', v === 'v-me'); fillPhPerson(v === 'st-2' || v === 'v-ask'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
 
   function loadInit() {
     loading($('login-box'), 'กำลังโหลดรายชื่อบุคลากร…');
@@ -1446,6 +1456,12 @@
     var b = el('span'); b.appendChild(icon('i-building')); txt(b, p.group); mi.appendChild(b);
     if (p.role) { var rp = el('span', 'role-pill'); rp.appendChild(icon(p.role.indexOf('เขต') >= 0 && p.role.indexOf('หัวหน้า') < 0 ? 'i-pin' : 'i-star')); txt(rp, p.role); mi.appendChild(rp); }
     mid.appendChild(mi); box.appendChild(mid); return box;
+  }
+  function fillPhPerson(on) {
+    var b = $('ph-person'), p = state.person; clear(b); b.classList.toggle('hidden', !(on && p)); if (!(on && p)) return;
+    var av = el('span', 'pp-av'); av.appendChild(icon('i-user')); b.appendChild(av);
+    b.appendChild(el('b', null, p.name)); b.appendChild(el('span', 'pp-m', p.position + ' · ' + p.group));
+    if (p.role) { var rp = el('span', 'role-pill'); rp.appendChild(icon(p.role.indexOf('เขต') >= 0 && p.role.indexOf('หัวหน้า') < 0 ? 'i-pin' : 'i-star')); txt(rp, p.role); b.appendChild(rp); }
   }
   function personCard(p, sub) {
     var b = el('button', 'n-btn'); b.type = 'button'; b.appendChild(el('span', 'avatar', initials(p.name)));
@@ -2725,7 +2741,7 @@
     function fk(ic, bg, fg, v, l, st) { var t = kpi(ic, bg, fg, v, l, function () { state.fStatus = st; state.fGroup = ''; state.fSkill = ''; drawList(); scrollList(); }); t.classList.add('fk', 'fk-' + st); return t; }
     k.appendChild(fk('i-users', '#eff6ff', '#2563eb', N, 'ข้าราชการทั้งหมด (คน)', 'all'));
     k.appendChild(fk('i-check', '#ecfdf5', '#059669', all.pass, 'ผ่านตามแผน IDP · ' + pct(all.pass) + '%', 'pass'));
-    k.appendChild(fk('i-clock', '#fff7ed', '#ea580c', all.partial, 'ผ่าน IDP บางส่วน · ' + pct(all.partial) + '%', 'partial'));
+    k.appendChild(fk('i-clock', '#fefce8', '#a16207', all.partial, 'ผ่าน IDP บางส่วน · ' + pct(all.partial) + '%', 'partial'));
     k.appendChild(fk('i-x', '#fef2f2', '#dc2626', all.fail, 'ยังไม่ผ่านตามแผน IDP · ' + pct(all.fail) + '%', 'fail'));
     ob.appendChild(k); oc.appendChild(ob); body.appendChild(oc);
     var grid = el('div', 'dash-grid f-half fade');

@@ -875,13 +875,13 @@ function syncFollow_() {
     lock.releaseLock();
   }
 }
-/** ทุกคนดูกราฟได้ · แอดมินเท่านั้นที่ได้รายชื่อ ลิงก์ไดรฟ์ และเปลี่ยนสถานะได้ */
+/** ทุกคนดูกราฟและรายชื่อได้ · แอดมินเท่านั้นที่เห็นลิงก์ไดรฟ์และเปลี่ยนสถานะได้ */
 function getFollowup(pin) {
   const admin = !!(pin && verifyAdmin(pin)), people = syncFollow_();
   if (!admin) {
-    // ผู้ใช้ทั่วไป: ส่งเฉพาะข้อมูลสำหรับกราฟ (ไม่มีชื่อ ตำแหน่ง หลักสูตร หรือลิงก์ไดรฟ์)
+    // ผู้ใช้ทั่วไป: ดูกราฟและรายชื่อได้ (อ่านอย่างเดียว) · ไม่ส่งลิงก์ไดรฟ์และลิงก์ชีท
     return { admin: false, statusLabels: STATUS, fiscalYear: CONFIG.FISCAL_YEAR,
-      people: people.map(function (p) { return { group: p.group, status: p.status, skills: p.skills.map(function (x) { return { skill: x.skill }; }) }; }),
+      people: people.map(function (p) { return { name: p.name, position: p.position, group: p.group, registered: p.registered, status: p.status, pass: p.pass, skills: p.skills }; }),
       updated: Utilities.formatDate(new Date(), 'Asia/Bangkok', 'd/M/yyyy HH:mm') };
   }
   return { admin: true, people: people, statusLabels: STATUS, fiscalYear: CONFIG.FISCAL_YEAR, driveSheetUrl: 'https://docs.google.com/spreadsheets/d/' + CONFIG.DRIVE_SHEET_ID + '/edit#gid=' + CONFIG.DRIVE_SHEET_GID,

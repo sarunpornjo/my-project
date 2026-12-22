@@ -9,7 +9,9 @@ const CONFIG = {
   STAFF_SHEET: 'รายชื่อ-ข้อมูลส่วนบุคคล',
   REG_SHEET: 'ลงทะเบียนทักษะ',
   BACKUP_FILE_NAME: 'Backup IDP กอง คบ.',
-  BACKUP_SHEET: 'ประวัติการลงทะเบียน',
+  BACKUP_SHEET: 'ประวัติการแก้ไข',
+  BACKUP_SHEET_OLD: 'ประวัติการลงทะเบียน', // ชื่อเดิม ระบบเปลี่ยนชื่อให้อัตโนมัติ
+  TRAINED_SHEET: 'Data', // ชีทประวัติการอบรมในไฟล์ HRD (ใช้ล็อกหลักสูตร ก.พ. ที่อบรมแล้ว)
   MANDATORY_TAB: 'เทคโนโลยี',
   MANDATORY_LABEL: 'ทักษะดิจิทัล (Digital Skills)',
   OTHER_TAB: 'อื่นๆ',
@@ -191,14 +193,17 @@ const OLD_PLAN = [
 const NEW_STAFF = ['ภัคจิรา'];
 function isNewStaff_(name) { name = String(name || '').trim(); return NEW_STAFF.some(function (n) { return n && name.indexOf(n) === 0; }); }
 
-const REG_HEADERS = ['วันที่ลงทะเบียน', 'ชื่อ - สกุล', 'ตำแหน่ง', 'กลุ่ม/ฝ่าย',
-  'ทักษะที่ 1', 'ทักษะที่ 2', 'ทักษะที่ 3', 'ทักษะที่ 4', 'ทักษะที่ 5',
-  'จำนวนทักษะ', 'แก้ไขล่าสุด'];
-// คอลัมน์ต่อท้ายชีทลงทะเบียน (เพิ่มให้อัตโนมัติ ข้อมูลเดิมไม่หาย)
-const REG_EXTRA = ['หลักสูตรที่เลือก', 'ข้อมูลแผน (ระบบใช้ ห้ามแก้)', 'ที่มา', 'ปีงบประมาณ'];
-const BACKUP_HEADERS = ['เวลาที่ส่ง', 'ชื่อ - สกุล', 'ตำแหน่ง', 'กลุ่ม/ฝ่าย',
-  'ทักษะที่ 1', 'ทักษะที่ 2', 'ทักษะที่ 3', 'ทักษะที่ 4', 'ทักษะที่ 5',
-  'จำนวนทักษะ', 'ประเภท', 'หลักสูตรที่เลือก', 'ปีงบประมาณ'];
+// ชีทลงทะเบียน: แยก "ทักษะ" กับ "หลักสูตร" คนละคอลัมน์ เพื่อนำไปวิเคราะห์ (กรอง/Pivot) ได้
+const SKILL_COURSE_COLS = ['ทักษะที่ 1', 'หลักสูตรที่ 1', 'ทักษะที่ 2', 'หลักสูตรที่ 2', 'ทักษะที่ 3', 'หลักสูตรที่ 3',
+  'ทักษะที่ 4', 'หลักสูตรที่ 4', 'ทักษะที่ 5', 'หลักสูตรที่ 5'];
+const REG_HEADERS = ['วันที่ลงทะเบียน', 'ชื่อ - สกุล', 'ตำแหน่ง', 'กลุ่ม/ฝ่าย'].concat(SKILL_COURSE_COLS,
+  ['จำนวนทักษะ', 'แก้ไขล่าสุด', 'ที่มา', 'ปีงบประมาณ', 'ข้อมูลแผน (ระบบใช้ ห้ามแก้)']);
+const REG_COL = { count: 14, time: 15, source: 16, year: 17, json: 18 }; // index (เริ่ม 0)
+const BACKUP_HEADERS = ['เวลาที่ส่ง', 'ชื่อ - สกุล', 'ตำแหน่ง', 'กลุ่ม/ฝ่าย'].concat(SKILL_COURSE_COLS,
+  ['จำนวนทักษะ', 'ประเภท', 'ปีงบประมาณ']);
+// รูปแบบเดิม (ก่อนแยกคอลัมน์หลักสูตร) ใช้ย้ายข้อมูลเดิมมาอัตโนมัติ
+const OLD_REG_HEADERS = ['วันที่ลงทะเบียน', 'ชื่อ - สกุล', 'ตำแหน่ง', 'กลุ่ม/ฝ่าย', 'ทักษะที่ 1', 'ทักษะที่ 2', 'ทักษะที่ 3', 'ทักษะที่ 4', 'ทักษะที่ 5',
+  'จำนวนทักษะ', 'แก้ไขล่าสุด', 'หลักสูตรที่เลือก', 'ข้อมูลแผน (ระบบใช้ ห้ามแก้)', 'ที่มา', 'ปีงบประมาณ'];
 // ผลการอบรม IDP ปี 70: 1 แถวต่อ 1 คน (ข้าราชการทุกคน) · ค่าเริ่มต้น "ไม่ผ่าน" · แอดมินกดเปลี่ยนในระบบหรือแก้ในชีทได้
 const FOLLOW_SHEET = 'ผลการอบรม IDP 70';
 const FOLLOW_HEADERS = ['ชื่อ - สกุล', 'ตำแหน่ง', 'กลุ่ม/ฝ่าย', 'ทักษะที่เลือก', 'หลักสูตร', 'ผลการอบรม', 'บันทึกล่าสุด', 'ปีงบประมาณ'];
@@ -425,54 +430,82 @@ function backupSS_() {
   return ss;
 }
 
-/** ชีท "ลงทะเบียนทักษะ" อยู่ในไฟล์ Backup — ครั้งแรกจะคัดลอกข้อมูลเดิมจากไฟล์ HRD มาให้ (ไม่ลบของเดิม) */
+function headerStyle_(range, bg) { return range.setFontWeight('bold').setBackground(bg).setFontColor('#ffffff').setWrap(true).setVerticalAlignment('middle'); }
+/** แปลงรายการแผน → [ทักษะ1, หลักสูตร1, ..., ทักษะ5, หลักสูตร5] */
+function skillCoursePairs_(items) {
+  const out = [];
+  for (let i = 0; i < 5; i++) {
+    const it = items[i];
+    out.push(it ? it.skill : '');
+    out.push(it ? (it.courses && it.courses.length ? it.courses.map(function (c) { return c.name + (c.other ? ' (ระบุเอง)' : ''); }).join(', ') : 'เลือกเรียนหลักสูตรใดก็ได้ในหมวดนี้') : '');
+  }
+  return out;
+}
+/** ย้ายข้อมูลรูปแบบเดิม (หลักสูตรรวมช่องเดียว) มาเป็นรูปแบบใหม่ · สำรองชีทเดิมไว้ก่อนเสมอ (ไม่ลบข้อมูล) */
+function migrateSheet_(sh, kind) {
+  const last = sh.getLastRow(), lastCol = Math.max(sh.getLastColumn(), 1);
+  const head = sh.getRange(1, 1, 1, lastCol).getDisplayValues()[0];
+  if (String(head[5] || '').trim() === 'หลักสูตรที่ 1') return;
+  if (last >= 1 && String(head[1] || '').trim()) {
+    try { sh.copyTo(sh.getParent()).setName(sh.getName() + ' (รูปแบบเดิม)'); } catch (err) { }
+  }
+  const rows = last > 1 ? sh.getRange(2, 1, last - 1, lastCol).getDisplayValues() : [];
+  const out = rows.filter(function (r) { return String(r[1] || '').trim(); }).map(function (r) {
+    const skills = r.slice(4, 9);
+    let items = null;
+    if (kind === 'reg') { try { items = r[12] ? JSON.parse(r[12]) : null; } catch (err) { items = null; } }
+    if (!items) {
+      // ประวัติ: อ่านหลักสูตรจากข้อความ "ทักษะ: หลักสูตร" ทีละบรรทัด
+      const lines = String(r[kind === 'reg' ? 11 : 11] || '').split('\n');
+      items = skills.filter(String).map(function (k, i) { const ln = lines[i] || '', j = ln.indexOf(': '); return { skill: k, courses: j >= 0 ? [{ name: ln.slice(j + 2).replace(/ \(ระบุเอง\)$/, ''), other: / \(ระบุเอง\)$/.test(ln) }] : [] }; });
+      items.forEach(function (it) { if (it.courses[0] && it.courses[0].name === 'เลือกเรียนหลักสูตรใดก็ได้ในหมวดนี้') it.courses = []; });
+    }
+    const pairs = skillCoursePairs_(items);
+    if (kind === 'reg') return [r[0], r[1], r[2], r[3]].concat(pairs, [r[9], r[10], r[13] || '', r[14] || CONFIG.FISCAL_YEAR, r[12] || JSON.stringify(items)]);
+    return [r[0], r[1], r[2], r[3]].concat(pairs, [r[9], r[10], r[12] || CONFIG.FISCAL_YEAR]);
+  });
+  const H = kind === 'reg' ? REG_HEADERS : BACKUP_HEADERS;
+  sh.getRange(1, 1, Math.max(last, 1), Math.max(lastCol, H.length)).clearContent();
+  headerStyle_(sh.getRange(1, 1, 1, H.length).setValues([H]), kind === 'reg' ? '#1e3a8a' : '#065f46');
+  if (out.length) sh.getRange(2, 1, out.length, H.length).setValues(out);
+  sh.setFrozenRows(1);
+}
+
+/** ชีท "ลงทะเบียนทักษะ" อยู่ในไฟล์ Backup */
 function getRegSheet_() {
   const ss = backupSS_();
   let sh = ss.getSheetByName(CONFIG.REG_SHEET);
   if (!sh) {
     sh = ss.insertSheet(CONFIG.REG_SHEET, 0);
-    sh.getRange(1, 1, 1, REG_HEADERS.length).setValues([REG_HEADERS]).setFontWeight('bold').setBackground('#1e3a8a').setFontColor('#ffffff');
+    headerStyle_(sh.getRange(1, 1, 1, REG_HEADERS.length).setValues([REG_HEADERS]), '#1e3a8a');
     sh.setFrozenRows(1);
-    const old = hrdSS_().getSheetByName(CONFIG.REG_SHEET);
-    if (old && old.getLastRow() > 1) {
-      const rows = old.getRange(2, 1, old.getLastRow() - 1, REG_HEADERS.length).getDisplayValues()
-        .filter(function (r) { return String(r[1] || '').trim(); });
-      if (rows.length) sh.getRange(2, 1, rows.length, REG_HEADERS.length).setValues(rows);
-    }
   }
-  const c0 = REG_HEADERS.length + 1;
-  if (!String(sh.getRange(1, c0 + REG_EXTRA.length - 1).getValue() || '').trim()) {
-    sh.getRange(1, c0, 1, REG_EXTRA.length).setValues([REG_EXTRA]).setFontWeight('bold').setBackground('#1e3a8a').setFontColor('#ffffff');
-  }
+  migrateSheet_(sh, 'reg');
   return sh;
 }
 
+/** ชีท "ประวัติการแก้ไข" (เดิมชื่อ "ประวัติการลงทะเบียน" ระบบเปลี่ยนชื่อให้) */
 function getBackupSheet_() {
   const ss = backupSS_();
-  let sh = ss.getSheetByName(CONFIG.BACKUP_SHEET) || ss.insertSheet(CONFIG.BACKUP_SHEET);
-  if (sh.getLastRow() > 0 && !String(sh.getRange(1, BACKUP_HEADERS.length).getValue() || '').trim()) {
-    sh.getRange(1, BACKUP_HEADERS.length).setValue(BACKUP_HEADERS[BACKUP_HEADERS.length - 1]).setFontWeight('bold').setBackground('#065f46').setFontColor('#ffffff');
-  }
-  if (sh.getLastRow() === 0) {
-    sh.getRange(1, 1, 1, BACKUP_HEADERS.length).setValues([BACKUP_HEADERS]).setFontWeight('bold').setBackground('#065f46').setFontColor('#ffffff');
-    sh.setFrozenRows(1);
-  }
+  let sh = ss.getSheetByName(CONFIG.BACKUP_SHEET);
+  if (!sh) { const old = ss.getSheetByName(CONFIG.BACKUP_SHEET_OLD); if (old) { old.setName(CONFIG.BACKUP_SHEET); sh = old; } else sh = ss.insertSheet(CONFIG.BACKUP_SHEET); }
+  if (sh.getLastRow() === 0) { headerStyle_(sh.getRange(1, 1, 1, BACKUP_HEADERS.length).setValues([BACKUP_HEADERS]), '#065f46'); sh.setFrozenRows(1); }
+  else migrateSheet_(sh, 'backup');
   return sh;
 }
 
 function getRegistrations_() {
   const sh = getRegSheet_(), last = sh.getLastRow(), map = {}, alias = skillAliases_();
   if (last < 2) return map;
-  const W = REG_HEADERS.length + REG_EXTRA.length;
-  sh.getRange(2, 1, last - 1, W).getDisplayValues().forEach(function (row, i) {
+  sh.getRange(2, 1, last - 1, REG_HEADERS.length).getDisplayValues().forEach(function (row, i) {
     const name = String(row[1] || '').trim();
     if (!name) return;
     const skills = [];
-    row.slice(4, 9).filter(String).forEach(function (k) { k = alias[k] || k; if (skills.indexOf(k) < 0) skills.push(k); });
+    [4, 6, 8, 10, 12].map(function (c) { return row[c]; }).filter(String).forEach(function (k) { k = alias[k] || k; if (skills.indexOf(k) < 0) skills.push(k); });
     let plan = null;
-    try { plan = row[12] ? JSON.parse(row[12]) : null; } catch (err) { plan = null; }
+    try { plan = row[REG_COL.json] ? JSON.parse(row[REG_COL.json]) : null; } catch (err) { plan = null; }
     if (plan) plan.forEach(function (it) { it.skill = alias[it.skill] || it.skill; });
-    map[name] = { skills: skills, row: i + 2, time: row[10] || row[0], plan: plan, source: row[13] || '' };
+    map[name] = { skills: skills, row: i + 2, time: row[REG_COL.time] || row[0], plan: plan, source: row[REG_COL.source] || '' };
   });
   return map;
 }
@@ -562,6 +595,31 @@ function validSkillLabels_() {
   return out;
 }
 
+/** หลักสูตรของสำนักงาน ก.พ. ที่แต่ละคนอบรมแล้ว (จากชีท Data ในไฟล์ HRD) → { ชื่อในระบบ: [ชื่อหลักสูตรในระบบ] } */
+function courseKey_(n) { return String(n || '').replace(/\(\s*e-?learning\s*\)/ig, '').replace(/[\s:：\-–]+/g, '').toLowerCase(); }
+function getTrained_(staff) {
+  const out = {};
+  try {
+    const sh = hrdSS_().getSheetByName(CONFIG.TRAINED_SHEET);
+    if (!sh || sh.getLastRow() < 2) return out;
+    const v = sh.getDataRange().getDisplayValues(), h = v[0].map(function (x) { return String(x).trim(); });
+    const ci = function (re, d) { const i = h.findIndex(function (x) { return re.test(x); }); return i >= 0 ? i : d; };
+    const cN = ci(/ชื่อ/, 1), cC = ci(/หลักสูตร/, 5), cA = ci(/หน่วยงาน|ผู้จัด/, 7);
+    const sys = {};
+    const all = skillCourses_();
+    Object.keys(all).forEach(function (k) { (all[k] || []).forEach(function (c) { if (isOcsc_(c)) sys[courseKey_(c.name)] = c.name; }); });
+    const byName = {};
+    staff.forEach(function (p) { byName[normName_(p.name)] = p.name; });
+    v.slice(1).forEach(function (r) {
+      if (!/สำนักงาน\s*ก\.พ\.(?!ร)/.test(String(r[cA] || ''))) return;
+      const who = byName[normName_(r[cN])], cn = sys[courseKey_(r[cC])];
+      if (!who || !cn) return;
+      (out[who] = out[who] || []); if (out[who].indexOf(cn) < 0) out[who].push(cn);
+    });
+  } catch (err) { }
+  return out;
+}
+
 function getInitData() {
   const staff = getEligibleStaff_(), regs = getRegistrations_(), registered = {}, plans = {};
   Object.keys(regs).forEach(function (n) { registered[n] = regs[n].skills; plans[n] = regs[n].plan; });
@@ -572,6 +630,7 @@ function getInitData() {
     groups: skillGroups_(), registered: registered, max: CONFIG.MAX_SKILLS, otherLabel: CONFIG.OTHER_LABEL,
     hasAdmin: true, adminPin: !!CONFIG.ADMIN_PIN,
     editDeadline: editDeadlineText_(), editOpen: editOpen_(), fiscalYear: CONFIG.FISCAL_YEAR, appName: CONFIG.APP_NAME,
+    trained: getTrained_(staff),
   };
 }
 
@@ -742,7 +801,7 @@ function submitPlan(name, plan) {
   plan = plan || {};
   const valid = validSkillLabels_(), mandatory = skillLabel_(CONFIG.MANDATORY_TAB), sc = skillCourses_();
   const clip = function (t) { return String(t || '').replace(/\s+/g, ' ').trim().slice(0, 200); };
-  const items = [], seen = {};
+  const items = [], seen = {}, done = getTrained_([person])[person.name] || [];
   const rawItems = (plan.items || []).slice();
   if (!rawItems.some(function (it) { return it && it.skill === mandatory; })) rawItems.unshift({ skill: mandatory, courses: [] });
   rawItems.forEach(function (it) {
@@ -752,6 +811,7 @@ function submitPlan(name, plan) {
     const list = sc[skill] || [], courses = [];
     (it.courses || []).forEach(function (n) {
       const c = list.filter(function (x) { return x.name === n; })[0];
+      if (c && done.indexOf(c.name) >= 0) throw new Error('คุณอบรมหลักสูตร "' + c.name + '" ไปแล้ว กรุณาเลือกหลักสูตรอื่น');
       if (c && !courses.some(function (y) { return y.name === c.name; })) courses.push({ name: c.name, link: c.link, provider: c.provider, duration: c.duration, cert: c.cert });
     });
     const other = clip(it.other);
@@ -807,20 +867,19 @@ function writePlan_(person, items, source) {
   try {
     const now = Utilities.formatDate(new Date(), 'Asia/Bangkok', 'd/M/yyyy HH:mm:ss');
     const skills = items.map(function (it) { return it.skill; });
-    const padded = skills.concat(['', '', '', '', '']).slice(0, 5);
-    const text = planText_(items), json = JSON.stringify(items);
+    const pairs = skillCoursePairs_(items), json = JSON.stringify(items);
     const sh = getRegSheet_(), existing = getRegistrations_()[person.name];
     if (existing && !editOpen_()) throw new Error('หมดเวลาแก้ไขแล้ว (แก้ไขได้ถึงวันที่ ' + editDeadlineText_() + ') หากต้องการแก้ไข กรุณาติดต่อทีม HRD');
-    const W = REG_HEADERS.length + REG_EXTRA.length;
+    const W = REG_HEADERS.length;
     if (existing) {
       const firstTime = sh.getRange(existing.row, 1).getDisplayValue();
-      sh.getRange(existing.row, 1, 1, W).setValues([[firstTime, person.name, person.position, person.group].concat(padded, [skills.length, now, text, json, source, CONFIG.FISCAL_YEAR])]);
+      sh.getRange(existing.row, 1, 1, W).setValues([[firstTime, person.name, person.position, person.group].concat(pairs, [skills.length, now, source, CONFIG.FISCAL_YEAR, json])]);
       type = 'แก้ไข';
     } else {
-      sh.getRange(sh.getLastRow() + 1, 1, 1, W).setValues([[now, person.name, person.position, person.group].concat(padded, [skills.length, now, text, json, source, CONFIG.FISCAL_YEAR])]);
+      sh.getRange(sh.getLastRow() + 1, 1, 1, W).setValues([[now, person.name, person.position, person.group].concat(pairs, [skills.length, now, source, CONFIG.FISCAL_YEAR, json])]);
       type = 'ลงทะเบียนใหม่';
     }
-    getBackupSheet_().appendRow([now, person.name, person.position, person.group].concat(padded, [skills.length, type + ' · ' + source, text, CONFIG.FISCAL_YEAR]));
+    getBackupSheet_().appendRow([now, person.name, person.position, person.group].concat(pairs, [skills.length, type + ' · ' + source, CONFIG.FISCAL_YEAR]));
   } finally {
     lock.releaseLock();
   }

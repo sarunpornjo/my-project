@@ -146,33 +146,9 @@
   .guide-title { display: flex; align-items: center; gap: 8px; font-size: 1.06rem; font-weight: 700; color: var(--text); margin-bottom: 4px; }
   .guide-title svg.i { color: var(--primary); }
   .back-ask { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
-  .intro { margin: -4px 0 18px; padding: 16px 18px; border-radius: 16px; background: linear-gradient(135deg,#eff6ff,#f5f3ff); border: 1.5px solid var(--primary-border); }
-  .intro-h { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 12px; }
-  .intro-h > div { flex: 1; }
-  .how-btn { flex: none; }
-  .how-btn .chev { transition: transform .2s; }
-  .how-btn[aria-expanded="true"] .chev { transform: rotate(180deg); }
-  .how { margin: -6px 0 14px; }
-  .how .iflow.steps { margin: 0; }
-  .note-hl { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; padding: 10px 14px; border-radius: 12px; background: #fffbeb; border: 1.5px solid #fcd34d; color: #92400e; font-size: .92rem; }
-  .note-hl svg.i { width: 20px; height: 20px; flex: none; color: #d97706; }
   .ph-back { width: 48px; height: 48px; border-radius: 15px; border: 0; background: var(--primary); color: #fff; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; box-shadow: 0 4px 12px rgba(37,99,235,.25); }
   .ph-back:hover { background: var(--primary-hover); }
   .ph-back svg.i { width: 24px; height: 24px; }
-  .intro-h > svg.i { width: 24px; height: 24px; color: var(--primary); flex: none; margin-top: 2px; }
-  .intro-h b { display: block; font-size: 1.1rem; }
-  .intro-h span { color: var(--text-2); }
-  .iflow { display: flex; align-items: stretch; gap: 10px; margin: 0; padding: 0; list-style: none; }
-  .iflow .fl-box { flex: 1; display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 14px; background: #fff; border: 1.5px solid var(--line); position: relative; }
-  .iflow .fl-box b { font-size: 1rem; color: var(--text); }
-  .iflow .fl-box > span:not(.fl-n) { font-size: .86rem; color: var(--text-2); line-height: 1.5; }
-  .iflow .fl-box.must { border-color: var(--rose-border); background: #fff7f8; }
-  .iflow .fl-box.sum { border-color: #6ee7b7; background: #ecfdf5; }
-  .fl-n { width: 26px; height: 26px; border-radius: 50%; background: var(--primary); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: .85rem; margin-bottom: 4px; }
-  .fl-box.must .fl-n { background: #e11d48; } .fl-box.sum .fl-n { background: #059669; }
-  .fl-op { align-self: center; font-size: 1.6rem; font-weight: 800; color: var(--primary); }
-  .iflow.steps { margin: 10px 0 8px; }
-  @media (max-width: 860px) { .iflow { flex-direction: column; } .fl-op { align-self: center; } }
   .guide-desc { margin: 0; font-size: .94rem; color: var(--text-2); line-height: 1.65; }
   .guide-desc strong { color: var(--primary); font-weight: 700; }
   .mandatory-box { display: flex; align-items: center; gap: 12px; background: var(--rose-soft); border: 1.5px solid var(--rose-border); border-radius: 14px; padding: 12px 16px; flex-shrink: 0; }
@@ -793,11 +769,6 @@
   .btn.green { background: var(--green); color: #fff; border-color: var(--green); }
   .btn.green:hover { background: #047857; border-color: #047857; }
   .ask-switch { margin-top: 16px; }
-  .intro-bar { display: flex; align-items: center; gap: 12px; margin: -4px 0 16px; padding: 12px 16px; border-radius: 16px; background: linear-gradient(100deg,#eff6ff,#f8fafc); border: 1.5px solid var(--primary-border); flex-wrap: wrap; }
-  .intro-bar > svg.i { width: 24px; height: 24px; color: var(--primary); flex: none; }
-  .intro-bar b { display: block; font-size: 1.05rem; }
-  .intro-bar span { color: var(--text-2); font-size: .9rem; }
-  .intro-bar .grow { min-width: 240px; }
   .pop-m { max-width: 760px; }
   .pop-m.wide { max-width: 1000px; }
   .pop-h { margin-bottom: 10px; }
@@ -808,9 +779,6 @@
   .pop-h.alert .btn-text svg.i { color: #fff; }
   .pop-foot { padding-top: 14px; margin-top: 10px; border-top: 1px solid var(--line); }
   .pop-foot .btn-row { margin: 0; }
-  .how-pop .hp-t { margin: 4px 0 10px; font-size: 1rem; color: var(--text); }
-  .how-pop .iflow { margin-bottom: 18px; }
-  .how-pop .note-hl { margin: 0; }
   .cf-list { display: grid; gap: 8px; }
   .cf-row { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; }
   .cf-row.must { border-color: var(--rose-border); background: #fff7f8; }
@@ -855,6 +823,16 @@
   #ph-sub .pp-m { display: inline-flex; align-items: center; gap: 6px; }
   #ph-sub .pp-m svg.i { width: 17px; height: 17px; color: var(--primary); }
   #st-2 > .person-strip, #v-ask > .person-strip { display: none; }
+  .how-btn { flex: none; margin-left: auto; color: var(--primary); border-color: var(--primary-border); }
+  .pop-m.narrow { max-width: 600px; }
+  .how-list { list-style: none; margin: 4px 0 0; padding: 0; }
+  .how-list li { display: flex; gap: 14px; padding-bottom: 18px; position: relative; }
+  .how-list li:last-child { padding-bottom: 0; }
+  .how-list li:not(:last-child)::before { content: ''; position: absolute; left: 16px; top: 36px; bottom: 2px; width: 2px; background: var(--primary-border); }
+  .hl-n { width: 34px; height: 34px; border-radius: 50%; background: var(--primary); color: #fff; display: grid; place-items: center; font-weight: 700; flex: none; }
+  .how-list b { display: block; font-size: 1.05rem; color: var(--text); line-height: 34px; }
+  .how-list p { margin: 0; color: var(--text-2); line-height: 1.6; }
+  .hl-dl { color: #be123c; font-weight: 700; }
 </style>
 </head>
 <body>
@@ -935,6 +913,7 @@
       <button type="button" class="ph-back hidden" id="ph-back" title="ย้อนกลับ" aria-label="ย้อนกลับ"><svg class="i"><use href="#i-back"/></svg></button>
       <span class="ph-ico"><svg class="i"><use href="#i-user"/></svg></span>
       <div class="grow"><h1 id="me-h1">ข้อมูลของฉัน</h1><p class="sub" id="ph-sub">แผนพัฒนารายบุคคล (IDP) ประจำปีงบประมาณ 2570</p></div>
+      <button type="button" class="btn light sm how-btn hidden" id="how-btn"><svg class="i"><use href="#i-info"/></svg>วิธีเลือกทักษะ</button>
     </div>
     <div class="admin-links hidden" data-admin="register"></div>
     <div id="init-msg"></div>
@@ -953,11 +932,6 @@
     <div id="st-2" class="step2-wrap fade hidden">
       <div class="person-strip" id="person-strip"></div>
       <div id="prev-note"></div>
-      <div class="intro-bar">
-        <svg class="i"><use href="#i-info"/></svg>
-        <div class="grow"><b>การจัดทำแผน IDP ปีงบประมาณ พ.ศ. 2570</b><span>ทักษะดิจิทัล + เลือกทักษะเพิ่มอย่างน้อย 2 ทักษะ · ทักษะละ 1 หลักสูตร</span></div>
-        <button type="button" class="btn sm how-btn" id="how-btn"><svg class="i"><use href="#i-info"/></svg>วิธีเลือกทักษะและหลักสูตร</button>
-      </div>
       <div class="sk-groups" id="skill-list"></div>
       <div class="action-bar" id="action-bar">
         <div class="bar-left"><span class="bar-status" id="bar-status"></span><div class="counter" id="counter"></div></div>
@@ -1056,24 +1030,12 @@
 </div>
 
 <template id="tpl-how">
-  <div class="how-pop">
-    <h3 class="hp-t">เลือกทักษะอย่างไร</h3>
-    <div class="iflow">
-      <div class="fl-box must"><span class="fl-n">1</span><b>ทักษะดิจิทัล</b><span>ทุกคนต้องมี ตามนโยบายสำนักงาน ก.พ. (ระบบเลือกให้แล้ว)</span></div>
-      <span class="fl-op">+</span>
-      <div class="fl-box"><span class="fl-n">2</span><b>เลือกทักษะเพิ่ม</b><span>ทักษะที่ต้องการพัฒนา อย่างน้อย 2 ทักษะ</span></div>
-      <span class="fl-op">=</span>
-      <div class="fl-box sum"><span class="fl-n">3</span><b>รวมอย่างน้อย 3 ทักษะ</b><span>เลือกได้รวมไม่เกิน 5 ทักษะ</span></div>
-    </div>
-    <h3 class="hp-t">ขั้นตอนในหน้านี้</h3>
-    <ol class="iflow steps">
-      <li class="fl-box must"><span class="fl-n">1</span><b>ทักษะดิจิทัล</b><span>เลือกด้านที่สนใจ แล้วเลือก 1 หลักสูตร</span></li>
-      <li class="fl-box"><span class="fl-n">2</span><b>เลือกทักษะใหม่</b><span>แตะกลุ่มทักษะ แล้วติ๊กอย่างน้อย 2 ทักษะ</span></li>
-      <li class="fl-box"><span class="fl-n">3</span><b>เลือกหลักสูตร</b><span>ทักษะละ 1 หลักสูตร ถ้าไม่มีที่ต้องการ เลือก "หลักสูตรอื่นๆ"</span></li>
-      <li class="fl-box sum"><span class="fl-n">4</span><b>ตรวจสอบและยืนยัน</b><span>กดปุ่มด้านล่างขวาเพื่อส่งแผน</span></li>
-    </ol>
-    <div class="note-hl"><svg class="i"><use href="#i-alert"/></svg><span><b>หมายเหตุ:</b> กรณีไม่มีทักษะที่ต้องการในรายการ ให้ระบุเองที่ <b>"ทักษะอื่นๆ"</b> ท้ายรายการ · หลักสูตรที่ขึ้นว่า <b>"อบรมแล้ว"</b> คือหลักสูตรของสำนักงาน ก.พ. ที่คุณเคยอบรมไปแล้ว จึงเลือกซ้ำไม่ได้</span></div>
-  </div>
+  <ol class="how-list">
+    <li><span class="hl-n">1</span><div><b>เลือกหลักสูตรทักษะดิจิทัล</b><p>ทุกคนต้องมีทักษะนี้ แตะด้านที่สนใจ แล้วเลือก 1 หลักสูตร</p></div></li>
+    <li><span class="hl-n">2</span><div><b>เลือกทักษะเพิ่ม 2–4 ทักษะ</b><p>แตะกลุ่มทักษะ แล้วติ๊กทักษะที่อยากพัฒนา ถ้าไม่มีในรายการ ให้พิมพ์เองที่ "ทักษะอื่นๆ" ท้ายหน้า</p></div></li>
+    <li><span class="hl-n">3</span><div><b>เลือกหลักสูตร ทักษะละ 1 หลักสูตร</b><p>หลักสูตรที่ขึ้นว่า "อบรมแล้ว" เลือกซ้ำไม่ได้</p></div></li>
+    <li><span class="hl-n">4</span><div><b>กด "ตรวจสอบและยืนยัน"</b><p>ปุ่มอยู่มุมขวาล่าง ดูให้ครบแล้วกดส่ง<span class="hl-dl"></span></p></div></li>
+  </ol>
 </template>
 <div class="modal-bg hidden" id="pop" role="dialog" aria-modal="true" aria-labelledby="pop-title">
   <div class="modal pop-m">
@@ -1414,7 +1376,7 @@
   }
 
   var VIEWS = ['v-login', 'v-ask', 'v-me', 'st-2'];
-  function showView(v) { VIEWS.forEach(function (id) { $(id).classList.toggle('hidden', id !== v); }); $('ph-back').classList.toggle('hidden', !(v === 'st-2' && state.backTo)); $('page-register').classList.toggle('on-me', v === 'v-me'); fillPhPerson(v === 'st-2' || v === 'v-ask'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  function showView(v) { VIEWS.forEach(function (id) { $(id).classList.toggle('hidden', id !== v); }); $('ph-back').classList.toggle('hidden', !(v === 'st-2' && state.backTo)); $('how-btn').classList.toggle('hidden', v !== 'st-2'); $('page-register').classList.toggle('on-me', v === 'v-me'); fillPhPerson(v === 'st-2' || v === 'v-ask'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
 
   function loadInit() {
     loading($('login-box'), 'กำลังโหลดรายชื่อบุคลากร…');
@@ -1519,7 +1481,11 @@
   $('pop-close').addEventListener('click', closePop);
   $('pop').addEventListener('click', function (e) { if (e.target === this) closePop(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePop(); });
-  function showHow() { openPop({ icon: 'i-info', title: 'วิธีเลือกทักษะและหลักสูตร', sub: 'แผน IDP ปีงบประมาณ พ.ศ. 2570', body: $('tpl-how').content.cloneNode(true), cls: 'wide' }); }
+  function showHow() {
+    var b = $('tpl-how').content.cloneNode(true), dl = state.init && state.init.editDeadline;
+    if (dl) b.querySelector('.hl-dl').textContent = ' แก้ไขได้ถึงวันที่ ' + dl;
+    openPop({ icon: 'i-info', title: 'วิธีเลือกทักษะ', body: b, cls: 'narrow' });
+  }
   $('how-btn').addEventListener('click', showHow);
   $('admin-entry').addEventListener('click', function () { var b = $('admin-pin'); if (b.firstChild) clear(b); else renderAdminPinBox(b); });
 
@@ -2674,7 +2640,7 @@
         if (!shown) { var em = el('div', 'empty'); em.appendChild(icon('i-info')); em.appendChild(el('span', null, 'ไม่พบข้อมูลตามเงื่อนไขที่เลือก')); content.appendChild(em); }
         else content.appendChild(box);
       } else {
-        var list = allPeople.filter(function (p) { return matchPerson(p, p.group); }).slice().sort(function (a, b) { return a.name.localeCompare(b.name, 'th'); });
+        var list = allPeople.filter(function (p) { return matchPerson(p, p.group); }).slice().sort(function (a, b) { return (a.rank || 999) - (b.rank || 999); });
         if (!list.length) { var em2 = el('div', 'empty'); em2.appendChild(icon('i-info')); em2.appendChild(el('span', null, 'ไม่พบข้อมูลตามเงื่อนไขที่เลือก')); content.appendChild(em2); }
         else { var w2 = el('div', 'fade'); w2.appendChild(buildTable(list, true)); content.appendChild(w2); }
       }

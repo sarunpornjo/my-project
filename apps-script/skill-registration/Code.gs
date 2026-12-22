@@ -244,9 +244,10 @@ function roleTag_(role) {
 
 /**
  * ลำดับการแสดงรายชื่อในแต่ละกลุ่ม
- * 1) บทบาท: ผู้เชี่ยวชาญ > รอง ผอ. > ผู้ช่วย ผอ. > หัวหน้ากลุ่ม/หัวหน้าภาค > คบ.เขต > ผู้ช่วย คบ.เขต > รองหัวหน้ากลุ่ม > อื่นๆ
+ * 1) ผู้บริหารและหัวหน้า: ผู้เชี่ยวชาญ > รอง ผอ. > ผู้ช่วย ผอ. > หัวหน้ากลุ่ม/หัวหน้าภาค > คนอื่นๆ
  * 2) ระดับตำแหน่ง: ชำนาญการพิเศษ > ชำนาญการ > ปฏิบัติการ > ชำนาญงาน > ปฏิบัติงาน
- * 3) เลขเขตสุขภาพ (น้อยไปมาก)  4) วันที่บรรจุครั้งแรก (ก่อนขึ้นก่อน)  5) ชื่อ
+ * 3) บทบาท (ระดับเดียวกัน): คบ.เขต > ผู้ช่วย คบ.เขต > รองหัวหน้ากลุ่ม > อื่นๆ
+ * 4) เลขเขตสุขภาพ (น้อยไปมาก)  5) วันที่บรรจุครั้งแรก (ก่อนขึ้นก่อน)  6) ชื่อ
  */
 function roleTier_(position, role) {
   const p = String(position || '').trim();
@@ -320,7 +321,7 @@ function getEligibleStaff_() {
     if (groupOrder[group] == null) groupOrder[group] = Object.keys(groupOrder).length;
     out.push({
       name: name, position: pos, role: displayRole_(roleTag_(rawRole), group), group: group,
-      _k: [groupRank_(group), groupOrder[group], roleTier_(pos, rawRole), levelRank_(pos), zoneOf_(rawRole), dateKey_(iStart >= 0 ? row[iStart] : '')],
+      _k: [groupRank_(group), groupOrder[group], Math.min(roleTier_(pos, rawRole), 5), levelRank_(pos), roleTier_(pos, rawRole), zoneOf_(rawRole), dateKey_(iStart >= 0 ? row[iStart] : '')],
     });
   }
   out.sort(function (a, b) {
@@ -351,7 +352,7 @@ function evidenceLink_(name) {
 function skillLabel_(tab) { return SKILL_LABELS[tab] || tab; }
 
 /** เรียงหลักสูตร: ของสำนักงาน ก.พ. ขึ้นก่อน แล้วเรียงระดับง่าย → กลาง → ยาก (ระดับเดียวกันคงลำดับเดิมในชีท) */
-function levelRank_(lv) {
+function courseLevelRank_(lv) {
   const t = String(lv || '').toLowerCase();
   if (/begin|ง่าย|พื้นฐาน|ต้น/.test(t)) return 0;
   if (/inter|กลาง/.test(t)) return 1;
@@ -361,7 +362,7 @@ function levelRank_(lv) {
 function isOcsc_(c) { return /สำนักงาน\s*ก\.พ\.(?!ร)/.test(String((c && c.provider) || '')); }
 function byLevel_(list) {
   return list.map(function (c, i) { return { c: c, i: i }; })
-    .sort(function (a, b) { return ((isOcsc_(a.c) ? 0 : 1) - (isOcsc_(b.c) ? 0 : 1)) || (levelRank_(a.c.level) - levelRank_(b.c.level)) || (a.i - b.i); })
+    .sort(function (a, b) { return ((isOcsc_(a.c) ? 0 : 1) - (isOcsc_(b.c) ? 0 : 1)) || (courseLevelRank_(a.c.level) - courseLevelRank_(b.c.level)) || (a.i - b.i); })
     .map(function (x) { return x.c; });
 }
 

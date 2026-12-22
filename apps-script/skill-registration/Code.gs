@@ -24,6 +24,11 @@ const CONFIG = {
   ROLE_KEYWORDS: ['หัวหน้า', 'เขต', 'ผู้ช่วยผู้อำนวยการ'],
   ADMIN_PIN: '', // ใส่รหัสผู้ดูแลเฉพาะในสำเนาที่ติดตั้ง (อย่าเก็บรหัสจริงใน GitHub)
   NO_GROUP_LABEL: 'ผู้บริหาร / ไม่สังกัดกลุ่ม',
+  APP_NAME: 'ระบบ IDP กอง คบ.',
+  FISCAL_YEAR: '2570', // ปีงบประมาณที่บันทึกข้อมูล (แสดงในระบบและบันทึกลงชีท)
+  // ชีท "ไดรฟ์ IDP" (ลิงก์ Google Drive ของแต่ละคน) · ใช้ในหน้าติดตามผล IDP
+  DRIVE_SHEET_ID: '1OaKAFNQsL0ZgQyTFTRoMPF6uBYSXUg_fBwL7M6f4qAQ',
+  DRIVE_SHEET_GID: 1752186322,
 };
 
 const SKILL_LABELS = {
@@ -190,14 +195,21 @@ const REG_HEADERS = ['วันที่ลงทะเบียน', 'ชื่
   'ทักษะที่ 1', 'ทักษะที่ 2', 'ทักษะที่ 3', 'ทักษะที่ 4', 'ทักษะที่ 5',
   'จำนวนทักษะ', 'แก้ไขล่าสุด'];
 // คอลัมน์ต่อท้ายชีทลงทะเบียน (เพิ่มให้อัตโนมัติ ข้อมูลเดิมไม่หาย)
-const REG_EXTRA = ['หลักสูตรที่เลือก', 'ข้อมูลแผน (ระบบใช้ ห้ามแก้)', 'ที่มา'];
+const REG_EXTRA = ['หลักสูตรที่เลือก', 'ข้อมูลแผน (ระบบใช้ ห้ามแก้)', 'ที่มา', 'ปีงบประมาณ'];
 const BACKUP_HEADERS = ['เวลาที่ส่ง', 'ชื่อ - สกุล', 'ตำแหน่ง', 'กลุ่ม/ฝ่าย',
   'ทักษะที่ 1', 'ทักษะที่ 2', 'ทักษะที่ 3', 'ทักษะที่ 4', 'ทักษะที่ 5',
-  'จำนวนทักษะ', 'ประเภท', 'หลักสูตรที่เลือก'];
+  'จำนวนทักษะ', 'ประเภท', 'หลักสูตรที่เลือก', 'ปีงบประมาณ'];
 // ผลการอบรม IDP ปี 70: 1 แถวต่อ 1 คน (ข้าราชการทุกคน) · ค่าเริ่มต้น "ไม่ผ่าน" · แอดมินกดเปลี่ยนในระบบหรือแก้ในชีทได้
 const FOLLOW_SHEET = 'ผลการอบรม IDP 70';
-const FOLLOW_HEADERS = ['ชื่อ - สกุล', 'ตำแหน่ง', 'กลุ่ม/ฝ่าย', 'ทักษะที่เลือก', 'หลักสูตร', 'ผลการอบรม', 'บันทึกล่าสุด'];
-const PASS = 'ผ่าน', FAIL = 'ไม่ผ่าน';
+const FOLLOW_HEADERS = ['ชื่อ - สกุล', 'ตำแหน่ง', 'กลุ่ม/ฝ่าย', 'ทักษะที่เลือก', 'หลักสูตร', 'ผลการอบรม', 'บันทึกล่าสุด', 'ปีงบประมาณ'];
+// สถานะผลการอบรม 3 แบบ (ค่าเดิม "ผ่าน" / "ไม่ผ่าน" ในชีทยังอ่านได้)
+const STATUS = { pass: 'ผ่านตามแผน IDP', partial: 'ผ่าน IDP บางส่วน', fail: 'ยังไม่ผ่านตามแผน IDP' };
+function statusKey_(v) {
+  v = String(v || '').trim();
+  if (v === STATUS.pass || v === 'ผ่าน') return 'pass';
+  if (v === STATUS.partial || /บางส่วน/.test(v)) return 'partial';
+  return 'fail';
+}
 
 function hrdSS_() { return SpreadsheetApp.openById(CONFIG.HRD_SPREADSHEET_ID); }
 
@@ -208,7 +220,7 @@ function doGet(e) {
   t.startPage = ['register', 'courses', 'dashboard', 'knowledge', 'follow'].indexOf(p2) >= 0 ? p2 : 'register';
   t.appUrl = ScriptApp.getService().getUrl();
   return t.evaluate()
-    .setTitle('ระบบ IDP กอง คบ.')
+    .setTitle(CONFIG.APP_NAME + ' ปีงบประมาณ ' + CONFIG.FISCAL_YEAR)
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
@@ -429,7 +441,7 @@ function getRegSheet_() {
     }
   }
   const c0 = REG_HEADERS.length + 1;
-  if (!String(sh.getRange(1, c0).getValue() || '').trim()) {
+  if (!String(sh.getRange(1, c0 + REG_EXTRA.length - 1).getValue() || '').trim()) {
     sh.getRange(1, c0, 1, REG_EXTRA.length).setValues([REG_EXTRA]).setFontWeight('bold').setBackground('#1e3a8a').setFontColor('#ffffff');
   }
   return sh;
@@ -559,7 +571,7 @@ function getInitData() {
     staff: staff, mandatory: { label: skillLabel_(CONFIG.MANDATORY_TAB), tab: CONFIG.MANDATORY_TAB },
     groups: skillGroups_(), registered: registered, max: CONFIG.MAX_SKILLS, otherLabel: CONFIG.OTHER_LABEL,
     hasAdmin: true, adminPin: !!CONFIG.ADMIN_PIN,
-    editDeadline: editDeadlineText_(), editOpen: editOpen_(),
+    editDeadline: editDeadlineText_(), editOpen: editOpen_(), fiscalYear: CONFIG.FISCAL_YEAR, appName: CONFIG.APP_NAME,
   };
 }
 
@@ -749,11 +761,15 @@ function submitPlan(name, plan) {
     items.push({ skill: skill, courses: courses });
   });
   items.sort(function (a, b) { return (a.skill === mandatory ? 0 : 1) - (b.skill === mandatory ? 0 : 1); });
-  (plan.others || []).forEach(function (t) {
-    t = clip(t); if (!t) return;
-    const skill = CONFIG.OTHER_LABEL + ': ' + t;
+  (plan.others || []).forEach(function (o) {
+    // o = { skill: 'ทักษะที่ต้องการพัฒนา', course: 'ชื่อหลักสูตรหรือหัวข้อ' } (รองรับแบบเดิมที่เป็นข้อความเดียว)
+    const sk = clip(typeof o === 'string' ? o : o && o.skill), cs = clip(typeof o === 'string' ? o : o && o.course);
+    if (!sk && !cs) return;
+    if (!sk) throw new Error('กรุณาพิมพ์ชื่อทักษะที่ต้องการพัฒนาในช่อง "ทักษะอื่นๆ"');
+    if (!cs) throw new Error('กรุณาพิมพ์ชื่อหลักสูตรหรือหัวข้อของทักษะ "' + sk + '"');
+    const skill = CONFIG.OTHER_LABEL + ': ' + sk;
     if (seen[skill]) return; seen[skill] = true;
-    items.push({ skill: skill, courses: [{ name: t, other: true }] });
+    items.push({ skill: skill, courses: [{ name: cs, other: true }] });
   });
   if (items.length < CONFIG.MIN_SKILLS) throw new Error('กรุณาเลือกทักษะใหม่เพิ่มอย่างน้อย ' + (CONFIG.MIN_SKILLS - 1) + ' ทักษะ (รวมทักษะดิจิทัลเป็น ' + CONFIG.MIN_SKILLS + ' ทักษะ)');
   if (items.length > CONFIG.MAX_SKILLS) throw new Error('เลือกได้รวมไม่เกิน ' + CONFIG.MAX_SKILLS + ' ทักษะ');
@@ -798,13 +814,13 @@ function writePlan_(person, items, source) {
     const W = REG_HEADERS.length + REG_EXTRA.length;
     if (existing) {
       const firstTime = sh.getRange(existing.row, 1).getDisplayValue();
-      sh.getRange(existing.row, 1, 1, W).setValues([[firstTime, person.name, person.position, person.group].concat(padded, [skills.length, now, text, json, source])]);
+      sh.getRange(existing.row, 1, 1, W).setValues([[firstTime, person.name, person.position, person.group].concat(padded, [skills.length, now, text, json, source, CONFIG.FISCAL_YEAR])]);
       type = 'แก้ไข';
     } else {
-      sh.getRange(sh.getLastRow() + 1, 1, 1, W).setValues([[now, person.name, person.position, person.group].concat(padded, [skills.length, now, text, json, source])]);
+      sh.getRange(sh.getLastRow() + 1, 1, 1, W).setValues([[now, person.name, person.position, person.group].concat(padded, [skills.length, now, text, json, source, CONFIG.FISCAL_YEAR])]);
       type = 'ลงทะเบียนใหม่';
     }
-    getBackupSheet_().appendRow([now, person.name, person.position, person.group].concat(padded, [skills.length, type + ' · ' + source, text]));
+    getBackupSheet_().appendRow([now, person.name, person.position, person.group].concat(padded, [skills.length, type + ' · ' + source, text, CONFIG.FISCAL_YEAR]));
   } finally {
     lock.releaseLock();
   }
@@ -817,14 +833,16 @@ function getFollowSheet_() {
   let sh = ss.getSheetByName(FOLLOW_SHEET);
   if (!sh) {
     sh = ss.insertSheet(FOLLOW_SHEET);
-    sh.getRange(1, 1, 1, FOLLOW_HEADERS.length).setValues([FOLLOW_HEADERS]).setFontWeight('bold').setBackground('#7c2d12').setFontColor('#ffffff');
     sh.setFrozenRows(1);
+  }
+  if (String(sh.getRange(1, FOLLOW_HEADERS.length).getValue() || '').trim() !== FOLLOW_HEADERS[FOLLOW_HEADERS.length - 1]) {
+    sh.getRange(1, 1, 1, FOLLOW_HEADERS.length).setValues([FOLLOW_HEADERS]).setFontWeight('bold').setBackground('#7c2d12').setFontColor('#ffffff');
   }
   return sh;
 }
 /** จัดชีทให้มีข้าราชการครบทุกคน (เรียงตามรายชื่อ) อัปเดตทักษะ/หลักสูตรล่าสุด และคงผลการอบรมเดิมไว้ */
 function syncFollow_() {
-  const staff = getEligibleStaff_(), regs = getRegistrations_(), sh = getFollowSheet_(), W = FOLLOW_HEADERS.length;
+  const staff = getEligibleStaff_(), regs = getRegistrations_(), sh = getFollowSheet_(), W = FOLLOW_HEADERS.length, drive = getDriveLinks_();
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
@@ -836,19 +854,19 @@ function syncFollow_() {
     staff.forEach(function (p) {
       seen[p.name] = true;
       const r = regs[p.name], items = r ? (r.plan || r.skills.map(function (x) { return { skill: x, courses: [] }; })) : [];
-      const o = old[p.name], pass = o && String(o[5]).trim() === PASS;
+      const o = old[p.name], st = statusKey_(o && o[5]);
       rows.push([p.name, p.position, p.group,
         items.map(function (it) { return thaiOf_(it.skill); }).join('\n'),
         items.map(function (it) { return (it.courses || []).map(function (c) { return c.name; }).join(', '); }).join('\n'),
-        pass ? PASS : FAIL, o ? o[6] : '']);
-      people.push({ name: p.name, position: p.position, group: p.group, registered: !!r, pass: pass,
+        STATUS[st], o ? o[6] : '', CONFIG.FISCAL_YEAR]);
+      people.push({ name: p.name, position: p.position, group: p.group, registered: !!r, status: st, pass: st === 'pass', drive: driveFor_(drive, p.name),
         skills: items.map(function (it) { return { skill: it.skill, courses: (it.courses || []).map(function (c) { return c.name; }) }; }) });
     });
-    oldOrder.forEach(function (n) { if (!seen[n]) rows.push(old[n]); }); // คนที่ไม่อยู่ในรายชื่อแล้ว เก็บไว้ท้ายตาราง
+    oldOrder.forEach(function (n) { if (!seen[n]) rows.push(old[n].concat(['', '', '', '', '', '', '', '']).slice(0, W)); }); // คนที่ไม่อยู่ในรายชื่อแล้ว เก็บไว้ท้ายตาราง
     if (rows.length) {
       sh.getRange(2, 1, rows.length, W).setValues(rows);
       try {
-        const rule = SpreadsheetApp.newDataValidation().requireValueInList([PASS, FAIL], true).build();
+        const rule = SpreadsheetApp.newDataValidation().requireValueInList([STATUS.pass, STATUS.partial, STATUS.fail], true).build();
         sh.getRange(2, 6, rows.length, 1).setDataValidation(rule);
       } catch (err) { }
     }
@@ -859,9 +877,13 @@ function syncFollow_() {
 }
 function getFollowup(pin) {
   if (!verifyAdmin(pin)) throw new Error('หน้านี้สำหรับผู้ดูแลระบบเท่านั้น');
-  return { people: syncFollow_(), updated: Utilities.formatDate(new Date(), 'Asia/Bangkok', 'd/M/yyyy HH:mm') };
+  return { people: syncFollow_(), statusLabels: STATUS, fiscalYear: CONFIG.FISCAL_YEAR, driveSheetUrl: 'https://docs.google.com/spreadsheets/d/' + CONFIG.DRIVE_SHEET_ID + '/edit#gid=' + CONFIG.DRIVE_SHEET_GID,
+    updated: Utilities.formatDate(new Date(), 'Asia/Bangkok', 'd/M/yyyy HH:mm') };
 }
-function setTrained(pin, name, pass) {
+/** status = 'pass' | 'partial' | 'fail' (รับ true/false แบบเดิมได้) */
+function setTrained(pin, name, status) {
+  const key = status === true ? 'pass' : status === false ? 'fail' : (STATUS[status] ? status : null);
+  if (!key) throw new Error('สถานะไม่ถูกต้อง');
   if (!verifyAdmin(pin)) throw new Error('หน้านี้สำหรับผู้ดูแลระบบเท่านั้น');
   const person = eligiblePerson_(name), sh = getFollowSheet_();
   const lock = LockService.getScriptLock();
@@ -871,11 +893,51 @@ function setTrained(pin, name, pass) {
     let row = 0;
     if (last > 1) sh.getRange(2, 1, last - 1, 1).getDisplayValues().forEach(function (r, i) { if (!row && String(r[0]).trim() === person.name) row = i + 2; });
     if (!row) { row = Math.max(last, 1) + 1; sh.getRange(row, 1, 1, 3).setValues([[person.name, person.position, person.group]]); }
-    sh.getRange(row, 6, 1, 2).setValues([[pass ? PASS : FAIL, now]]);
+    sh.getRange(row, 6, 1, 3).setValues([[STATUS[key], now, CONFIG.FISCAL_YEAR]]);
   } finally {
     lock.releaseLock();
   }
-  return { name: person.name, pass: !!pass };
+  return { name: person.name, status: key, pass: key === 'pass' };
+}
+
+/* ===== ลิงก์ Google Drive รายบุคคล จากชีท "ไดรฟ์ IDP" ===== */
+function normName_(n) {
+  return String(n || '').replace(/^(นางสาว|นาง|นาย|น\.ส\.|ดร\.|ว่าที่ร้อยตรี|ว่าที่ ร\.ต\.)\s*/, '').replace(/\s+/g, ' ').trim();
+}
+function getDriveLinks_() {
+  const map = {};
+  try {
+    const ss = SpreadsheetApp.openById(CONFIG.DRIVE_SHEET_ID);
+    const sh = ss.getSheets().filter(function (x) { return x.getSheetId() === CONFIG.DRIVE_SHEET_GID; })[0] || ss.getSheets()[0];
+    const rng = sh.getDataRange(), vals = rng.getDisplayValues(), rich = rng.getRichTextValues(), forms = rng.getFormulas();
+    let hr = -1, nameCol = -1;
+    for (let r = 0; r < Math.min(vals.length, 10) && hr < 0; r++) {
+      vals[r].forEach(function (v, c) { if (nameCol < 0 && /ชื่อ/.test(v)) { hr = r; nameCol = c; } });
+    }
+    if (hr < 0) { hr = 0; nameCol = 0; }
+    const urlOf = function (r, c) {
+      const v = String(vals[r][c] || '');
+      if (/^https?:\/\//.test(v)) return v;
+      const rt = rich[r] && rich[r][c]; let u = rt && rt.getLinkUrl();
+      if (!u && rt && rt.getRuns) rt.getRuns().forEach(function (run) { if (!u && run.getLinkUrl()) u = run.getLinkUrl(); });
+      if (!u) { const m = String((forms[r] && forms[r][c]) || '').match(/HYPERLINK\(\s*"([^"]+)"/i); if (m) u = m[1]; }
+      return u || '';
+    };
+    for (let r = hr + 1; r < vals.length; r++) {
+      const n = normName_(vals[r][nameCol]); if (!n) continue;
+      let link = '';
+      for (let c = 0; c < vals[r].length && !link; c++) { if (c === nameCol) continue; const u = urlOf(r, c); if (/drive\.google\.com|docs\.google\.com/.test(u)) link = u; }
+      if (!link) { const u2 = urlOf(r, nameCol); if (/drive\.google\.com/.test(u2)) link = u2; }
+      if (link) map[n] = link;
+    }
+  } catch (err) { Logger.log('อ่านชีทไดรฟ์ IDP ไม่ได้: %s', err); }
+  return map;
+}
+function driveFor_(map, name) {
+  const n = normName_(name);
+  if (map[n]) return map[n];
+  const k = Object.keys(map).filter(function (x) { return x === n || x.indexOf(n) === 0 || n.indexOf(x) === 0; })[0];
+  return k ? map[k] : '';
 }
 
 function setup() {

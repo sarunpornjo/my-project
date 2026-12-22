@@ -204,17 +204,18 @@ const BACKUP_HEADERS = ['เวลาที่ส่ง', 'ชื่อ - สก
 // รูปแบบเดิม (ก่อนแยกคอลัมน์หลักสูตร) ใช้ย้ายข้อมูลเดิมมาอัตโนมัติ
 const OLD_REG_HEADERS = ['วันที่ลงทะเบียน', 'ชื่อ - สกุล', 'ตำแหน่ง', 'กลุ่ม/ฝ่าย', 'ทักษะที่ 1', 'ทักษะที่ 2', 'ทักษะที่ 3', 'ทักษะที่ 4', 'ทักษะที่ 5',
   'จำนวนทักษะ', 'แก้ไขล่าสุด', 'หลักสูตรที่เลือก', 'ข้อมูลแผน (ระบบใช้ ห้ามแก้)', 'ที่มา', 'ปีงบประมาณ'];
-// ผลการอบรม IDP ปี 70: 1 แถวต่อ 1 คน (ข้าราชการทุกคน) · ค่าเริ่มต้น "ไม่ผ่าน" · แอดมินกดเปลี่ยนในระบบหรือแก้ในชีทได้
+// ผลการอบรม IDP ปี 70: 1 แถวต่อ 1 คน (ข้าราชการทุกคน) · บันทึกผลแยกรายทักษะ แล้วคำนวณ % และผลรวมให้
+// ผ่านครบทุกทักษะ (100%) = "ผ่าน" นอกนั้น = "ไม่ผ่าน" · แอดมินกดในระบบ หรือแก้คอลัมน์ "ผลทักษะที่ 1-5" ในชีทได้
 const FOLLOW_SHEET = 'ผลการอบรม IDP 70';
-const FOLLOW_HEADERS = ['ชื่อ - สกุล', 'ตำแหน่ง', 'กลุ่ม/ฝ่าย', 'ทักษะที่เลือก', 'หลักสูตร', 'ผลการอบรม', 'บันทึกล่าสุด', 'ปีงบประมาณ'];
-// สถานะผลการอบรม 3 แบบ (ค่าเดิม "ผ่าน" / "ไม่ผ่าน" ในชีทยังอ่านได้)
-const STATUS = { pass: 'ผ่านตามแผน IDP', partial: 'ผ่าน IDP บางส่วน', fail: 'ยังไม่ผ่านตามแผน IDP' };
-function statusKey_(v) {
-  v = String(v || '').trim();
-  if (v === STATUS.pass || v === 'ผ่าน') return 'pass';
-  if (v === STATUS.partial || /บางส่วน/.test(v)) return 'partial';
-  return 'fail';
-}
+const FOLLOW_MAX = 5;
+const FOLLOW_HEADERS = ['ชื่อ - สกุล', 'ตำแหน่ง', 'กลุ่ม/ฝ่าย'].concat(
+  [1, 2, 3, 4, 5].reduce(function (a, n) { return a.concat(['ทักษะที่ ' + n, 'หลักสูตรที่ ' + n, 'ผลทักษะที่ ' + n]); }, []),
+  ['ผ่านแล้ว (%)', 'ความคืบหน้า', 'ผลการอบรม', 'บันทึกล่าสุด', 'ปีงบประมาณ']);
+const FOLLOW_COL = { pct: 19, bar: 20, status: 21, time: 22, year: 23 }; // คอลัมน์ (เริ่ม 1)
+function followResCol_(i) { return 6 + i * 3; } // คอลัมน์ "ผลทักษะที่ i+1" (เริ่ม 1)
+const STATUS = { pass: 'ผ่าน', fail: 'ไม่ผ่าน' };
+/** อ่านค่าสถานะจากชีท (รับคำเดิม "ผ่านตามแผน IDP" ได้ · "ผ่าน IDP บางส่วน" ถือว่ายังไม่ผ่าน) */
+function statusKey_(v) { v = String(v || '').trim(); return v === STATUS.pass || v === 'ผ่านตามแผน IDP' ? 'pass' : 'fail'; }
 
 function hrdSS_() { return SpreadsheetApp.openById(CONFIG.HRD_SPREADSHEET_ID); }
 
@@ -889,53 +890,112 @@ function writePlan_(person, items, source) {
   return { ok: true, name: person.name, skills: items.map(function (it) { return it.skill; }), plan: items, source: source, type: type };
 }
 
-/* ===== ติดตามผล IDP ปี 70 (เฉพาะผู้ดูแล) · แท็บ "ผลการอบรม IDP 70" ในไฟล์ Backup ===== */
+/* ===== ติดตามผล IDP ปี 70 · แท็บ "ผลการอบรม IDP 70" ในไฟล์ Backup ===== */
 function getFollowSheet_() {
   const ss = backupSS_();
   let sh = ss.getSheetByName(FOLLOW_SHEET);
-  if (!sh) {
-    sh = ss.insertSheet(FOLLOW_SHEET);
+  if (!sh) sh = ss.insertSheet(FOLLOW_SHEET);
+  const W = FOLLOW_HEADERS.length, maxC = sh.getMaxColumns();
+  if (maxC < W) sh.insertColumnsAfter(maxC, W - maxC);
+  const head = sh.getRange(1, 1, 1, W).getDisplayValues()[0];
+  if (String(head[5]).trim() !== FOLLOW_HEADERS[5]) {
+    if (String(head[0]).trim()) migrateFollow_(sh);
+    sh.getRange(1, 1, 1, W).setValues([FOLLOW_HEADERS]).setFontWeight('bold').setBackground('#7c2d12').setFontColor('#ffffff');
     sh.setFrozenRows(1);
-  }
-  if (String(sh.getRange(1, FOLLOW_HEADERS.length).getValue() || '').trim() !== FOLLOW_HEADERS[FOLLOW_HEADERS.length - 1]) {
-    sh.getRange(1, 1, 1, FOLLOW_HEADERS.length).setValues([FOLLOW_HEADERS]).setFontWeight('bold').setBackground('#7c2d12').setFontColor('#ffffff');
   }
   return sh;
 }
-/** จัดชีทให้มีข้าราชการครบทุกคน (เรียงตามรายชื่อ) อัปเดตทักษะ/หลักสูตรล่าสุด และคงผลการอบรมเดิมไว้ */
+/** ย้ายชีทแบบเดิม (ผลเดียวต่อคน) มาเป็นผลรายทักษะ โดยสำเนาชีทเดิมเก็บไว้ก่อน */
+function migrateFollow_(sh) {
+  sh.copyTo(sh.getParent()).setName(sh.getName() + ' (รูปแบบเดิม ' + Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyyMMdd-HHmmss') + ')');
+  const last = sh.getLastRow(), W = FOLLOW_HEADERS.length;
+  const old = last > 1 ? sh.getRange(2, 1, last - 1, 8).getDisplayValues() : [];
+  const rows = old.filter(function (r) { return String(r[0]).trim(); }).map(function (r) {
+    const sk = String(r[3]).split('\n'), co = String(r[4]).split('\n'), res = statusKey_(r[5]), out = [r[0], r[1], r[2]];
+    for (let i = 0; i < FOLLOW_MAX; i++) out.push(safeCell_(sk[i]), safeCell_(co[i]), sk[i] ? STATUS[res] : '');
+    return out.concat(['', '', '', r[6], r[7]]);
+  });
+  const all = sh.getRange(1, 1, Math.max(last, 1), W);
+  all.clearContent();
+  try { all.clearDataValidations(); } catch (err) { }
+  if (rows.length) sh.getRange(2, 1, rows.length, W).setValues(rows);
+}
+/** กันข้อความที่ผู้ใช้พิมพ์เองกลายเป็นสูตรในชีท */
+function safeCell_(v) { v = String(v == null ? '' : v); return /^[=+\-@]/.test(v) ? "'" + v : v; }
+/** สูตรในชีท: % ที่ผ่าน, หลอดความคืบหน้า, ผลรวม (แก้ผลรายทักษะในชีทแล้วเปลี่ยนตามทันที) */
+function followFormulas_(row) {
+  const sk = ['D', 'G', 'J', 'M', 'P'], rs = ['F', 'I', 'L', 'O', 'R'];
+  const total = sk.map(function (c) { return '(' + c + row + '<>"")'; }).join('+');
+  const done = rs.map(function (c, i) { return '(' + sk[i] + row + '<>"")*(' + c + row + '="' + STATUS.pass + '")'; }).join('+');
+  return ['=IF((' + total + ')=0,0,(' + done + ')/(' + total + '))',
+    '=SPARKLINE(S' + row + ',{"charttype","bar";"max",1;"color1","#22c55e"})',
+    '=IF(S' + row + '=1,"' + STATUS.pass + '","' + STATUS.fail + '")'];
+}
+function followPct_(skills) {
+  return skills.length ? Math.round(skills.filter(function (x) { return x.pass; }).length / skills.length * 100) : 0;
+}
+/** จัดชีทให้มีข้าราชการครบทุกคน (เรียงตามรายชื่อ) อัปเดตทักษะ/หลักสูตรล่าสุด และคงผลรายทักษะเดิมไว้ */
 function syncFollow_() {
-  const staff = getEligibleStaff_(), regs = getRegistrations_(), sh = getFollowSheet_(), W = FOLLOW_HEADERS.length, drive = getDriveLinks_();
+  const staff = getEligibleStaff_(), regs = getRegistrations_(), W = FOLLOW_HEADERS.length, drive = getDriveLinks_();
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    const last = sh.getLastRow(), old = {}, oldOrder = [];
+    const sh = getFollowSheet_(), last = sh.getLastRow(), old = {}, oldOrder = [];
     if (last > 1) sh.getRange(2, 1, last - 1, W).getDisplayValues().forEach(function (r) {
       const n = String(r[0]).trim(); if (!n) return; old[n] = r; oldOrder.push(n);
     });
     const seen = {}, rows = [], people = [];
+    const push = function (left, cells, time, year) {
+      rows.push(left.concat(cells, followFormulas_(rows.length + 2), [time, year]));
+    };
     staff.forEach(function (p) {
       seen[p.name] = true;
-      const r = regs[p.name], items = r ? (r.plan || r.skills.map(function (x) { return { skill: x, courses: [] }; })) : [];
-      const o = old[p.name], st = statusKey_(o && o[5]);
-      rows.push([p.name, p.position, p.group,
-        items.map(function (it) { return thaiOf_(it.skill); }).join('\n'),
-        items.map(function (it) { return (it.courses || []).map(function (c) { return c.name; }).join(', '); }).join('\n'),
-        STATUS[st], o ? o[6] : '', CONFIG.FISCAL_YEAR]);
-      people.push({ name: p.name, position: p.position, group: p.group, registered: !!r, status: st, pass: st === 'pass', drive: driveFor_(drive, p.name),
-        skills: items.map(function (it) { return { skill: it.skill, courses: (it.courses || []).map(function (c) { return c.name; }) }; }) });
+      const r = regs[p.name], items = (r ? (r.plan || r.skills.map(function (x) { return { skill: x, courses: [] }; })) : []).slice(0, FOLLOW_MAX);
+      const o = old[p.name], prev = {};
+      // ผลเดิมผูกกับ "ทักษะ + หลักสูตร": ถ้าเปลี่ยนหลักสูตรภายหลัง จะเริ่มเป็นไม่ผ่านใหม่
+      if (o) for (let i = 0; i < FOLLOW_MAX; i++) if (o[3 + i * 3]) prev[o[3 + i * 3] + '|' + o[4 + i * 3]] = statusKey_(o[5 + i * 3]) === 'pass';
+      const cells = [], skills = [];
+      for (let i = 0; i < FOLLOW_MAX; i++) {
+        const it = items[i];
+        if (!it) { cells.push('', '', ''); continue; }
+        const names = (it.courses || []).map(function (c) { return c.name; }), sk = thaiOf_(it.skill), co = names.join(', ');
+        const pass = !!prev[sk + '|' + co];
+        cells.push(safeCell_(sk), safeCell_(co), STATUS[pass ? 'pass' : 'fail']);
+        skills.push({ skill: it.skill, courses: names, pass: pass });
+      }
+      push([p.name, p.position, p.group], cells, o ? o[FOLLOW_COL.time - 1] : '', CONFIG.FISCAL_YEAR);
+      const pct = followPct_(skills);
+      people.push({ name: p.name, position: p.position, group: p.group, registered: !!r, percent: pct, status: pct === 100 ? 'pass' : 'fail', pass: pct === 100,
+        drive: driveFor_(drive, p.name), skills: skills });
     });
-    oldOrder.forEach(function (n) { if (!seen[n]) rows.push(old[n].concat(['', '', '', '', '', '', '', '']).slice(0, W)); }); // คนที่ไม่อยู่ในรายชื่อแล้ว เก็บไว้ท้ายตาราง
+    // คนที่ไม่อยู่ในรายชื่อแล้ว เก็บไว้ท้ายตาราง
+    oldOrder.forEach(function (n) {
+      if (seen[n]) return; seen[n] = true; const o = old[n];
+      push(o.slice(0, 3), o.slice(3, 3 + FOLLOW_MAX * 3).map(safeCell_), o[FOLLOW_COL.time - 1], o[FOLLOW_COL.year - 1]);
+    });
     if (rows.length) {
       sh.getRange(2, 1, rows.length, W).setValues(rows);
       try {
-        const rule = SpreadsheetApp.newDataValidation().requireValueInList([STATUS.pass, STATUS.partial, STATUS.fail], true).build();
-        sh.getRange(2, 6, rows.length, 1).setDataValidation(rule);
-      } catch (err) { }
+        const rule = SpreadsheetApp.newDataValidation().requireValueInList([STATUS.pass, STATUS.fail], true).build();
+        for (let i = 0; i < FOLLOW_MAX; i++) sh.getRange(2, followResCol_(i), rows.length, 1).setDataValidation(rule);
+        sh.getRange(2, FOLLOW_COL.pct, rows.length, 1).setNumberFormat('0%');
+        followColors_(sh);
+      } catch (err) { Logger.log('จัดรูปแบบชีทผลการอบรมไม่ได้: %s', err); }
     }
     return people;
   } finally {
     lock.releaseLock();
   }
+}
+/** สีพาสเทลในชีท: ผ่าน = เขียว, ไม่ผ่าน = แดง (ตั้งครั้งเดียว ไม่ทับรูปแบบที่ผู้ใช้เพิ่มเอง) */
+function followColors_(sh) {
+  const rules = sh.getConditionalFormatRules();
+  if (rules.length) return;
+  const n = Math.max(sh.getMaxRows() - 1, 1), cols = [FOLLOW_COL.status];
+  for (let i = 0; i < FOLLOW_MAX; i++) cols.push(followResCol_(i));
+  const ranges = cols.map(function (c) { return sh.getRange(2, c, n, 1); });
+  const mk = function (text, bg, fg) { return SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(text).setBackground(bg).setFontColor(fg).setRanges(ranges).build(); };
+  sh.setConditionalFormatRules([mk(STATUS.pass, '#dcfce7', '#14532d'), mk(STATUS.fail, '#ffe4e6', '#881337')]);
 }
 /** ทุกคนดูกราฟ รายชื่อ และลิงก์ไดรฟ์ได้ · แอดมินเท่านั้นที่เปลี่ยนสถานะได้ */
 function getFollowup(pin) {
@@ -943,30 +1003,39 @@ function getFollowup(pin) {
   if (!admin) {
     // ผู้ใช้ทั่วไป: ดูกราฟและรายชื่อได้ (อ่านอย่างเดียว) รวมลิงก์ไดรฟ์รายบุคคล · ไม่ส่งลิงก์ชีท
     return { admin: false, statusLabels: STATUS, fiscalYear: CONFIG.FISCAL_YEAR,
-      people: people.map(function (p) { return { name: p.name, position: p.position, group: p.group, registered: p.registered, status: p.status, pass: p.pass, drive: p.drive, skills: p.skills }; }),
+      people: people.map(function (p) { return { name: p.name, position: p.position, group: p.group, registered: p.registered, percent: p.percent, status: p.status, pass: p.pass, drive: p.drive, skills: p.skills }; }),
       updated: Utilities.formatDate(new Date(), 'Asia/Bangkok', 'd/M/yyyy HH:mm') };
   }
   return { admin: true, people: people, statusLabels: STATUS, fiscalYear: CONFIG.FISCAL_YEAR, driveSheetUrl: 'https://docs.google.com/spreadsheets/d/' + CONFIG.DRIVE_SHEET_ID + '/edit#gid=' + CONFIG.DRIVE_SHEET_GID,
     updated: Utilities.formatDate(new Date(), 'Asia/Bangkok', 'd/M/yyyy HH:mm') };
 }
-/** status = 'pass' | 'partial' | 'fail' (รับ true/false แบบเดิมได้) */
-function setTrained(pin, name, status) {
-  const key = status === true ? 'pass' : status === false ? 'fail' : (STATUS[status] ? status : null);
-  if (!key) throw new Error('สถานะไม่ถูกต้อง');
+/** บันทึกผล (เฉพาะผู้ดูแล) · status = 'pass' | 'fail' · ระบุ skill = เฉพาะทักษะนั้น, ไม่ระบุ = ทุกทักษะของคนนั้น */
+function setTrained(pin, name, status, skill) {
   if (!verifyAdmin(pin)) throw new Error('หน้านี้สำหรับผู้ดูแลระบบเท่านั้น');
-  const person = eligiblePerson_(name), sh = getFollowSheet_();
-  const lock = LockService.getScriptLock();
+  if (!Object.prototype.hasOwnProperty.call(STATUS, String(status))) throw new Error('สถานะไม่ถูกต้อง');
+  const person = eligiblePerson_(name), want = skill ? thaiOf_(skill) : '', lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    const now = Utilities.formatDate(new Date(), 'Asia/Bangkok', 'd/M/yyyy HH:mm'), last = sh.getLastRow();
-    let row = 0;
-    if (last > 1) sh.getRange(2, 1, last - 1, 1).getDisplayValues().forEach(function (r, i) { if (!row && String(r[0]).trim() === person.name) row = i + 2; });
-    if (!row) { row = Math.max(last, 1) + 1; sh.getRange(row, 1, 1, 3).setValues([[person.name, person.position, person.group]]); }
-    sh.getRange(row, 6, 1, 3).setValues([[STATUS[key], now, CONFIG.FISCAL_YEAR]]);
+    const sh = getFollowSheet_(), last = sh.getLastRow(), W = FOLLOW_HEADERS.length;
+    const vals = last > 1 ? sh.getRange(2, 1, last - 1, W).getDisplayValues() : [];
+    let k = -1;
+    vals.forEach(function (r, i) { if (k < 0 && String(r[0]).trim() === person.name) k = i; });
+    if (k < 0) throw new Error('ไม่พบรายชื่อในชีทผลการอบรม กรุณาโหลดหน้าใหม่');
+    const r = vals[k], skills = [];
+    let hit = false;
+    for (let i = 0; i < FOLLOW_MAX; i++) {
+      const c = followResCol_(i), sk = String(r[c - 3]).trim(); if (!sk) continue;
+      let pass = statusKey_(r[c - 1]) === 'pass';
+      if (!want || sk === want) { pass = status === 'pass'; hit = true; sh.getRange(k + 2, c).setValue(STATUS[status]); }
+      skills.push({ skill: sk, pass: pass });
+    }
+    if (!hit) throw new Error(skills.length ? 'แผนของบุคลากรมีการเปลี่ยนแปลง กรุณาโหลดหน้าใหม่' : 'บุคลากรยังไม่ได้เลือกทักษะ จึงยังบันทึกผลไม่ได้');
+    sh.getRange(k + 2, FOLLOW_COL.time).setValue(Utilities.formatDate(new Date(), 'Asia/Bangkok', 'd/M/yyyy HH:mm'));
+    const pct = followPct_(skills);
+    return { name: person.name, percent: pct, status: pct === 100 ? 'pass' : 'fail', pass: pct === 100 };
   } finally {
     lock.releaseLock();
   }
-  return { name: person.name, status: key, pass: key === 'pass' };
 }
 
 /* ===== ลิงก์ Google Drive รายบุคคล จากชีท "ไดรฟ์ IDP" ===== */

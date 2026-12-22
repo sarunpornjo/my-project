@@ -542,13 +542,13 @@
   .f-sb svg.i { width: 15px; height: 15px; }
   .f-sb:hover:not(.on) { background: #fff; }
   .f-sb.on.g { background: #86efac; color: #14532d; } .f-sb.on.o { background: #fcd34d; color: #713f12; } .f-sb.on.r { background: #fda4af; color: #881337; }
-  .f-row.st-pass { border-left: 4px solid #4ade80; } .f-row.st-partial { border-left: 4px solid #eab308; } .f-row.st-fail { border-left: 4px solid #fb7185; }
+  .f-row.st-pass { border-left: 4px solid #4ade80; } .f-row.st-fail { border-left: 4px solid #fb7185; }
   .f-ctrl .select-wrap input, .f-ctrl .select-wrap select, .f-ctrl .f-clear { height: 48px; min-height: 48px; margin: 0; }
   .f-ctrl .f-clear { padding: 0 16px; }
   .f-table { display: flex; flex-direction: column; gap: 8px; }
-  .f-table .f-tr { display: grid; grid-template-columns: minmax(220px, 1.1fr) 2fr 70px 240px; gap: 14px; align-items: center; }
+  .f-table .f-tr { display: grid; grid-template-columns: minmax(190px, 1fr) 2.2fr 130px 60px 150px; gap: 14px; align-items: center; }
   .f-th { padding: 8px 14px; border-radius: 10px; background: #f1f5f9; font-weight: 700; font-size: .86rem; color: var(--text-2); }
-  .f-th > div:nth-child(3) { text-align: center; }
+  .f-th > div:nth-child(4) { text-align: center; }
   .f-table .f-row { padding: 10px 14px; }
   .f-who span { display: block; }
   .f-dcell { display: flex; justify-content: center; }
@@ -556,15 +556,13 @@
   .f-drive .gdrive { width: 22px; height: 20px; }
   .f-st select.ctrl { padding-left: 16px; min-height: 44px; font-weight: 700; }
   .f-st select.st-pass { color: #14532d; border-color: #86efac; background: #f0fdf4; }
-  .f-st select.st-partial { color: #854d0e; border-color: #fcd34d; background: #fefce8; }
   .f-st select.st-fail { color: #881337; border-color: #fda4af; background: #fff1f2; }
   .f-st option { color: var(--text); background: #fff; }
-  .fo-kpis { flex: 1; min-width: 300px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .fo-kpis { flex: 1; min-width: 300px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
   .fo-kpis .kpi { margin: 0; }
   .f-badge { display: inline-flex; align-items: center; gap: 6px; justify-self: start; padding: 8px 14px; border-radius: 12px; font-weight: 700; font-size: .9rem; border: 1.5px solid; }
   .f-badge svg.i { width: 16px; height: 16px; }
   .f-badge.st-pass { color: #14532d; border-color: #86efac; background: #f0fdf4; }
-  .f-badge.st-partial { color: #854d0e; border-color: #fcd34d; background: #fefce8; }
   .f-badge.st-fail { color: #881337; border-color: #fda4af; background: #fff1f2; }
   .f-adm { margin-bottom: 12px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 18px; border-radius: 14px; background: #f8fafc; border: 1.5px dashed var(--line-strong); color: var(--text-2); }
   .f-adm > svg.i { width: 20px; height: 20px; color: var(--muted); }
@@ -813,7 +811,6 @@
   .fo-kpis .kpi.fk .ico { background: rgba(255,255,255,.6) !important; }
   .fo-kpis .kpi.fk-all { background: linear-gradient(135deg,#bfdbfe,#e0f2fe); } .fo-kpis .kpi.fk-all .v, .fo-kpis .kpi.fk-all .l { color: #1e3a8a; } .fo-kpis .kpi.fk-all .ico { color: #1d4ed8 !important; }
   .fo-kpis .kpi.fk-pass { background: linear-gradient(135deg,#86efac,#dcfce7); } .fo-kpis .kpi.fk-pass .v, .fo-kpis .kpi.fk-pass .l { color: #14532d; } .fo-kpis .kpi.fk-pass .ico { color: #15803d !important; }
-  .fo-kpis .kpi.fk-partial { background: linear-gradient(135deg,#fcd34d,#fef9c3); } .fo-kpis .kpi.fk-partial .v, .fo-kpis .kpi.fk-partial .l { color: #713f12; } .fo-kpis .kpi.fk-partial .ico { color: #a16207 !important; }
   .fo-kpis .kpi.fk-fail { background: linear-gradient(135deg,#fda4af,#ffe4e6); } .fo-kpis .kpi.fk-fail .v, .fo-kpis .kpi.fk-fail .l { color: #881337; } .fo-kpis .kpi.fk-fail .ico { color: #be123c !important; }
   .fo-kpis .kpi.fk:hover { filter: brightness(1.06); transform: translateY(-1px); }
   #page-register.ph-named > .page-head .ph-ico { display: none; }
@@ -902,6 +899,12 @@
 
   }
   @media (max-width: 820px) { input, select, textarea { font-size: 16px !important; } } /* กัน iPhone ซูมหน้าเองตอนพิมพ์ */
+  /* ผลรายทักษะ + หลอดความคืบหน้ารายคน */
+  @media (max-width: 1080px) { .f-ctrl > :first-child, .f-ctrl > .f-clear { grid-column: 1 / -1; } }
+  .f-chip.fsk { font-weight: 600; text-align: left; } .f-chip.fsk.r { color: #9f1239; border-color: #fda4af; background: #fff1f2; } .f-chip.fsk.g { color: #14532d; border-color: #86efac; background: #f0fdf4; }
+  span.f-chip.fsk { cursor: default; } button.f-chip.fsk:hover { box-shadow: var(--shadow-sm); filter: brightness(.97); } .f-chip.fsk svg.i { flex: none; }
+  .f-prog { min-width: 0; } .fp-l { display: flex; justify-content: space-between; align-items: baseline; font-size: .8rem; color: var(--muted); margin-bottom: 4px; } .fp-l b { font-size: .9rem; color: var(--text); }
+  .fp-t { height: 8px; border-radius: 99px; background: #e2e8f0; overflow: hidden; } .fp-t i { display: block; height: 100%; border-radius: 99px; background: #4ade80; } .f-prog.full .fp-l b { color: #15803d; }
   /* ===== จอเล็ก: แท็บเล็ต / หน้าต่างที่ย่อ / มือถือ ===== */
   .kpis > *, .sk-list > *, .dash-grid > *, .fo-kpis > * { min-width: 0; }
   @media (max-width: 1080px) { .me-sub { white-space: normal; } }
@@ -2841,20 +2844,22 @@
     call('getFollowup', [state.admin ? state.pin : ''], function (d) { state.follow = d; renderFollow(); }, function (e) { showError($('follow-body'), e); });
   }
   function fSkillKey(k) { return k.indexOf(otherPrefix()) === 0 ? state.init.otherLabel : k; }
-  var FST = [['pass', 'ผ่านตามแผน IDP', 'g'], ['partial', 'ผ่าน IDP บางส่วน', 'o'], ['fail', 'ยังไม่ผ่านตามแผน IDP', 'r']];
+  var FST = [['pass', 'ผ่าน', 'g'], ['fail', 'ไม่ผ่าน', 'r']];
+  function fPct(p) { return p.skills.length ? Math.round(p.skills.filter(function (x) { return x.pass; }).length / p.skills.length * 100) : 0; }
+  function fRecalc(p) { p.percent = fPct(p); p.pass = p.percent === 100; p.status = p.pass ? 'pass' : 'fail'; }
   function fstLabel(k) { var d = state.follow && state.follow.statusLabels; return (d && d[k]) || FST.filter(function (x) { return x[0] === k; })[0][1]; }
   function stackBar(label, cnt, onPick) {
     var r = el('div', 'fbar'), lb = el('div', 'fb-l'); lb.appendChild(el('b', null, label)); r.appendChild(lb);
-    var tot = cnt.pass + cnt.partial + cnt.fail, tr = el('div', 'fb-track');
+    var tot = cnt.pass + cnt.fail, tr = el('div', 'fb-track');
     FST.forEach(function (x) {
       var n = cnt[x[0]]; if (!n) return; var seg = el('button', 'fb-seg ' + x[2], String(n)); seg.type = 'button'; seg.style.width = (n / (tot || 1) * 100) + '%';
       attachTip(seg, label + ' · ' + fstLabel(x[0]) + ' ' + n + ' คน'); if (onPick) seg.addEventListener('click', function () { onPick(x[0]); }); tr.appendChild(seg);
     });
     r.appendChild(tr); r.appendChild(el('span', 'fb-n', cnt.pass + '/' + tot)); return r;
   }
-  function zero() { return { pass: 0, partial: 0, fail: 0 }; }
+  function zero() { return { pass: 0, fail: 0 }; }
   function fDonut(cnt) {
-    var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), tot = cnt.pass + cnt.partial + cnt.fail || 1, R = 70, C = 2 * Math.PI * R, off = 0;
+    var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), tot = cnt.pass + cnt.fail || 1, R = 70, C = 2 * Math.PI * R, off = 0;
     svg.setAttribute('viewBox', '0 0 180 180'); svg.setAttribute('class', 'f-donut'); svg.setAttribute('role', 'img');
     var bg = document.createElementNS(NS, 'circle'); bg.setAttribute('cx', 90); bg.setAttribute('cy', 90); bg.setAttribute('r', R); bg.setAttribute('class', 'dn-bg'); svg.appendChild(bg);
     FST.forEach(function (x) {
@@ -2864,7 +2869,7 @@
       svg.appendChild(c); off += len;
     });
     var t = document.createElementNS(NS, 'text'); t.setAttribute('x', 90); t.setAttribute('y', 88); t.setAttribute('class', 'dn-v'); t.textContent = Math.round(cnt.pass / tot * 100) + '%'; svg.appendChild(t);
-    var t2 = document.createElementNS(NS, 'text'); t2.setAttribute('x', 90); t2.setAttribute('y', 112); t2.setAttribute('class', 'dn-l'); t2.textContent = 'ผ่านตามแผน'; svg.appendChild(t2);
+    var t2 = document.createElementNS(NS, 'text'); t2.setAttribute('x', 90); t2.setAttribute('y', 112); t2.setAttribute('class', 'dn-l'); t2.textContent = 'ผ่าน'; svg.appendChild(t2);
     return svg;
   }
   function driveIcon() {
@@ -2881,7 +2886,7 @@
     var d = state.follow, body = $('follow-body'), keepY = window.scrollY, admin = !!d.admin; clear(body);
     $('follow-updated').textContent = 'ปีงบประมาณ พ.ศ. ' + (d.fiscalYear || '2570') + ' · อัปเดตล่าสุด ' + d.updated + (admin ? ' · โหมดผู้ดูแลระบบ' : '');
     var people = d.people, all = zero(), N = people.length;
-    people.forEach(function (p) { p.status = p.status || (p.pass ? 'pass' : 'fail'); all[p.status]++; });
+    people.forEach(function (p) { fRecalc(p); all[p.status]++; });
     function pct(n) { return N ? Math.round(n / N * 100) : 0; }
     function pick(f) { return f; }
     var oc = el('div', 'card f-over fade'); oc.appendChild(cardHead('i-chart', 'ภาพรวมผลการอบรม IDP ทั้งหมด', 'ข้าราชการทั้งหมด ' + N + ' คน · กดที่กล่องเพื่อดูรายชื่อ'));
@@ -2889,9 +2894,8 @@
     var k = el('div', 'fo-kpis');
     function fk(ic, bg, fg, v, l, st) { var t = kpi(ic, bg, fg, v, l, function () { state.fStatus = st; state.fGroup = ''; state.fSkill = ''; drawList(); scrollList(); }); t.classList.add('fk', 'fk-' + st); return t; }
     k.appendChild(fk('i-users', '#eff6ff', '#2563eb', N, 'ข้าราชการทั้งหมด (คน)', 'all'));
-    k.appendChild(fk('i-check', '#ecfdf5', '#059669', all.pass, 'ผ่านตามแผน IDP · ' + pct(all.pass) + '%', 'pass'));
-    k.appendChild(fk('i-clock', '#fefce8', '#a16207', all.partial, 'ผ่าน IDP บางส่วน · ' + pct(all.partial) + '%', 'partial'));
-    k.appendChild(fk('i-x', '#fef2f2', '#dc2626', all.fail, 'ยังไม่ผ่านตามแผน IDP · ' + pct(all.fail) + '%', 'fail'));
+    k.appendChild(fk('i-check', '#ecfdf5', '#059669', all.pass, 'ผ่าน · ' + pct(all.pass) + '%', 'pass'));
+    k.appendChild(fk('i-x', '#fef2f2', '#dc2626', all.fail, 'ไม่ผ่าน · ' + pct(all.fail) + '%', 'fail'));
     ob.appendChild(k); oc.appendChild(ob); body.appendChild(oc);
     var grid = el('div', 'dash-grid f-half fade');
     var gc = el('div', 'card'); gc.appendChild(cardHead('i-building', 'ผลการอบรมรายกลุ่ม', admin ? 'คลิกแท่งเพื่อดูรายชื่อ' : 'จำนวนคนในแต่ละกลุ่ม แยกตามผลการอบรม'));
@@ -2901,15 +2905,17 @@
     order.forEach(function (g) { gc.appendChild(stackBar(g, gm[g], pick(function (st) { state.fGroup = g; state.fStatus = st; state.fSkill = ''; drawList(); scrollList(); }))); });
     grid.appendChild(gc);
     var sc = el('div', 'card'); sc.appendChild(cardHead('i-star', 'ผลการอบรมรายทักษะ', 'ทักษะดิจิทัลนับข้าราชการทุกคน ทักษะอื่นนับคนที่เลือก' + (admin ? ' · คลิกแท่งเพื่อดูรายชื่อ' : '')));
+    // ผลของคนหนึ่งในทักษะหนึ่ง (ยังไม่มีทักษะนั้นในแผน = ไม่ผ่าน)
+    function skSt(p, key) { var xs = p.skills.filter(function (x) { return fSkillKey(x.skill) === key; }); return xs.length && xs.every(function (x) { return x.pass; }) ? 'pass' : 'fail'; }
     var sm = {}, so = [], mk = state.init.mandatory.label;
-    sm[mk] = { pass: all.pass, partial: all.partial, fail: all.fail };
-    people.forEach(function (p) { p.skills.forEach(function (x) { var key = fSkillKey(x.skill); if (key === mk) return; if (!sm[key]) { sm[key] = zero(); so.push(key); } sm[key][p.status]++; }); });
-    function tot(c) { return c.pass + c.partial + c.fail; }
+    sm[mk] = zero(); people.forEach(function (p) { sm[mk][skSt(p, mk)]++; });
+    people.forEach(function (p) { p.skills.forEach(function (x) { var key = fSkillKey(x.skill); if (key === mk) return; if (!sm[key]) { sm[key] = zero(); so.push(key); } sm[key][x.pass ? 'pass' : 'fail']++; }); });
+    function tot(c) { return c.pass + c.fail; }
     so.sort(function (a, b) { return tot(sm[b]) - tot(sm[a]); }); so.unshift(mk);
     sc.appendChild(legendRow());
     so.forEach(function (key) { sc.appendChild(stackBar(splitEn(key)[0], sm[key], pick(function (st) { state.fSkill = key; state.fStatus = st; state.fGroup = ''; drawList(); scrollList(); }))); });
     grid.appendChild(sc); body.appendChild(grid);
-    var lc = el('div', 'card fade'); lc.id = 'follow-list'; lc.appendChild(cardHead('i-users', 'รายชื่อรายบุคคล', admin ? 'เลือกผลการอบรมจากดรอปดาวน์ ระบบบันทึกลงชีททันที' : 'กดไอคอนไดรฟ์เพื่อดูหลักฐานของแต่ละคน · เปลี่ยนผลการอบรมได้เฉพาะผู้ดูแลระบบ'));
+    var lc = el('div', 'card fade'); lc.id = 'follow-list'; lc.appendChild(cardHead('i-users', 'รายชื่อรายบุคคล', admin ? 'กดที่ทักษะเพื่อเปลี่ยนผล (แดง = ไม่ผ่าน, เขียว = ผ่าน) ผ่านครบทุกทักษะ ระบบจะปรับสถานะเป็น "ผ่าน" ให้อัตโนมัติ' : 'ทักษะสีแดง = ไม่ผ่าน, สีเขียว = ผ่าน · กดไอคอนไดรฟ์เพื่อดูหลักฐาน · เปลี่ยนผลการอบรมได้เฉพาะผู้ดูแลระบบ'));
     if (!admin) { var nt = el('div', 'f-adm'); nt.appendChild(icon('i-lock')); nt.appendChild(el('span', 'grow', 'ผู้ดูแลระบบ: เข้าสู่ระบบเพื่อเปลี่ยนผลการอบรม')); var ab = el('button', 'btn light sm'); ab.type = 'button'; ab.appendChild(icon('i-shield')); txt(ab, 'เข้าสู่ระบบผู้ดูแล'); ab.addEventListener('click', function () { renderAdminGate($('follow-gate')); $('follow-gate').scrollIntoView({ behavior: 'smooth' }); }); nt.appendChild(ab); lc.appendChild(nt); }
     var ctr = el('div', 'f-ctrl'), sw = el('div', 'select-wrap'); sw.appendChild(icon('i-search', 'lead-i'));
     var q = el('input'); q.type = 'search'; q.placeholder = 'พิมพ์ชื่อเพื่อค้นหา...'; q.value = state.fQuery; sw.appendChild(q); ctr.appendChild(sw);
@@ -2923,7 +2929,7 @@
     clr.addEventListener('click', function () { state.fQuery = ''; state.fGroup = ''; state.fStatus = 'all'; state.fSkill = ''; q.value = ''; drawList(); }); ctr.appendChild(clr);
     lc.appendChild(ctr); var cnt = el('p', 'hint f-count'); lc.appendChild(cnt);
     var tbl = el('div', 'f-table'), th = el('div', 'f-tr f-th');
-    ['ชื่อ - สกุล', 'ทักษะที่เลือก', 'ไดรฟ์', 'ผลการอบรม'].forEach(function (t) { th.appendChild(el('div', null, t)); });
+    ['ชื่อ - สกุล', 'ทักษะที่เลือก', 'ความคืบหน้า', 'ไดรฟ์', 'ผลการอบรม'].forEach(function (t) { th.appendChild(el('div', null, t)); });
     tbl.appendChild(th); var listBox = el('div', 'f-list'); tbl.appendChild(listBox); lc.appendChild(tbl); body.appendChild(lc);
     q.addEventListener('input', function () { state.fQuery = q.value; drawList(); });
     function scrollList() { lc.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
@@ -2932,8 +2938,18 @@
       if (qq && p.name.toLowerCase().indexOf(qq) < 0) return false;
       if (state.fGroup && p.group !== state.fGroup) return false;
       if (state.fSkill && state.fSkill !== mk && !p.skills.some(function (x) { return fSkillKey(x.skill) === state.fSkill; })) return false;
-      if (state.fStatus && state.fStatus !== 'all' && p.status !== state.fStatus) return false;
+      if (state.fStatus && state.fStatus !== 'all' && (state.fSkill ? skSt(p, state.fSkill) : p.status) !== state.fStatus) return false;
       return true;
+    }
+    // เปลี่ยนบนจอทันที แล้วค่อยบันทึกลงชีท (x = ทักษะเดียว, ไม่ระบุ = ทุกทักษะ)
+    function save(p, st, x) {
+      var before = p.skills.map(function (k2) { return k2.pass; });
+      p.skills.forEach(function (k2) { if (!x || k2 === x) k2.pass = st === 'pass'; }); renderFollow();
+      call('setTrained', [state.pin, p.name, st, x ? x.skill : ''], function () { toast('บันทึกแล้ว · ' + p.name + (x ? ' · ' + splitEn(x.skill)[0] : '') + ': ' + fstLabel(st), 'i-check'); },
+        function (e) {
+          p.skills.forEach(function (k2, i) { if (!x || k2 === x) k2.pass = before[i]; }); renderFollow();
+          toast('บันทึกไม่สำเร็จ: ' + (e && e.message || ''), 'i-alert'); if (/ผู้ดูแลระบบเท่านั้น/.test(e && e.message || '')) adminFail(e, listBox);
+        });
     }
     function drawList() {
       gS.s.value = state.fGroup; stS.s.value = state.fStatus; skS.s.value = state.fSkill;
@@ -2945,24 +2961,27 @@
         var who = el('div', 'f-who'); who.appendChild(el('b', null, p.name)); who.appendChild(el('span', null, p.position)); who.appendChild(el('span', null, p.group)); r.appendChild(who);
         var chips = el('div', 'f-chips');
         p.skills.forEach(function (x) {
-          var c = el('span', 'f-chip info', x.skill.indexOf(otherPrefix()) === 0 ? x.skill : splitEn(x.skill)[0]);
-          if (x.courses && x.courses.length) c.title = 'หลักสูตร: ' + x.courses.join(', '); chips.appendChild(c);
+          var nm = x.skill.indexOf(otherPrefix()) === 0 ? x.skill : splitEn(x.skill)[0], c = el(admin ? 'button' : 'span', 'f-chip fsk ' + (x.pass ? 'g' : 'r'));
+          c.appendChild(icon(x.pass ? 'i-check' : 'i-x')); c.appendChild(el('span', null, nm));
+          c.title = nm + ': ' + fstLabel(x.pass ? 'pass' : 'fail') + (x.courses && x.courses.length ? ' · หลักสูตร: ' + x.courses.join(', ') : '');
+          if (admin) { c.type = 'button'; c.setAttribute('aria-pressed', x.pass ? 'true' : 'false'); c.addEventListener('click', function () { save(p, x.pass ? 'fail' : 'pass', x); }); }
+          chips.appendChild(c);
         });
-        if (!p.skills.length) chips.appendChild(el('span', 'hint', '–'));
+        if (!p.skills.length) chips.appendChild(el('span', 'hint', 'ยังไม่ได้เลือกทักษะ'));
         r.appendChild(chips);
+        var done = p.skills.filter(function (x) { return x.pass; }).length, pg = el('div', 'f-prog' + (p.pass ? ' full' : '')), pt = el('div', 'fp-t'), pf = el('i');
+        pt.setAttribute('role', 'progressbar'); pt.setAttribute('aria-valuemin', 0); pt.setAttribute('aria-valuemax', 100); pt.setAttribute('aria-valuenow', p.percent); pt.setAttribute('aria-label', 'ความคืบหน้าของ ' + p.name);
+        pf.style.width = p.percent + '%'; pt.appendChild(pf); var pl = el('div', 'fp-l'); pl.appendChild(el('b', null, p.percent + '%')); pl.appendChild(el('span', null, p.skills.length ? 'ผ่าน ' + done + '/' + p.skills.length : '')); pg.appendChild(pl); pg.appendChild(pt); r.appendChild(pg);
         var dc = el('div', 'f-dcell');
         if (p.drive) { var a = el('a', 'f-drive'); a.href = p.drive; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = 'เปิด Google Drive ของ ' + p.name; a.setAttribute('aria-label', a.title); a.appendChild(driveIcon()); dc.appendChild(a); }
         else { var na = el('span', 'f-drive off'); na.title = 'ยังไม่มีลิงก์ Google Drive ในชีท "ไดรฟ์ IDP"'; na.appendChild(driveIcon()); dc.appendChild(na); }
         r.appendChild(dc);
-        if (!admin) { var bd = el('span', 'f-badge st-' + p.status); bd.appendChild(icon(p.status === 'pass' ? 'i-check' : p.status === 'partial' ? 'i-clock' : 'i-x')); txt(bd, fstLabel(p.status)); r.appendChild(bd); listBox.appendChild(r); return; }
+        if (!admin || !p.skills.length) { var bd = el('span', 'f-badge st-' + p.status); bd.appendChild(icon(p.pass ? 'i-check' : 'i-x')); txt(bd, fstLabel(p.status)); r.appendChild(bd); listBox.appendChild(r); return; }
         var sw2 = el('div', 'select-wrap f-st'), ss = el('select', 'ctrl st-' + p.status); ss.setAttribute('aria-label', 'ผลการอบรมของ ' + p.name);
         FST.forEach(function (x) { var op = el('option', null, fstLabel(x[0])); op.value = x[0]; ss.appendChild(op); });
         ss.value = p.status; sw2.appendChild(ss); sw2.appendChild(icon('i-down', 'chev-i'));
         ss.addEventListener('change', function () {
-          var prev = p.status, nv = ss.value;
-          p.status = nv; p.pass = nv === 'pass'; renderFollow(); // เปลี่ยนบนจอทันที แล้วค่อยบันทึกลงชีท
-          call('setTrained', [state.pin, p.name, nv], function (res) { toast('บันทึก "' + fstLabel(res.status) + '" · ' + p.name, 'i-check'); },
-            function (e) { p.status = prev; p.pass = prev === 'pass'; renderFollow(); toast('บันทึกไม่สำเร็จ: ' + (e && e.message || ''), 'i-alert'); if (/ผู้ดูแลระบบเท่านั้น/.test(e && e.message || '')) adminFail(e, listBox); });
+          save(p, ss.value);
         });
         r.appendChild(sw2); listBox.appendChild(r);
       });

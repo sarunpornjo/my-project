@@ -814,7 +814,7 @@ function submitPlan(name, plan) {
     const list = sc[skill] || [], courses = [];
     (it.courses || []).forEach(function (n) {
       const c = list.filter(function (x) { return x.name === n; })[0];
-      if (c && done.indexOf(c.name) >= 0) throw new Error('คุณอบรมหลักสูตร "' + c.name + '" ไปแล้ว กรุณาเลือกหลักสูตรอื่น');
+      if (c && done.indexOf(c.name) >= 0) throw new Error('ท่านอบรมหลักสูตร "' + c.name + '" ไปแล้ว กรุณาเลือกหลักสูตรอื่น');
       if (c && !courses.some(function (y) { return y.name === c.name; })) courses.push({ name: c.name, link: c.link, provider: c.provider, duration: c.duration, cert: c.cert });
     });
     const other = clip(it.other);
@@ -843,7 +843,7 @@ function submitPlan(name, plan) {
 function submitOldPlan(name) {
   const person = eligiblePerson_(name);
   if (isNewStaff_(person.name)) throw new Error('เจ้าหน้าที่ใหม่ กรุณาเลือกทักษะใหม่');
-  if (getRegistrations_()[person.name]) throw new Error('คุณบันทึกแผนไว้แล้ว หากต้องการเปลี่ยน กรุณากดปุ่ม "แก้ไขแผน"');
+  if (getRegistrations_()[person.name]) throw new Error('ท่านบันทึกแผนไว้แล้ว หากต้องการเปลี่ยน กรุณากดปุ่ม "แก้ไขแผน"');
   const items = [{ skill: skillLabel_(CONFIG.MANDATORY_TAB), courses: [] }].concat(OLD_PLAN.map(function (o) {
     return { skill: o.skill, courses: [Object.assign({}, o.course)] };
   }));

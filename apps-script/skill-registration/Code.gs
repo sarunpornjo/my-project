@@ -875,9 +875,16 @@ function syncFollow_() {
     lock.releaseLock();
   }
 }
+/** ทุกคนดูกราฟได้ · แอดมินเท่านั้นที่ได้รายชื่อ ลิงก์ไดรฟ์ และเปลี่ยนสถานะได้ */
 function getFollowup(pin) {
-  if (!verifyAdmin(pin)) throw new Error('หน้านี้สำหรับผู้ดูแลระบบเท่านั้น');
-  return { people: syncFollow_(), statusLabels: STATUS, fiscalYear: CONFIG.FISCAL_YEAR, driveSheetUrl: 'https://docs.google.com/spreadsheets/d/' + CONFIG.DRIVE_SHEET_ID + '/edit#gid=' + CONFIG.DRIVE_SHEET_GID,
+  const admin = !!(pin && verifyAdmin(pin)), people = syncFollow_();
+  if (!admin) {
+    // ผู้ใช้ทั่วไป: ส่งเฉพาะข้อมูลสำหรับกราฟ (ไม่มีชื่อ ตำแหน่ง หลักสูตร หรือลิงก์ไดรฟ์)
+    return { admin: false, statusLabels: STATUS, fiscalYear: CONFIG.FISCAL_YEAR,
+      people: people.map(function (p) { return { group: p.group, status: p.status, skills: p.skills.map(function (x) { return { skill: x.skill }; }) }; }),
+      updated: Utilities.formatDate(new Date(), 'Asia/Bangkok', 'd/M/yyyy HH:mm') };
+  }
+  return { admin: true, people: people, statusLabels: STATUS, fiscalYear: CONFIG.FISCAL_YEAR, driveSheetUrl: 'https://docs.google.com/spreadsheets/d/' + CONFIG.DRIVE_SHEET_ID + '/edit#gid=' + CONFIG.DRIVE_SHEET_GID,
     updated: Utilities.formatDate(new Date(), 'Asia/Bangkok', 'd/M/yyyy HH:mm') };
 }
 /** status = 'pass' | 'partial' | 'fail' (รับ true/false แบบเดิมได้) */

@@ -360,15 +360,17 @@ function courseLevelRank_(lv) {
   return 3;
 }
 function isOcsc_(c) { return /สำนักงาน\s*ก\.พ\.(?!ร)/.test(String((c && c.provider) || '')); }
+/** หลักสูตรแนะนำ: สำนักงาน ก.พ. (0) > สำนักงานคณะกรรมการอาหารและยา อย. (1) > อื่นๆ (2) */
+function recRank_(c) { return isOcsc_(c) ? 0 : /สำนักงานคณะกรรมการอาหารและยา|(^|[\s(])อย\.(?=$|[\s)])/.test(String((c && c.provider) || '')) ? 1 : 2; }
 function byLevel_(list) {
   return list.map(function (c, i) { return { c: c, i: i }; })
-    .sort(function (a, b) { return ((isOcsc_(a.c) ? 0 : 1) - (isOcsc_(b.c) ? 0 : 1)) || (courseLevelRank_(a.c.level) - courseLevelRank_(b.c.level)) || (a.i - b.i); })
+    .sort(function (a, b) { return (recRank_(a.c) - recRank_(b.c)) || (courseLevelRank_(a.c.level) - courseLevelRank_(b.c.level)) || (a.i - b.i); })
     .map(function (x) { return x.c; });
 }
 
 function getCourseData_() {
   const cache = CacheService.getScriptCache();
-  const cached = cache.get('courses_v5');
+  const cached = cache.get('courses_v6');
   if (cached) return JSON.parse(cached);
 
   const ss = SpreadsheetApp.openById(CONFIG.COURSE_SPREADSHEET_ID);
@@ -413,7 +415,7 @@ function getCourseData_() {
     });
   });
   skills.sort(function (a, b) { return (b.mandatory ? 1 : 0) - (a.mandatory ? 1 : 0); });
-  try { cache.put('courses_v5', JSON.stringify(skills), 60); } catch (err) { }
+  try { cache.put('courses_v6', JSON.stringify(skills), 60); } catch (err) { }
   return skills;
 }
 
@@ -1016,10 +1018,10 @@ function setup() {
   getRegSheet_();
   const backup = getBackupSheet_();
   syncFollow_();
-  CacheService.getScriptCache().remove('courses_v5');
+  CacheService.getScriptCache().remove('courses_v6');
   const skills = getCourseData_(), staff = getEligibleStaff_();
   Logger.log('พร้อมใช้งาน: ผู้มีสิทธิ์ %s คน, ทักษะ %s รายการ', staff.length, skills.length);
   Logger.log('ไฟล์ Backup (ลงทะเบียนทักษะ + ประวัติการส่ง): %s', backupSS_().getUrl());
 }
 
-function clearCache() { CacheService.getScriptCache().remove('courses_v5'); }
+function clearCache() { CacheService.getScriptCache().remove('courses_v6'); }

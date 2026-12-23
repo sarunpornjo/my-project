@@ -1180,23 +1180,22 @@ function clearCache() { CacheService.getScriptCache().removeAll(['courses_v6', '
 
 /* ===== แบบฟอร์มประเมินความรู้ OJT & CC · คำตอบเก็บในไฟล์ Backup แท็บ OJT_SHEET ===== */
 const OJT_SHEET = 'แบบฟอร์มประเมินความรู้ OJT';
+const OJT_TEMPLATE_ID = '1BuHjvDZfOc8lhEbcN2StLw_9zKLTAcDERa3Kj2LeScE'; // แม่แบบ Google Docs ตามไฟล์ Word ของกอง คบ. (ห้ามลบไฟล์นี้)
+const OJT_VERSION = '19 พฤษภาคม 2568'; // เวอร์ชันของแบบฟอร์ม (มุมขวาบน) ไม่ใช่วันที่กรอก
 const OJT_FULL = 15, OJT_PASS = 12; // คะแนนเต็ม / คะแนนที่ผ่าน (ต่ำกว่านี้ = ไม่ผ่าน)
 const OJT_LEVELS = [[5, 'ดีมาก'], [4, 'ดี'], [3, 'ปานกลาง'], [2, 'พอใช้'], [1, 'ต้องปรับปรุง']];
-// type: person / text / textarea / score · opt = ไม่บังคับกรอก
+// type: person / text / textarea / score · opt = ไม่บังคับกรอก · key = หัวคอลัมน์ในชีท, label = ข้อความในแบบฟอร์ม
 const OJT_FIELDS = [
   { key: 'ชื่อ-นามสกุล', type: 'person', section: 1, hint: 'ผู้ถูกประเมิน (ไม่ต้องใส่คำนำหน้าชื่อ)', ph: 'พิมพ์ชื่อ หรือกดเพื่อเลือกจากรายชื่อ' },
   { key: 'ตำแหน่ง', type: 'text', half: true, section: 1, hint: 'ระบบเติมให้จากทะเบียนรายชื่อ แก้ไขได้' },
   { key: 'กลุ่ม/ฝ่าย', type: 'text', half: true, section: 1, hint: 'ระบบเติมให้จากทะเบียนรายชื่อ แก้ไขได้' },
-  { key: 'หัวข้อ/หลักสูตรที่ 1', type: 'text', section: 2, hint: 'ชื่อหัวข้อหรือหลักสูตรที่ได้รับการสอนงาน', ph: 'เช่น การจัดทำแผนการตรวจราชการ' },
-  { key: 'ปีที่เผยแพร่เนื้อหา 1', type: 'text', half: true, section: 2, hint: 'ปี พ.ศ. ของเนื้อหา (ถ้ามี)', ph: 'เช่น 2569', opt: true },
-  { key: 'ชื่อวิทยากร/ผู้เขียน 1', type: 'text', half: true, section: 2, hint: 'ผู้สอนงาน วิทยากร หรือผู้เขียน', ph: 'เช่น สมหญิง ใจดี' },
-  { key: 'หัวข้อ/หลักสูตรที่ 2', type: 'text', section: 2, hint: 'กรอกเมื่อมีหัวข้อที่ 2', opt: true },
-  { key: 'ปีที่เผยแพร่เนื้อหา 2', type: 'text', half: true, section: 2, hint: 'ปี พ.ศ. ของเนื้อหา (ถ้ามี)', opt: true },
-  { key: 'ชื่อวิทยากร/ผู้เขียน 2', type: 'text', half: true, section: 2, hint: 'ผู้สอนงาน วิทยากร หรือผู้เขียน', opt: true },
+  { key: 'หัวข้อ/หลักสูตรที่ 1', label: '1) ชื่อหัวข้อ/หลักสูตร', type: 'text', section: 2, hint: 'ตัวอย่าง: หลักสูตรการเขียนหนังสือราชการ', ph: 'เช่น หลักสูตรการเขียนหนังสือราชการ' },
+  { key: 'ปีที่เผยแพร่เนื้อหา 1', label: '2) ปีที่เผยแพร่เนื้อหา', type: 'text', section: 2, hint: 'ตัวอย่าง: 2570', ph: 'เช่น 2570' },
+  { key: 'ชื่อวิทยากร/ผู้เขียน 1', label: '3) ชื่อวิทยากร/ผู้เขียน/หน่วยงาน', type: 'text', section: 2, hint: 'ตัวอย่าง: สำนักงาน ก.พ.', ph: 'เช่น สำนักงาน ก.พ.' },
   { key: 'ขอบเขตเนื้อหา', type: 'textarea', section: 3, hint: 'สรุปขอบเขตเนื้อหาที่ได้รับการสอนงาน' },
-  { key: 'ด้านความรู้ความเข้าใจ', type: 'score', section: 4 },
-  { key: 'ด้านทักษะ ความสามารถที่แสดงออก หรือวิธีการแก้ไขปัญหา', type: 'score', section: 4 },
-  { key: 'เจ้าหน้าที่สามารถปฏิบัติงานบรรลุตามเป้าหมายและผลลัพธ์ อยู่ในระดับใด', type: 'score', section: 4 },
+  { key: 'ด้านความรู้ความเข้าใจ', label: '1) ด้านความรู้ความเข้าใจ', type: 'score', section: 4 },
+  { key: 'ด้านทักษะ ความสามารถที่แสดงออก หรือวิธีการแก้ไขปัญหา', label: '2) ด้านทักษะ ความสามารถที่แสดงออก หรือวิธีการแก้ไขปัญหา', type: 'score', section: 4 },
+  { key: 'เจ้าหน้าที่สามารถปฏิบัติงานบรรลุตามเป้าหมายและผลลัพธ์ อยู่ในระดับใด', label: '3) เจ้าหน้าที่สามารถปฏิบัติงานบรรลุตามเป้าหมายและผลลัพธ์ อยู่ในระดับใด', type: 'score', section: 4 },
   { key: 'ข้อคิดเห็น/ข้อเสนอแนะของผู้ประเมิน', type: 'textarea', section: 5, opt: true },
   { key: 'ชื่อผู้ประเมิน', type: 'text', half: true, section: 5, hint: 'พิมพ์ในช่องลงนามของผู้ประเมิน' },
   { key: 'ตำแหน่งผู้ประเมิน', type: 'text', half: true, section: 5, hint: 'พิมพ์ใต้ชื่อผู้ประเมิน' },
@@ -1226,7 +1225,7 @@ function ojtLinks_() {
 function createOjtPdf(input) {
   const d = {};
   OJT_FIELDS.forEach(function (f) { d[f.key] = String((input || {})[f.key] == null ? '' : input[f.key]).trim().slice(0, 3000); });
-  const miss = OJT_FIELDS.filter(function (f) { return !f.opt && !d[f.key]; }).map(function (f) { return f.key; });
+  const miss = OJT_FIELDS.filter(function (f) { return !f.opt && !d[f.key]; }).map(function (f) { return f.label || f.key; });
   if (miss.length) throw new Error('กรุณากรอกให้ครบ: ' + miss.join(', '));
   OJT_FIELDS.forEach(function (f) { if (f.type === 'score' && !/^[1-5]$/.test(d[f.key])) throw new Error('คะแนนต้องเป็น 1 ถึง 5: ' + f.key); });
   const person = roster_().filter(function (p) { return p.key === nameKey_(d['ชื่อ-นามสกุล']); })[0];
@@ -1235,20 +1234,55 @@ function createOjtPdf(input) {
   const total = ojtTotal_(d), pass = total >= OJT_PASS, lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    getOjtSheet_().appendRow([Utilities.formatDate(new Date(), 'Asia/Bangkok', 'd/M/yyyy HH:mm')].concat(
-      OJT_FIELDS.map(function (f) { return f.type === 'score' ? Number(d[f.key]) : safeCell_(d[f.key]); }), [total, STATUS[pass ? 'pass' : 'fail'], CONFIG.FISCAL_YEAR]));
+    const row = { 'วันเวลาที่ส่ง': Utilities.formatDate(new Date(), 'Asia/Bangkok', 'd/M/yyyy HH:mm'), 'สรุปการประเมิน': STATUS[pass ? 'pass' : 'fail'], 'ปีงบประมาณ': CONFIG.FISCAL_YEAR };
+    OJT_FIELDS.forEach(function (f) { row[f.key] = f.type === 'score' ? Number(d[f.key]) : safeCell_(d[f.key]); });
+    row['คะแนนรวม (เต็ม ' + OJT_FULL + ')'] = total;
+    appendByHeader_(getOjtSheet_(), row);
   } finally { lock.releaseLock(); }
-  const doc = DocumentApp.create('temp-ojt-' + new Date().getTime());
-  try {
-    buildOjtDoc_(doc.getBody(), d, total, pass);
-    doc.saveAndClose();
-    return { name: 'แบบฟอร์มประเมินความรู้ OJT.pdf', base64: Utilities.base64Encode(DriveApp.getFileById(doc.getId()).getAs('application/pdf').getBytes()), total: total, pass: pass };
-  } finally {
-    DriveApp.getFileById(doc.getId()).setTrashed(true); // ลบเอกสารชั่วคราว
-  }
+  return { name: 'แบบฟอร์มประเมินความรู้ OJT.pdf', base64: Utilities.base64Encode(ojtPdf_(d, total, pass)), total: total, pass: pass };
 }
 
-/** จัดหน้าเอกสารตามแบบฟอร์มการประเมินความรู้ความสามารถบุคลากร กอง คบ. */
+/** เพิ่ม 1 แถวโดยจับคู่ตามหัวคอลัมน์ (คอลัมน์เดิมที่เลิกใช้แล้ว เช่น หัวข้อที่ 2 ยังเก็บข้อมูลเก่าไว้และเว้นว่างในแถวใหม่) */
+function appendByHeader_(sh, row) {
+  const head = sh.getRange(1, 1, 1, Math.max(1, sh.getLastColumn())).getDisplayValues()[0].map(function (h) { return h.trim(); });
+  Object.keys(row).forEach(function (k) {
+    if (head.indexOf(k) >= 0) return;
+    head.push(k); sh.getRange(1, head.length).setValue(k);
+  });
+  sh.appendRow(head.map(function (h) { return Object.prototype.hasOwnProperty.call(row, h) ? row[h] : ''; }));
+}
+
+/** สร้าง PDF จากแม่แบบ Google Docs · ถ้าเปิดแม่แบบไม่ได้ ใช้การจัดหน้าในสคริปต์แทน */
+function ojtPdf_(d, total, pass) {
+  let copy;
+  try { copy = DriveApp.getFileById(OJT_TEMPLATE_ID).makeCopy('temp-ojt-' + new Date().getTime()); }
+  catch (e) { console.warn('เปิดแม่แบบแบบฟอร์ม OJT ไม่ได้: ' + e.message); }
+  let doc;
+  if (!copy) { doc = DocumentApp.create('temp-ojt-' + new Date().getTime()); copy = DriveApp.getFileById(doc.getId()); }
+  try {
+    if (doc) buildOjtDoc_(doc.getBody(), d, total, pass);
+    else { doc = DocumentApp.openById(copy.getId()); fillOjtDoc_(doc.getBody(), d, total, pass); }
+    doc.saveAndClose();
+    return copy.getAs('application/pdf').getBytes();
+  } finally {
+    copy.setTrashed(true); // ลบเอกสารชั่วคราว
+  }
+}
+function fillOjtDoc_(body, d, total, pass) {
+  const v = {
+    NAME: d['ชื่อ-นามสกุล'], POS: d['ตำแหน่ง'], GROUP: d['กลุ่ม/ฝ่าย'],
+    TOPIC: d['หัวข้อ/หลักสูตรที่ 1'], YEAR: d['ปีที่เผยแพร่เนื้อหา 1'], SPEAKER: d['ชื่อวิทยากร/ผู้เขียน 1'],
+    SCOPE: d['ขอบเขตเนื้อหา'], SUM: String(total), PASS: pass ? '☑' : '☐', FAIL: pass ? '☐' : '☑',
+    COMMENT: d['ข้อคิดเห็น/ข้อเสนอแนะของผู้ประเมิน'] || '-',
+    NAME2: d['ชื่อ-นามสกุล'], POS2: d['ตำแหน่ง'], RATER: d['ชื่อผู้ประเมิน'], RPOS: d['ตำแหน่งผู้ประเมิน'],
+  };
+  OJT_FIELDS.filter(function (f) { return f.type === 'score'; }).forEach(function (f, i) {
+    OJT_LEVELS.forEach(function (l) { v['ABC'[i] + l[0]] = Number(d[f.key]) === l[0] ? '✓' : ' '; });
+  });
+  Object.keys(v).forEach(function (k) { body.replaceText('\\{\\{' + k + '\\}\\}', v[k]); });
+}
+
+/** แบบสำรอง: จัดหน้าเอกสารในสคริปต์ ใช้เมื่อเปิดแม่แบบไม่ได้ */
 function buildOjtDoc_(body, d, total, pass) {
   const HA = DocumentApp.HorizontalAlignment, VA = DocumentApp.VerticalAlignment, LINE = '....................................................';
   body.setPageWidth(595.3).setPageHeight(841.9).setMarginTop(40).setMarginBottom(34).setMarginLeft(54).setMarginRight(54);
@@ -1267,17 +1301,16 @@ function buildOjtDoc_(body, d, total, pass) {
     p.editAsText().setBold(0, label.length - 1, true);
     return p;
   };
-  para('สำหรับรูปแบบ OJT & CC', { align: HA.RIGHT, size: 10 });
+  para('สำหรับรูปแบบ OJT&CC', { align: HA.RIGHT, size: 10, bold: true });
+  para(OJT_VERSION, { align: HA.RIGHT, size: 10 });
   para('แบบฟอร์มการประเมินความรู้ความสามารถบุคลากร กอง คบ.', { align: HA.CENTER, bold: true, size: 15, before: 4, after: 8 });
   para('1. ข้อมูลทั่วไป', { bold: true, after: 2 });
   pair('ชื่อ-นามสกุล', d['ชื่อ-นามสกุล'], { indent: 16 });
   pair('ตำแหน่ง', d['ตำแหน่ง'], { indent: 16 });
   pair('กลุ่ม/ฝ่าย', d['กลุ่ม/ฝ่าย'], { indent: 16, after: 6 });
   para('2. ชื่อหัวข้อ/หลักสูตร ปีที่เผยแพร่เนื้อหา ชื่อวิทยากร/ผู้เขียน', { bold: true, after: 2 });
-  [1, 2].forEach(function (n) {
-    const t = d['หัวข้อ/หลักสูตรที่ ' + n], y = d['ปีที่เผยแพร่เนื้อหา ' + n], w = d['ชื่อวิทยากร/ผู้เขียน ' + n];
-    para(n + ') ' + ([t, y && 'ปีที่เผยแพร่เนื้อหา ' + y, w && 'วิทยากร/ผู้เขียน ' + w].filter(String).join('  ·  ') || '-'), { indent: 16, after: n === 2 ? 6 : 0 });
-  });
+  const topic = OJT_FIELDS.filter(function (f) { return f.section === 2; });
+  topic.forEach(function (f, i) { para(f.label + '  ' + d[f.key], { indent: 16, after: i === topic.length - 1 ? 6 : 0 }); });
   para('3. ขอบเขตเนื้อหา', { bold: true, after: 2 });
   d['ขอบเขตเนื้อหา'].split('\n').forEach(function (t, i, a) { para(t || ' ', { indent: 16, after: i === a.length - 1 ? 6 : 0 }); });
   para('4. ผลการประเมินความรู้ความสามารถของบุคลากร', { bold: true, after: 4 });

@@ -970,6 +970,62 @@
     .f-table .f-tr.f-row { grid-template-columns: minmax(0,1fr) auto; gap: 8px 12px; } .f-table .f-tr.f-row > * { grid-column: 1 / -1; min-width: 0; }
     .f-table .f-tr.f-row > .f-who, .f-table .f-tr.f-row > :first-child { grid-column: 1; } .f-table .f-tr.f-row > .f-dcell { grid-column: 2; grid-row: 1; }
   }
+  .me-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+  /* ===== หน้าคำชี้แจง 3 ทักษะ ===== */
+  .in-h { margin: 0 0 16px; font-size: 1.3rem; color: #1e3a8a; text-align: center; } .in-sh { margin: 22px 0 10px; font-size: 1.05rem; }
+  .in-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+  .in-it { display: flex; flex-direction: column; gap: 8px; padding: 16px; border: 1.5px solid var(--line-strong); border-radius: 16px; background: #fff; } .in-it.must { border-color: var(--rose-border); background: #fff9fa; } .in-it.own { border-color: var(--primary-border); background: #f8fbff; }
+  .in-top { display: flex; align-items: center; gap: 10px; } .in-top > :last-child { margin-left: auto; }
+  .in-n { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--primary); color: #fff; font-weight: 700; flex: none; } .in-it.must .in-n { background: var(--rose); } .in-n.sm { width: 26px; height: 26px; font-size: .86rem; }
+  .ico.in-own { background: #eff6ff; color: var(--primary); }
+  .in-t { font-size: 1.12rem; } .in-note { margin: 0; font-size: .9rem; color: var(--text-2); }
+  .in-do { display: flex; gap: 8px; align-items: flex-start; margin: auto 0 0; padding: 10px 12px; border-radius: 12px; background: #fff; border: 1px solid var(--line); font-weight: 600; font-size: .9rem; } .in-do svg.i { width: 17px; height: 17px; margin-top: 3px; flex: none; color: var(--primary); } .in-do.ok { background: var(--green-soft); border-color: var(--green-border); color: #065f46; } .in-do.ok svg.i { color: var(--green); }
+  .in-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; } .in-steps li { display: flex; align-items: center; gap: 10px; }
+  .btn.in-go { display: flex; margin: 22px auto 0; min-height: 54px; padding: 0 34px; font-size: 1.08rem; justify-content: center; }
+  .need-up { display: flex; align-items: center; gap: 14px; padding: 14px 18px; margin: 0 0 18px; border: 1.5px solid var(--rose-border); border-radius: 16px; background: #fff1f2; } .need-up > svg.i { width: 24px; height: 24px; color: var(--rose); flex: none; } .need-up .grow { flex: 1; min-width: 0; } .need-up b { display: block; color: #be123c; } .need-up .btn { flex: none; }
+  /* ===== เลือกทักษะแบบ 3 ขั้น ===== */
+  .stp { list-style: none; margin: 0 0 14px; padding: 0; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+  .stp-b { display: flex; align-items: center; gap: 10px; width: 100%; height: 100%; padding: 10px 14px; border: 1.5px solid var(--line-strong); border-radius: 14px; background: #fff; font: inherit; color: var(--text); text-align: left; cursor: pointer; }
+  .stp-b:hover { border-color: #94a3b8; } .stp-b.cur { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,.14); } .stp-b .grow { flex: 1; min-width: 0; } .stp-b b { display: block; line-height: 1.35; } .stp-b small { display: block; font-size: .82rem; color: #b45309; font-weight: 600; overflow-wrap: anywhere; } .stp-b.ok small { color: var(--green); }
+  .stp-n { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #e2e8f0; color: var(--text-2); font-weight: 700; flex: none; } .stp-b.cur .stp-n { background: var(--primary); color: #fff; } .stp-b.ok .stp-n { background: var(--green); color: #fff; } .stp-n svg.i { width: 17px; height: 17px; stroke-width: 3; }
+  .stp-l { color: var(--rose); display: grid; } .stp-l svg.i { width: 16px; height: 16px; }
+  .stp-p { overflow: hidden; } .stp-p .cp { border-top: 0; padding: 0; background: none; }
+  .stp-h { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; } .stp-h .grow { flex: 1; min-width: 0; } .stp-h h2, .br-h h2 { margin: 0; font-size: 1.15rem; } .stp-h .hint { margin: 2px 0 0; }
+  .stp-nav { display: flex; gap: 10px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); } .stp-next { margin-left: auto; }
+  .slide-r { animation: slR .28s var(--ease); } .slide-l { animation: slL .28s var(--ease); }
+  @keyframes slR { from { opacity: 0; transform: translateX(48px); } } @keyframes slL { from { opacity: 0; transform: translateX(-48px); } }
+  @media (prefers-reduced-motion: reduce) { .slide-r, .slide-l { animation: none; } }
+  .cat-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+  .cat-b { display: flex; align-items: center; gap: 12px; min-height: 84px; padding: 12px 14px; border: 1.5px solid #cbd5e1; border-radius: 16px; background: #fff; font: inherit; color: var(--text); text-align: left; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+  .cat-b:hover { border-color: var(--primary); box-shadow: var(--shadow); } .cat-b.on { border-color: var(--primary); background: #eff6ff; } .cat-b .grow { flex: 1; min-width: 0; } .cat-b b { display: block; line-height: 1.35; } .cat-b small { color: var(--muted); font-size: .84rem; } .cat-b > svg.i { width: 18px; height: 18px; color: var(--muted); flex: none; }
+  .br-h { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
+  .th-cur, .lk-ok { display: flex; align-items: center; gap: 10px; padding: 12px 14px; margin: 0 0 14px; border-radius: 14px; background: var(--green-soft); border: 1.5px solid var(--green-border); color: #065f46; } .th-cur .grow { flex: 1; min-width: 0; } .th-cur b, .th-cur span { display: block; } .th-cur > svg.i, .lk-ok svg.i { width: 20px; height: 20px; flex: none; } .lk-ok { font-weight: 600; } .th-cur.warn { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+  .th-prev { padding: 14px; margin-bottom: 14px; border-radius: 14px; background: #fffbeb; border: 1.5px solid #fcd34d; } .lk-course .cl { background: #f8fafc; }
+  @media (max-width: 1080px) { .cat-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 820px) { .in-grid { grid-template-columns: 1fr; } .btn.in-go { width: 100%; } .need-up { flex-wrap: wrap; } }
+  @media (max-width: 560px) {
+    .stp { gap: 6px; } .stp-b { flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 8px 4px; position: relative; } .stp-b b { font-size: .84rem; } .stp-b small { font-size: .75rem; } .stp-l { position: absolute; top: 6px; right: 6px; }
+    .cat-grid { gap: 8px; } .cat-b { flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px; min-height: 0; } .cat-b b { font-size: .92rem; } .cat-b > svg.i { display: none; } .stp-h { flex-wrap: wrap; } .stp-h .grow { flex: 1 1 70%; }
+  }
+  .ans-wait { display: inline-flex; padding: 3px 10px; border-radius: 99px; font-size: .8rem; font-weight: 600; color: #92400e; background: #fffbeb; border: 1px dashed #f59e0b; } .f-chip.f-wait { color: #92400e; background: #fffbeb; border: 1px dashed #f59e0b; }
+  /* ===== แบบฟอร์ม: ขอบเขตการใช้ + คะแนน OJT ===== */
+  .use-note { padding: 14px 18px; margin-bottom: 16px; border: 1.5px solid var(--primary-border); border-radius: 16px; background: #eff6ff; } .use-note p { margin: 8px 0 0; font-size: .92rem; color: var(--text-2); } .un-h { display: flex; align-items: center; gap: 8px; color: #1e3a8a; font-size: 1.02rem; } .un-h svg.i { width: 20px; height: 20px; flex: none; }
+  .un-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; } .un-list li { padding: 5px 14px 5px 5px; border-radius: 99px; background: #fff; border: 1px solid var(--primary-border); font-size: .9rem; } .un-list b { display: inline-block; margin-right: 8px; padding: 2px 10px; border-radius: 99px; background: var(--primary); color: #fff; }
+  .link-btn { display: inline-flex; align-items: center; gap: 5px; padding: 2px 0; border: 0; background: none; font: inherit; font-weight: 700; color: var(--primary); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: left; } .link-btn svg.i { width: 16px; height: 16px; flex: none; }
+  .kf-f > label .opt { font-weight: 400; font-size: .82rem; color: var(--muted); }
+  .oj-sc { display: grid; grid-template-columns: repeat(5,1fr); gap: 8px; margin-top: 6px; } .oj-o { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px 4px; border: 1.5px solid var(--line-strong); border-radius: 12px; background: #fff; cursor: pointer; text-align: center; } .oj-o b { font-size: 1.15rem; } .oj-o span { font-size: .82rem; color: var(--muted); }
+  .oj-o:hover { border-color: var(--primary); } .oj-o:has(input:checked) { border-color: var(--primary); background: var(--primary); color: #fff; } .oj-o:has(input:checked) span { color: #dbeafe; } .oj-o:focus-within { outline: 3px solid rgba(37,99,235,.3); outline-offset: 2px; } .kf-f.err .oj-o { border-color: var(--rose); }
+  .oj-sum { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 16px; padding: 12px 18px; border-radius: 14px; border: 1.5px solid var(--line-strong); background: #f8fafc; font-weight: 600; } .oj-sum > b { font-size: 1.35rem; } .oj-sum small { margin-left: auto; font-weight: 400; color: var(--muted); } .oj-res { display: inline-flex; align-items: center; gap: 5px; padding: 3px 12px; border-radius: 99px; background: #e2e8f0; } .oj-res svg.i { width: 16px; height: 16px; }
+  .oj-sum.g { border-color: #4ade80; background: #f0fdf4; } .oj-sum.g .oj-res { background: #16a34a; color: #fff; } .oj-sum.r { border-color: #f87171; background: #fef2f2; } .oj-sum.r .oj-res { background: #dc2626; color: #fff; }
+  @media (max-width: 560px) { .oj-sc { gap: 5px; } .oj-o span { font-size: .72rem; } .oj-sum small { margin-left: 0; flex-basis: 100%; } }
+  /* ===== ตัวอย่างแบบฟอร์มที่ต้องลงนาม ===== */
+  .pop-m.smp-m { max-width: 1040px; } .smp { position: relative; overflow: hidden; margin: 0 0 18px; padding: 26px 28px; border: 1px solid #cbd5e1; background: #fff; box-shadow: var(--shadow); color: #111827; font-size: .86rem; } .smp h3 { margin: 0; text-align: center; font-size: 1rem; } .smp-s { margin: 2px 0 12px; text-align: center; }
+  .smp-wm { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: clamp(4rem,15vw,9rem); color: rgba(220,38,38,.09); transform: rotate(-22deg); pointer-events: none; z-index: 1; }
+  .smp-who { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 0 0 10px; } .smp-t { overflow-x: auto; } .smp table { width: 100%; min-width: 640px; border-collapse: collapse; } .smp th, .smp td { border: 1px solid #475569; padding: 5px 8px; vertical-align: middle; } .smp th { background: #e8eefb; text-align: center; } .smp td.c { text-align: center; white-space: nowrap; } .smp tr.grp td { background: #f1f5f9; font-weight: 700; } .smp small { color: #475569; }
+  .smp-sign { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 18px; text-align: center; } .smp-sign p { margin: 2px 0; } .sg-l { font-weight: 700; } .smp-sign .sg-w { width: 70%; height: 30px; margin: 0 auto 6px; border-bottom: 1.5px dotted #475569; } .smp-sign em { font-style: normal; color: #475569; }
+  .smp-leg { display: flex; flex-wrap: wrap; gap: 3px 16px; margin: 16px 0 0; padding-top: 10px; border-top: 1px solid #cbd5e1; font-size: .8rem; }
+  @media (max-width: 560px) { .smp { padding: 16px 12px; } .smp-sign { grid-template-columns: 1fr; } }
+  @media (max-width: 400px) { .side nav button span[data-short]::after { font-size: 11px; } }
 </style>
 </head>
 <body>
@@ -1034,7 +1090,8 @@
   <nav aria-label="เมนูหลัก">
     <button type="button" data-page="register"><svg class="i"><use href="#i-user"/></svg><span data-short="ข้อมูลฉัน">ข้อมูลของฉัน</span></button>
     <button type="button" data-page="courses"><svg class="i"><use href="#i-book"/></svg><span data-short="หลักสูตร">หลักสูตรออนไลน์ทั้งหมด</span></button>
-    <button type="button" data-page="knowledge"><svg class="i"><use href="#i-file"/></svg><span data-short="แบบฟอร์ม">แบบฟอร์มบันทึกความรู้</span></button>
+    <button type="button" data-page="knowledge"><svg class="i"><use href="#i-file"/></svg><span data-short="บันทึก">แบบฟอร์มบันทึกความรู้</span></button>
+    <button type="button" data-page="ojt"><svg class="i"><use href="#i-pencil"/></svg><span data-short="OJT">แบบฟอร์มประเมินความรู้ OJT</span></button>
     <button type="button" data-page="follow"><svg class="i"><use href="#i-list"/></svg><span data-short="ผล IDP">ติดตามผล IDP ปี 70</span></button>
     <div class="nav-sec">สำหรับผู้ดูแลระบบ</div>
     <button type="button" data-page="dashboard"><svg class="i"><use href="#i-chart"/></svg><span data-short="ผู้ดูแล">ติดตามการเลือกทักษะ</span><svg class="i lk" data-lock><use href="#i-lock"/></svg></button>
@@ -1069,8 +1126,8 @@
 
     <div id="st-2" class="step2-wrap fade hidden">
       <div class="person-strip" id="person-strip"></div>
-      <div id="prev-note"></div>
-      <div class="sk-groups" id="skill-list"></div>
+      <ol class="stp" id="stp"></ol>
+      <div id="skill-list"></div>
       <div class="action-bar" id="action-bar">
         <div class="bar-left"><span class="bar-status" id="bar-status"></span><div class="counter" id="counter"></div></div>
         <div class="sel-pills" id="selected-pills"></div>
@@ -1114,10 +1171,27 @@
   <section id="page-knowledge" class="hidden">
     <div class="page-head">
       <span class="ph-ico"><svg class="i"><use href="#i-file"/></svg></span>
-      <div class="grow"><h1>แบบฟอร์มบันทึกความรู้ กอง คบ.</h1><p class="sub">สำหรับหลักสูตรที่ไม่มีใบประกาศ หรือเรื่องที่ศึกษาด้วยตนเอง · กรอกครบแล้วระบบจะบันทึกข้อมูลและสร้างไฟล์ PDF ให้ดาวน์โหลด</p></div>
+      <div class="grow"><h1>แบบฟอร์มบันทึกความรู้ กอง คบ.</h1><p class="sub">กรอกครบแล้วระบบจะบันทึกข้อมูลและสร้างไฟล์ PDF ให้ดาวน์โหลด</p></div>
     </div>
     <div class="admin-links hidden" data-admin="knowledge"></div>
+    <div class="use-note">
+      <div class="un-h"><svg class="i"><use href="#i-info"/></svg><b>แบบฟอร์มนี้ใช้สำหรับการเรียนรู้รูปแบบ CL, EL และ SL เท่านั้น</b></div>
+      <ul class="un-list"><li><b>CL</b>การสัมมนา/อบรม</li><li><b>EL</b>การเรียนผ่านระบบออนไลน์</li><li><b>SL</b>การเรียนรู้ด้วยตนเอง</li></ul>
+      <p>กรณีเรียนรู้รูปแบบ OJT &amp; CC (การพัฒนาคู่การทำงานจริง และการสอนงาน) <button type="button" class="link-btn" data-go="ojt">ไปที่แบบฟอร์มประเมินความรู้ OJT<svg class="i"><use href="#i-arrow"/></svg></button></p>
+    </div>
     <div id="kf-root" class="kf-wrap"></div>
+  </section>
+  <section id="page-ojt" class="hidden">
+    <div class="page-head">
+      <span class="ph-ico"><svg class="i"><use href="#i-pencil"/></svg></span>
+      <div class="grow"><h1>แบบฟอร์มประเมินความรู้ OJT</h1><p class="sub">แบบฟอร์มการประเมินความรู้ความสามารถบุคลากร กอง คบ. · กรอกครบแล้วระบบจะบันทึกข้อมูลและสร้างไฟล์ PDF ให้ดาวน์โหลด</p></div>
+    </div>
+    <div class="admin-links hidden" data-admin="ojt"></div>
+    <div class="use-note">
+      <div class="un-h"><svg class="i"><use href="#i-info"/></svg><b>แบบฟอร์มนี้ใช้สำหรับการเรียนรู้รูปแบบ OJT &amp; CC เท่านั้น</b></div>
+      <p>OJT &amp; CC คือ การพัฒนาคู่การทำงานจริง และการสอนงาน · เมื่อได้ไฟล์ PDF แล้ว โปรดพิมพ์ให้ผู้ถูกประเมินและผู้ประเมินลงนาม</p>
+    </div>
+    <div id="oj-root" class="kf-wrap"></div>
   </section>
 </main>
 
@@ -1133,10 +1207,10 @@
     <div class="cb-sec">
       <b class="cb-h"><svg class="i"><use href="#i-list"/></svg>ขั้นตอนต่อไป</b>
       <ol class="cb-steps">
-        <li><span>1</span><div><b>รับทราบแผนพัฒนาบุคลากร</b>กลุ่มพัฒนาระบบจะจัดทำแผนพัฒนาบุคลากร และให้ทุกท่านลงนามรับทราบแผนของตนเอง</div></li>
+        <li><span>1</span><div><b>รับทราบแผนพัฒนาบุคลากร</b>กลุ่มพัฒนาระบบจะจัดทำแผนพัฒนาบุคลากร และให้ทุกท่านลงนามรับทราบแผนของตนเอง<br><button type="button" class="link-btn" data-sample><svg class="i"><use href="#i-file"/></svg>ดูตัวอย่างแบบฟอร์มที่ต้องลงนาม</button></div></li>
         <li><span>2</span><div><b>อบรมตามแผน IDP</b>ดูทักษะและหลักสูตรที่ต้องอบรมได้ที่เมนู "ข้อมูลของฉัน"</div></li>
         <li><span>3</span><div><b>ส่งใบประกาศ</b>เมื่ออบรมจบ โปรดส่งใบประกาศมายัง<ol class="cb-who"><li>นางจันทรา จันทร์เพ็ง (พิมพ์)</li><li>นางสาวศรัณย์พร จงอยู่สุข (อิคคิว)</li><li>นางสาวมาลีรัตน์ น้ำคำ (แพม)</li></ol>กลุ่มพัฒนาระบบ กอง คบ.</div></li>
-        <li><span>4</span><div><b>กรณีหลักสูตรไม่มีใบประกาศ</b>โปรดจัดทำแบบฟอร์มบันทึกความรู้แทน (เมนู "แบบฟอร์มบันทึกความรู้")</div></li>
+        <li><span>4</span><div><b>กรณีหลักสูตรไม่มีใบประกาศ</b>โปรดจัดทำแบบฟอร์มบันทึกความรู้แทน (เฉพาะรูปแบบ CL, EL และ SL) กรณีรูปแบบ OJT ใช้แบบฟอร์มประเมินความรู้ OJT</div></li>
       </ol>
     </div>
     <div class="btn-row">
@@ -1156,12 +1230,12 @@
     </div>
     <div class="flow">
       <div class="st"><div class="n"><span>1</span>เข้าสู่ระบบ</div>พิมพ์ชื่อหรือนามสกุล และเลือกชื่อของท่านจากรายการ</div>
-      <div class="st"><div class="n"><span>2</span>ตรวจสอบแผนเดิม</div>ระบบแสดงทักษะดิจิทัล (ทักษะบังคับ) และทักษะเดิม 2 ทักษะ
-        <ul class="st-ul"><li>กรณีใช้แผนเดิม กด <b>"ไม่ต้องการแก้ไข"</b></li><li>กรณีต้องการเปลี่ยนแปลง กด <b>"ต้องการแก้ไข"</b></li></ul></div>
-      <div class="st"><div class="n"><span>3</span>เลือกทักษะใหม่</div><span class="st-sub">(เฉพาะกรณีต้องการแก้ไข)</span>
-        <ul class="st-ul"><li>ทักษะดิจิทัล เลือก 1 หลักสูตร</li><li>เลือกทักษะที่ต้องการพัฒนาอย่างน้อย 2 ทักษะ ทักษะละ 1 หลักสูตร</li><li>รวม 3–5 ทักษะ</li></ul></div>
+      <div class="st"><div class="n"><span>2</span>อ่านคำชี้แจง</div>ปี 2570 ข้าราชการทุกคนต้องอบรม 3 ทักษะ
+        <ul class="st-ul"><li>ทักษะดิจิทัล (บังคับ)</li><li>ทักษะการโน้มน้าว (บังคับ)</li><li>ทักษะที่ท่านเลือกเพิ่มเติม 1 ทักษะ</li></ul></div>
+      <div class="st"><div class="n"><span>3</span>เลือกหลักสูตร</div>
+        <ul class="st-ul"><li>ทักษะดิจิทัล เลือก 1 หลักสูตร</li><li>ทักษะการโน้มน้าว ระบบกำหนดหลักสูตรให้แล้ว</li><li>ทักษะเพิ่มเติม เลือกหมวดหมู่ แล้วเลือก 1 หลักสูตร</li></ul></div>
       <div class="st"><div class="n"><span>4</span>ข้อมูลของฉัน</div>แสดงทักษะและหลักสูตรที่ต้องอบรม สามารถแก้ไขแผนได้ <b class="dl-text">ไม่เกินวันที่ 6 ม.ค. 70</b></div>
-      <div class="st"><div class="n"><span>5</span>อบรมและส่งใบประกาศ</div>เมื่อสำเร็จการอบรม โปรดส่งใบประกาศมายังกลุ่มพัฒนาระบบ กอง คบ. <b class="st-warn">หลักสูตรที่ไม่มีใบประกาศ โปรดจัดทำแบบฟอร์มบันทึกความรู้แทน</b></div>
+      <div class="st"><div class="n"><span>5</span>อบรมและส่งใบประกาศ</div>เมื่อสำเร็จการอบรม โปรดส่งใบประกาศมายังกลุ่มพัฒนาระบบ กอง คบ. <b class="st-warn">หลักสูตรที่ไม่มีใบประกาศ โปรดจัดทำแบบฟอร์มบันทึกความรู้แทน (เฉพาะ CL, EL, SL)</b></div>
     </div>
     <p class="hint">เมนู "ติดตามการเลือกทักษะ" สำหรับผู้ดูแลระบบเท่านั้น · หน้า "ติดตามผล IDP ปี 70" ทุกคนสามารถเรียกดูได้ แต่การเปลี่ยนสถานะทำได้เฉพาะผู้ดูแลระบบ</p>
   </div>
@@ -1174,32 +1248,47 @@
   <div class="td-pic s3"><svg viewBox="0 0 360 190" aria-hidden="true"><path d="M118 100h112" stroke="#93c5fd" stroke-width="3" stroke-dasharray="7 7" class="td-dash"/><g><circle cx="272" cy="74" r="17" fill="#2563eb"/><path d="M240 124c0-20 14-30 32-30s32 10 32 30z" fill="#2563eb"/><circle cx="236" cy="86" r="12" fill="#93c5fd"/><path d="M214 124c0-15 9-22 22-22 6 0 10 1 14 4-6 5-9 11-9 18z" fill="#93c5fd"/><circle cx="308" cy="86" r="12" fill="#93c5fd"/><path d="M330 124c0-15-9-22-22-22-6 0-10 1-14 4 6 5 9 11 9 18z" fill="#93c5fd"/></g><text x="272" y="146" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">กลุ่มพัฒนาระบบ</text><g class="td-cert"><rect x="28" y="66" width="96" height="68" rx="7" fill="#fffbeb" stroke="#f59e0b" stroke-width="2.5"/><text x="76" y="86" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">ใบประกาศ</text><rect x="42" y="95" width="68" height="5" rx="2.5" fill="#fcd34d"/><rect x="42" y="106" width="42" height="5" rx="2.5" fill="#fcd34d"/><path d="M96 116l-4 16 8-4 8 4-4-16z" fill="#dc2626"/><circle cx="100" cy="112" r="9" fill="#ef4444"/></g><g class="td-ok"><rect x="218" y="20" width="108" height="36" rx="18" fill="#059669"/><path d="M233 38l5 5 9-10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="256" y="43" fill="#fff" font-size="14" font-weight="700">ส่งแล้ว</text></g></svg></div>
   <div class="td-pic s4"><svg viewBox="0 0 360 190" aria-hidden="true"><g><rect x="24" y="60" width="92" height="66" rx="7" fill="#f8fafc" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4"/><text x="70" y="98" text-anchor="middle" font-size="12" font-weight="700" fill="#64748b">ใบประกาศ</text><circle cx="116" cy="60" r="14" fill="#ef4444"/><path d="M111 55l10 10M121 55l-10 10" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g><path d="M130 94h24m-8-8l8 8-8 8" fill="none" stroke="#64748b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="170" y="10" width="164" height="170" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><text x="252" y="32" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">แบบฟอร์มบันทึกความรู้</text><g fill="#fff" stroke="#cbd5e1" stroke-width="1.5"><rect x="184" y="44" width="136" height="24" rx="6"/><rect x="184" y="76" width="136" height="24" rx="6"/><rect x="184" y="108" width="136" height="24" rx="6"/></g><g fill="#60a5fa"><rect class="td-f f1" x="193" y="52" width="86" height="8" rx="4"/><rect class="td-f f2" x="193" y="84" width="112" height="8" rx="4"/><rect class="td-f f3" x="193" y="116" width="98" height="8" rx="4"/></g><g class="td-btn"><rect x="184" y="142" width="136" height="28" rx="8" fill="#2563eb"/><text x="252" y="161" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">บันทึกและสร้าง PDF</text></g><g class="td-ok"><rect x="190" y="72" width="124" height="36" rx="18" fill="#059669"/><path d="M205 90l5 5 9-10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="228" y="95" fill="#fff" font-size="14" font-weight="700">บันทึกแล้ว</text></g></svg></div>
 </template>
+<!-- ตัวอย่างแบบฟอร์ม IDP-1 / IDP-2 ที่ให้ลงนาม: ชื่อและข้อมูลสมมติทั้งหมด -->
+<template id="tpl-sample">
+  <article class="smp"><i class="smp-wm" aria-hidden="true">ตัวอย่าง</i>
+    <h3>แบบฟอร์ม IDP-1 : แบบประเมินความรู้ ทักษะ สมรรถนะ เพื่อจัดทำแผนพัฒนาบุคลากรรายบุคคล</h3><p class="smp-s">(Competency Assessment for Development Plan) ประจำปี พ.ศ. 2568 - 2570</p>
+    <p class="smp-who"><span>ชื่อ <b>นางสาวตัวอย่าง ใจดี</b></span><span>ตำแหน่ง <b>นักวิชาการอาหารและยา</b></span><span>ระดับ <b>ปฏิบัติการ</b></span><span>สำนัก/กลุ่ม <b>กลุ่มพัฒนาระบบ กอง คบ.</b></span></p>
+    <div class="smp-t"><table><thead><tr><th rowspan="2">หัวข้อ</th><th colspan="4">ระดับ</th><th rowspan="2">ระบุพฤติกรรม<br>(กรณีตอบ 4)</th><th rowspan="2">รูปแบบการพัฒนา</th></tr><tr><th>4</th><th>3</th><th>2</th><th>1</th></tr></thead><tbody><tr class="grp"><td colspan="7">Core Competency</td></tr><tr><td>1. การทำงานที่เป็นเลิศ</td><td class="c"></td><td class="c">✓</td><td class="c"></td><td class="c"></td><td></td><td class="c">CL, EL</td></tr><tr><td>2. การยึดมั่นในความถูกต้องและมีจิตบริการสาธารณะ</td><td class="c">✓</td><td class="c"></td><td class="c"></td><td class="c"></td><td>ให้บริการประชาชนด้วยความถูกต้องและเป็นธรรม</td><td class="c">CL, EL</td></tr><tr><td>3. การประสานความร่วมมือร่วมใจ</td><td class="c"></td><td class="c">✓</td><td class="c"></td><td class="c"></td><td></td><td class="c">CL, EL</td></tr><tr><td>4. ความยืดหยุ่น คล่องตัว ริเริ่ม สร้างสรรค์</td><td class="c"></td><td class="c">✓</td><td class="c"></td><td class="c"></td><td></td><td class="c">CL, EL</td></tr><tr class="grp"><td colspan="7">Technical Competency</td></tr><tr><td>ทักษะดิจิทัล</td><td class="c"></td><td class="c"></td><td class="c">✓</td><td class="c"></td><td></td><td class="c">CL, EL</td></tr><tr><td>ทักษะการบริหารโครงการ</td><td class="c"></td><td class="c"></td><td class="c">✓</td><td class="c"></td><td></td><td class="c">CL, EL, OJT</td></tr><tr class="grp"><td colspan="7">Cognitive Social and Emotional Skills</td></tr><tr><td>ทักษะการโน้มน้าว</td><td class="c"></td><td class="c"></td><td class="c">✓</td><td class="c"></td><td></td><td class="c">CL, EL</td></tr></tbody></table></div>
+    <div class="smp-sign"><div><p class="sg-l">ลงชื่อรับทราบผลการประเมิน</p><p class="sg-w"></p><p>( นางสาวตัวอย่าง ใจดี )</p><p>ตำแหน่ง นักวิชาการอาหารและยาปฏิบัติการ</p><p>วันที่ ........../........../..........</p><em>ผู้รับการพัฒนา</em></div><div><p class="sg-l">ลงชื่ออนุมัติผลการประเมิน</p><p class="sg-w"></p><p>( นายสมมติ รักงาน )</p><p>ตำแหน่ง หัวหน้ากลุ่มพัฒนาระบบ</p><p>วันที่ ........../........../..........</p><em>ผู้บังคับบัญชา</em></div></div>
+  </article>
+  <article class="smp"><i class="smp-wm" aria-hidden="true">ตัวอย่าง</i>
+    <h3>แบบฟอร์ม IDP-2 : แบบสรุปแผนพัฒนารายบุคคล</h3><p class="smp-s">(Individual Development Plan : IDP) ประจำปี พ.ศ. 2568 - 2570</p>
+    <p class="smp-who"><span>ชื่อ <b>นางสาวตัวอย่าง ใจดี</b></span><span>ตำแหน่ง <b>นักวิชาการอาหารและยา</b></span><span>ระดับ <b>ปฏิบัติการ</b></span><span>สำนัก/กลุ่ม <b>กลุ่มพัฒนาระบบ กอง คบ.</b></span></p>
+    <div class="smp-t"><table><thead><tr><th>หัวข้อ</th><th>รูปแบบการพัฒนา</th><th>หลักสูตร<br>(กรณีเลือก CL, EL)</th><th>หัวข้อการพัฒนา<br>(กรณีไม่เลือก CL)</th><th>ผู้สอนงาน<br>(กรณีเลือก OJT)</th><th>ระยะเวลาเริ่มต้นและสิ้นสุด</th></tr></thead><tbody><tr><td>ทักษะดิจิทัล <small>(บังคับ)</small></td><td class="c">EL</td><td>หลักสูตรดิจิทัลที่ท่านเลือก</td><td>-</td><td>-</td><td class="c">ต.ค. 69 - ก.ย. 70</td></tr><tr><td>ทักษะการโน้มน้าว <small>(บังคับ)</small></td><td class="c">EL</td><td>ทักษะการสื่อสารโน้มน้าว</td><td>-</td><td>-</td><td class="c">ต.ค. 69 - ก.ย. 70</td></tr><tr><td>ทักษะการบริหารโครงการ <small>(เลือกเพิ่มเติม)</small></td><td class="c">EL, OJT</td><td>การบริหารโครงการ</td><td>การเขียนโครงการของกลุ่ม</td><td>นายสมมติ รักงาน</td><td class="c">ต.ค. 69 - ก.ย. 70</td></tr></tbody></table></div>
+    <div class="smp-sign"><div><p class="sg-l">ลงชื่อรับทราบแผนการพัฒนารายบุคคล</p><p class="sg-w"></p><p>( นางสาวตัวอย่าง ใจดี )</p><p>ตำแหน่ง นักวิชาการอาหารและยาปฏิบัติการ</p><p>วันที่ ........../........../..........</p><em>ผู้รับการพัฒนา</em></div><div><p class="sg-l">ลงชื่ออนุมัติแผนการพัฒนารายบุคคล</p><p class="sg-w"></p><p>( นายสมมติ รักงาน )</p><p>ตำแหน่ง หัวหน้ากลุ่มพัฒนาระบบ</p><p>วันที่ ........../........../..........</p><em>ผู้บังคับบัญชา</em></div></div>
+    <p class="smp-leg"><span><b>CL</b> การสัมมนา/อบรม</span><span><b>EL</b> การเรียนผ่านระบบออนไลน์</span><span><b>V</b> การศึกษาดูงาน</span><span><b>M</b> การเข้าร่วมประชุมระดับองค์กร</span><span><b>OJT &amp; CC</b> การพัฒนาคู่การทำงานจริง และการสอนงาน</span><span><b>SL</b> การเรียนรู้ด้วยตนเอง</span><span><b>JEL/JER</b> การมอบหมายงานแบบเพิ่มปริมาณ/คุณค่างาน</span><span><b>JS</b> การติดตามสังเกตหัวหน้า/ผู้เชี่ยวชาญ</span></p>
+  </article>
+</template>
 <template id="tpl-how">
-  <p class="hw-rule"><b>ข้าราชการทุกคนต้องกำหนดทักษะที่จะพัฒนาอย่างน้อย 3 ทักษะ</b><span>ประกอบด้วย ทักษะดิจิทัล 1 ทักษะ และทักษะที่ต้องการพัฒนาอย่างน้อย 2 ทักษะ</span></p>
+  <p class="hw-rule"><b>ข้าราชการทุกคนต้องอบรม 3 ทักษะ</b><span>ทักษะดิจิทัล (บังคับ) + ทักษะการโน้มน้าว (บังคับ) + ทักษะที่เลือกเพิ่มเติม 1 ทักษะ</span></p>
   <ol class="hw-grid">
-    <li>
-      <div class="hw-pic p1" aria-hidden="true">
-        <div class="hw-row red"><i class="hw-ck on"></i><span>ทักษะดิจิทัล</span><em>บังคับ</em></div>
-        <div class="hw-row dim"><i class="hw-ck"></i><u style="width:55%"></u></div>
-        <div class="hw-row dim"><i class="hw-ck"></i><u style="width:42%"></u></div>
-      </div>
-      <div class="hw-t"><span class="hl-n">1</span><div><b>ทักษะดิจิทัล (ทักษะบังคับ)</b><p>ระบบกำหนดทักษะนี้ให้โดยอัตโนมัติ</p></div></div>
-    </li>
-    <li>
-      <div class="hw-pic p2" aria-hidden="true">
-        <div class="hw-row red"><i class="hw-ck on"></i><span>ทักษะดิจิทัล</span></div>
-        <div class="hw-row a"><i class="hw-ck"></i><span>ทักษะที่ 2</span></div>
-        <div class="hw-row b"><i class="hw-ck"></i><span>ทักษะที่ 3</span></div>
-        <svg class="hw-cur" viewBox="0 0 24 24"><path d="M5 2l14 11-6.5 1 3.8 6.9-2.8 1.5-3.7-7L5 20z"/></svg>
-      </div>
-      <div class="hw-t"><span class="hl-n">2</span><div><b>เลือกทักษะเพิ่มเติมอย่างน้อย 2 ทักษะ</b><p>รวมทักษะดิจิทัลแล้วไม่น้อยกว่า 3 ทักษะ และไม่เกิน 5 ทักษะ กรณีไม่มีทักษะที่ต้องการในรายการ โปรดระบุในหัวข้อ "ทักษะอื่นๆ"</p></div></div>
-    </li>
     <li>
       <div class="hw-pic p3" aria-hidden="true">
         <div class="hw-cards"><div class="hw-card"><u></u><u></u><s></s></div><div class="hw-card pick"><u></u><u></u><s></s></div><div class="hw-card"><u></u><u></u><s></s></div></div>
         <svg class="hw-cur" viewBox="0 0 24 24"><path d="M5 2l14 11-6.5 1 3.8 6.9-2.8 1.5-3.7-7L5 20z"/></svg>
       </div>
-      <div class="hw-t"><span class="hl-n">3</span><div><b>เลือกหลักสูตรสำหรับการพัฒนาแต่ละทักษะ</b><p>กำหนดทักษะละ 1 หลักสูตร รวมถึงทักษะดิจิทัล</p></div></div>
+      <div class="hw-t"><span class="hl-n">1</span><div><b>ทักษะดิจิทัล (ทักษะบังคับ)</b><p>เลือกด้านที่สนใจ แล้วเลือก 1 หลักสูตร</p></div></div>
+    </li>
+    <li>
+      <div class="hw-pic p1" aria-hidden="true">
+        <div class="hw-row red"><i class="hw-ck on"></i><span>ทักษะการโน้มน้าว</span><em>บังคับ</em></div>
+        <div class="hw-row ok"><i class="hw-ck on"></i><span>ระบบเลือกหลักสูตรให้แล้ว</span></div>
+      </div>
+      <div class="hw-t"><span class="hl-n">2</span><div><b>ทักษะการโน้มน้าว (ทักษะบังคับ)</b><p>ระบบกำหนดหลักสูตรให้แล้ว ท่านไม่ต้องเลือก</p></div></div>
+    </li>
+    <li>
+      <div class="hw-pic p2" aria-hidden="true">
+        <div class="hw-row"><i class="hw-ck"></i><span>หมวดหมู่ทักษะ</span></div>
+        <div class="hw-row a"><i class="hw-ck"></i><span>หมวดที่ต้องการ</span></div>
+        <div class="hw-row b"><i class="hw-ck"></i><span>หลักสูตรที่ต้องการ</span></div>
+        <svg class="hw-cur" viewBox="0 0 24 24"><path d="M5 2l14 11-6.5 1 3.8 6.9-2.8 1.5-3.7-7L5 20z"/></svg>
+      </div>
+      <div class="hw-t"><span class="hl-n">3</span><div><b>เลือกทักษะเพิ่มเติม 1 ทักษะ</b><p>กดเลือกหมวดหมู่ แล้วเลือกทักษะและหลักสูตร สามารถกดกลับไปเลือกหมวดหมู่อื่นได้ กรณีไม่มีทักษะที่ต้องการ โปรดเลือก "ทักษะอื่นๆ"</p></div></div>
     </li>
     <li>
       <div class="hw-pic p4" aria-hidden="true">
@@ -1416,7 +1505,7 @@
   var currentPage = 'register';
   function go(page) {
     currentPage = page;
-    ['register', 'courses', 'dashboard', 'knowledge', 'follow'].forEach(function (p) { $('page-' + p).classList.toggle('hidden', p !== page); });
+    ['register', 'courses', 'dashboard', 'knowledge', 'ojt', 'follow'].forEach(function (p) { $('page-' + p).classList.toggle('hidden', p !== page); });
     document.querySelectorAll('.side nav button').forEach(function (b) {
       if (b.dataset.page === page) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
@@ -1424,6 +1513,7 @@
     if (page === 'courses') showCourses();
     if (page === 'dashboard') showDashboard();
     if (page === 'knowledge') showKnowledge();
+    if (page === 'ojt') showOjt();
     if (page === 'follow') showFollow();
     if (page === 'register') route();
   }
@@ -1553,14 +1643,14 @@
   }
 
   var VIEWS = ['v-login', 'v-ask', 'v-me', 'st-2'];
-  function showView(v) { VIEWS.forEach(function (id) { $(id).classList.toggle('hidden', id !== v); }); $('ph-back').classList.toggle('hidden', !(v === 'st-2' && state.backTo)); $('how-btn').classList.toggle('hidden', v !== 'st-2'); $('page-register').classList.toggle('on-me', v === 'v-me'); fillPhPerson(v === 'st-2' || v === 'v-ask'); $('ph-drive').classList.toggle('hidden', v !== 'v-ask'); if (v === 'v-ask' && state.person) fillDrive($('ph-drive'), state.person.name); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  function showView(v) { VIEWS.forEach(function (id) { $(id).classList.toggle('hidden', id !== v); }); $('ph-back').classList.toggle('hidden', !(v === 'v-ask' || (v === 'st-2' && state.backTo))); $('how-btn').classList.toggle('hidden', v !== 'st-2'); $('page-register').classList.toggle('on-me', v === 'v-me'); fillPhPerson(v === 'st-2' || v === 'v-ask'); $('ph-drive').classList.toggle('hidden', v !== 'v-ask'); if (v === 'v-ask' && state.person) fillDrive($('ph-drive'), state.person.name); window.scrollTo({ top: 0, behavior: 'smooth' }); }
 
   function loadInit() {
     loading($('login-box'), 'กำลังโหลดรายชื่อบุคลากร…');
     call('getInitData', [], function (data) {
       state.init = data; state.idx = null;
       document.querySelectorAll('.dl-text').forEach(function (d) { d.textContent = data.editDeadline ? 'ไม่เกินวันที่ ' + data.editDeadline : ''; });
-      data.plans = data.plans || {}; data.skillCourses = data.skillCourses || {}; data.newStaff = data.newStaff || []; data.oldPlan = data.oldPlan || [];
+      data.plans = data.plans || {}; data.skillCourses = data.skillCourses || {}; data.needUpdate = data.needUpdate || {}; data.oldPlan = data.oldPlan || [];
       var s = stored(); if (s && data.staff.some(function (p) { return p.name === s; })) state.me = s; else state.me = '';
       try {
         if (sessionStorage.getItem(ADMIN_STORE) === '1') { state.admin = true; state.pin = sessionStorage.getItem(ADMIN_STORE + '_pin') || ''; }
@@ -1575,8 +1665,16 @@
     if (state.idx) return state.idx;
     var m = {}; m[state.init.mandatory.label] = { tab: state.init.mandatory.tab, cat: '', mandatory: true, group: '' };
     state.init.groups.forEach(function (g) { g.items.forEach(function (it) { m[it.label] = { tab: it.tab || g.tab, cat: it.cat, group: g.label }; }); });
+    m[state.init.locked.label] = Object.assign(m[state.init.locked.label] || { tab: 'การสื่อสาร', cat: '', group: '' }, { mandatory: true });
     state.idx = m; return m;
   }
+  function isLocked(k) { return k === state.init.mandatory.label || k === state.init.locked.label; }
+  var LOCK_NOTE = {
+    dg: 'ตามนโยบายสำนักงาน ก.พ. ปีงบประมาณ พ.ศ. 2570 กำหนดให้ข้าราชการทุกคนต้องมีทักษะด้านดิจิทัล',
+    ps: 'ตามที่สำนักงานคณะกรรมการอาหารและยา (อย.) กำหนดให้ข้าราชการทุกคนต้องมีทักษะการโน้มน้าว',
+  };
+  function lockNote(k) { return k === state.init.mandatory.label ? LOCK_NOTE.dg : LOCK_NOTE.ps; }
+  function lockTag(t) { var x = el('span', 'sk-locktag'); x.appendChild(icon('i-lock')); txt(x, t || 'ทักษะบังคับ'); return x; }
   function splitEn(l) { var m = /^(.*?)\s*\(([^()]+)\)$/.exec(l); return m ? [m[1].trim(), m[2].trim()] : [l, '']; }
   function labelNode(node, l) { var p = splitEn(l), lb = el('span', 'lb'); txt(lb, p[0]); if (p[1]) lb.appendChild(el('span', 'en', p[1])); node.appendChild(lb); return node; }
 
@@ -1606,21 +1704,19 @@
     mid.appendChild(nm); if (sub) mid.appendChild(el('span', 'p', sub)); b.appendChild(mid); return b;
   }
   function meP() { return state.init && state.me ? state.init.staff.filter(function (p) { return p.name === state.me; })[0] || null : null; }
-  function isNewStaff(n) { return state.init.newStaff.indexOf(n) >= 0; }
   function coursesFor(label) { return state.init.skillCourses[label] || []; }
   function planOf(n) {
     var p = state.init.plans[n]; if (p) return p;
     var sk = state.init.registered[n]; return sk ? sk.map(function (x) { return { skill: x, courses: [] }; }) : null;
   }
 
-  // ===== ข้อมูลของฉัน: เข้าสู่ระบบ → ถามแผนเดิม / เลือกทักษะ → หน้าของฉัน =====
+  // ===== ข้อมูลของฉัน: เข้าสู่ระบบ → คำชี้แจง 3 ทักษะ → เลือกทักษะ → หน้าของฉัน =====
   function route() {
     if (!state.init) { showView('v-login'); return; }
     var p = meP();
     if (!p) { if (state.me) setMe(''); renderLogin(); showView('v-login'); return; }
     state.person = p;
     if (isRegistered(p.name)) { renderMe(); showView('v-me'); }
-    else if (isNewStaff(p.name)) openEditor();
     else { renderAsk(); showView('v-ask'); }
   }
   function renderLogin() {
@@ -1642,6 +1738,7 @@
     setTimeout(function () { if (!$('v-login').classList.contains('hidden')) inp.focus(); }, 60);
   }
   $('ph-back').addEventListener('click', function () {
+    if (!$('v-ask').classList.contains('hidden')) { setMe(''); route(); return; }
     if (state.backTo === 'me') { renderMe(); showView('v-me'); } else if (state.backTo === 'ask') { renderAsk(); showView('v-ask'); }
   });
   // ===== ป็อปอัพกลาง (วิธีเลือก / สิ่งที่ต้องดำเนินการ / ตรวจสอบแผน) =====
@@ -1678,57 +1775,31 @@
     if (c.link && /^https:\/\//.test(c.link)) { var a = el('a', 'cp-link'); a.href = c.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; txt(a, 'เปิดหลักสูตร'); a.appendChild(icon('i-ext')); d.appendChild(a); }
     return d;
   }
-  function planList(items, full) {
-    var box = el('div', 'my-plan'), mand = state.init.mandatory.label;
-    items.forEach(function (it, i) {
-      var s = skillItem(it.skill), row = el('div', 'mp-item' + (s.mandatory ? ' must' : ''));
-      var hd = el('div', 'mp-h'); hd.appendChild(el('span', 'mp-n', String(i + 1))); hd.appendChild(skillIcon(s.tab, s.mandatory));
-      var op = state.init.oldPlan.filter(function (o) { return o.skill === it.skill && o.title && (it.courses || []).some(function (c) { return c.name === o.course.name; }); })[0];
-      hd.appendChild(labelNode(el('span', 'grow'), it.skill.indexOf(otherPrefix()) === 0 ? 'ทักษะอื่นๆ (ระบุเอง)' : op ? op.title + ' (' + splitEn(it.skill)[1] + ')' : it.skill));
-      if (s.mandatory) { var t = el('span', 'sk-locktag'); t.appendChild(icon('i-lock')); txt(t, 'ทักษะบังคับ'); hd.appendChild(t); }
-      row.appendChild(hd);
-      var cs = el('div', 'mp-courses');
-      if (it.skill === mand) cs.appendChild(el('p', 'mp-note must', 'หมายเหตุ: ตามนโยบายสำนักงาน ก.พ. ปีงบประมาณ พ.ศ. 2570 กำหนดให้ข้าราชการทุกคนต้องมีทักษะด้านดิจิทัล'));
-      if (it.courses && it.courses.length) it.courses.forEach(function (c) { cs.appendChild(full ? courseLine(c) : courseLine({ name: c.name, other: c.other })); });
-      else if (it.skill === mand) { }
-      else cs.appendChild(el('p', 'mp-note warn', 'ยังไม่ได้เลือกหลักสูตร กรุณากด "แก้ไขแผน" เพื่อเลือกหลักสูตร'));
-      row.appendChild(cs); box.appendChild(row);
-    });
-    return box;
-  }
-  function stepsCard() {
-    var c = el('div', 'card'), h = el('div', 'card-head'), hi = el('span', 'head-ico'); hi.appendChild(icon('i-list')); h.appendChild(hi);
-    h.appendChild(el('h2', null, 'ขั้นตอนต่อไป')); c.appendChild(h);
-    var ol = $('celebrate').querySelector('.cb-steps').cloneNode(true); c.appendChild(ol); return c;
-  }
+  // หน้าคำชี้แจง: ปี 2570 ต้องอบรม 3 ทักษะ แล้วไปหน้าเลือกทักษะ
   function renderAsk() {
-    var box = $('v-ask'), p = state.person; clear(box);
+    var box = $('v-ask'), p = state.person, dl = state.init.editDeadline; clear(box);
     box.appendChild(stripFor(p));
-    var card = el('div', 'card ask-card'), h = el('div', 'card-head'), hi = el('span', 'head-ico'); hi.appendChild(icon('i-list')); h.appendChild(hi);
-    var w = el('div'); w.appendChild(el('h2', null, 'แผนพัฒนารายบุคคล (IDP) ปี 2570')); h.appendChild(w); card.appendChild(h);
-    var op = state.init.oldPlan;
-    card.appendChild(el('p', 'ask-lead', 'ทักษะที่ข้าราชการทุกคนต้องเรียน'));
-    var ul = el('div', 'ask-skills'), mand = state.init.mandatory;
-    var dg = el('div', 'ask-sk must'); dg.appendChild(el('span', 'mp-n', '1')); dg.appendChild(skillIcon(mand.tab, true));
-    var dw = el('div', 'grow'); dw.appendChild(el('b', null, splitEn(mand.label)[0])); dw.appendChild(el('span', 'ask-note', 'หมายเหตุ: ตามนโยบายสำนักงาน ก.พ. ปีงบประมาณ พ.ศ. 2570 กำหนดให้ข้าราชการทุกคนต้องมีทักษะด้านดิจิทัล')); dg.appendChild(dw);
-    var lt = el('span', 'sk-locktag'); lt.appendChild(icon('i-lock')); txt(lt, 'ทักษะบังคับ'); dg.appendChild(lt); ul.appendChild(dg);
-    card.appendChild(ul);
-    card.appendChild(el('p', 'ask-lead', 'แผน IDP ปี 2570 เดิมของท่าน ได้เลือกทักษะที่ต้องการพัฒนา จำนวน ' + op.length + ' ทักษะ ได้แก่'));
-    ul = el('div', 'ask-skills');
-    op.forEach(function (o, i) { var s2 = skillItem(o.skill), li = el('div', 'ask-sk'); li.appendChild(el('span', 'mp-n', String(i + 2))); li.appendChild(skillIcon(s2.tab)); li.appendChild(el('b', 'grow', o.title || splitEn(o.skill)[0])); li.appendChild(el('span', 'ask-tag', 'ทักษะเดิม')); ul.appendChild(li); });
-    card.appendChild(ul);
-    card.appendChild(el('h3', 'ask-q', 'ท่านต้องการแก้ไขทักษะ IDP ปี 70 ใหม่หรือไม่?'));
-    var row = el('div', 'btn-row ask-btns');
-    var keep = el('button', 'btn green'); keep.type = 'button'; keep.appendChild(icon('i-check')); var kl = el('span', null, 'ไม่ต้องการแก้ไข'); keep.appendChild(kl);
-    var edit = el('button', 'btn danger'); edit.type = 'button'; edit.appendChild(icon('i-pencil')); txt(edit, 'ต้องการแก้ไข');
-    keep.addEventListener('click', function () {
-      keep.disabled = edit.disabled = true; kl.textContent = 'กำลังบันทึก…';
-      call('submitOldPlan', [p.name], onSaved, function (e) { keep.disabled = edit.disabled = false; kl.textContent = 'ไม่ต้องการแก้ไข'; toast('บันทึกไม่สำเร็จ: ' + e.message, 'i-alert'); });
+    var card = el('div', 'card in-card');
+    card.appendChild(el('h2', 'in-h', 'ปีงบประมาณ พ.ศ. 2570 ท่านต้องอบรม 3 ทักษะ ดังนี้'));
+    var g = el('ol', 'in-grid');
+    function item(n, cls, ico, title, tag, note, todo, okTodo) {
+      var li = el('li', 'in-it ' + cls), h = el('div', 'in-top'); h.appendChild(el('span', 'in-n', String(n))); h.appendChild(ico); h.appendChild(tag); li.appendChild(h);
+      li.appendChild(el('b', 'in-t', title)); li.appendChild(el('p', 'in-note', note));
+      var t = el('p', 'in-do' + (okTodo ? ' ok' : '')); t.appendChild(icon(okTodo ? 'i-check' : 'i-pencil')); t.appendChild(el('span', null, todo)); li.appendChild(t); g.appendChild(li);
+    }
+    var m = state.init.mandatory, lk = state.init.locked, own = el('span', 'ask-tag', 'เลือกเอง 1 ทักษะ'), oi = el('span', 'ico in-own'); oi.appendChild(icon('i-star'));
+    item(1, 'must', skillIcon(m.tab, true), splitEn(m.label)[0], lockTag(), LOCK_NOTE.dg, 'สิ่งที่ต้องทำ: เลือกหลักสูตร 1 หลักสูตร');
+    item(2, 'must', skillIcon('การสื่อสาร', true), splitEn(lk.label)[0], lockTag(), LOCK_NOTE.ps, 'ไม่ต้องเลือก ระบบกำหนดหลักสูตร "' + lk.course.name + '" ให้แล้ว', true);
+    item(3, 'own', oi, 'ทักษะที่ท่านเลือกเพิ่มเติม', own, 'เลือกทักษะที่ต้องการพัฒนาจากหมวดหมู่ที่กำหนด หรือระบุทักษะอื่นๆ เอง', 'สิ่งที่ต้องทำ: เลือก 1 ทักษะ และ 1 หลักสูตร');
+    card.appendChild(g);
+    card.appendChild(el('h3', 'in-sh', 'ขั้นตอนการดำเนินการ'));
+    var st = el('ol', 'in-steps');
+    ['กดปุ่ม "ไปที่หน้าเลือกทักษะ" ด้านล่าง', 'เลือกหลักสูตรของทักษะดิจิทัล และเลือกทักษะเพิ่มเติม 1 ทักษะ', 'กดปุ่ม "ตรวจสอบและยืนยัน" เพื่อส่งแผน' + (dl ? ' (แก้ไขได้ถึงวันที่ ' + dl + ')' : '')].forEach(function (t, i) {
+      var li = el('li'); li.appendChild(el('span', 'in-n sm', String(i + 1))); li.appendChild(el('span', null, t)); st.appendChild(li);
     });
-    edit.addEventListener('click', function () { openEditor(); });
-    row.appendChild(keep); row.appendChild(edit); card.appendChild(row);
-    var sw = el('button', 'btn light ask-switch'); sw.type = 'button'; sw.appendChild(icon('i-back')); txt(sw, 'ย้อนกลับ');
-    sw.addEventListener('click', function () { setMe(''); route(); }); card.appendChild(sw);
+    card.appendChild(st);
+    var go2 = el('button', 'btn in-go'); go2.type = 'button'; go2.id = 'in-go'; txt(go2, 'ไปที่หน้าเลือกทักษะ'); go2.appendChild(icon('i-arrow'));
+    go2.addEventListener('click', openEditor); card.appendChild(go2);
     box.appendChild(card);
   }
   // ไดรฟ์ของคนที่เข้าสู่ระบบ: โหลดแยก หน้าเว็บจะได้ไม่ช้า
@@ -1743,12 +1814,12 @@
     call('getMyDrive', [name], function (r) { state.drives[name] = r.url || ''; draw(); }, function () { clear(slot); });
   }
   function renderMe() {
-    var box = $('v-me'), p = state.person, plan = planOf(p.name) || [], mand = state.init.mandatory.label; clear(box);
+    var box = $('v-me'), p = state.person, plan = planOf(p.name) || []; clear(box);
     state.meOpen = state.meOpen || {};
     // หัวหน้า: ทักทาย + สถานะ + ปุ่มแก้ไข
     var hero = el('div', 'me-hero'), av = el('span', 'avatar'); av.appendChild(icon('i-user')); hero.appendChild(av);
     var hw = el('div', 'grow'); hw.appendChild(el('h2', null, 'สวัสดี คุณ' + p.name));
-    var ok = el('div', 'me-ok'); ok.appendChild(icon('i-check')); txt(ok, 'บันทึกแผน IDP ปี 2570 แล้ว · ' + plan.length + ' ทักษะ'); hw.appendChild(ok);
+    var ok = el('div', 'me-ok'); ok.appendChild(icon('i-check')); txt(ok, 'บันทึกแผน IDP ปี 2570 แล้ว'); hw.appendChild(ok);
     hw.appendChild(el('p', 'hint', p.position + ' · ' + p.group)); hero.appendChild(hw);
     var ds = el('div', 'me-drive'); hero.appendChild(ds); fillDrive(ds, p.name);
     var act = el('div', 'me-act');
@@ -1760,21 +1831,28 @@
       var ln = el('div', 'error'); ln.appendChild(icon('i-lock')); ln.appendChild(el('span', null, 'หมดเวลาแก้ไขแล้ว หากต้องการแก้ไข กรุณาติดต่อทีม HRD')); act.appendChild(ln);
     }
     hero.appendChild(act); box.appendChild(hero);
+    // แผนที่บันทึกก่อนเปลี่ยนหลักเกณฑ์: แจ้งให้ปรับเป็น 3 ทักษะ (ข้อมูลเดิมยังอยู่)
+    if (state.init.needUpdate[p.name]) {
+      var nu = el('div', 'need-up'); nu.appendChild(icon('i-alert')); var nw = el('div', 'grow'); nw.appendChild(el('b', null, 'โปรดปรับแผนของท่านให้ตรงตามหลักเกณฑ์ใหม่'));
+      nw.appendChild(el('span', null, 'ปี 2570 กำหนดให้มี 3 ทักษะ: ดิจิทัล, โน้มน้าว และทักษะที่เลือกเพิ่มเติม 1 ทักษะ พร้อมหลักสูตรครบทุกทักษะ ระบบยังเก็บแผนเดิมของท่านไว้จนกว่าจะยืนยันแผนใหม่')); nu.appendChild(nw);
+      if (state.init.editOpen !== false) { var nb = el('button', 'btn sm danger'); nb.type = 'button'; nb.appendChild(icon('i-pencil')); txt(nb, 'ปรับแผน'); nb.addEventListener('click', openEditor); nu.appendChild(nb); }
+      box.appendChild(nu);
+    }
     // ทักษะที่ต้องพัฒนา: แตะเพื่อดูหลักสูตร
     var card = el('div', 'card me-plan'), h = el('div', 'card-head'), hi = el('span', 'head-ico'); hi.appendChild(icon('i-star')); h.appendChild(hi);
     var w = el('div', 'grow'); w.appendChild(el('h2', null, 'ทักษะที่ต้องพัฒนา')); w.appendChild(el('p', 'hint', 'เลือกทักษะเพื่อดูหลักสูตรที่ต้องอบรม')); h.appendChild(w); card.appendChild(h);
     var list = el('div', 'me-list');
     plan.forEach(function (it, i) {
-      var s2 = skillItem(it.skill), isOther = it.skill.indexOf(otherPrefix()) === 0, isMand = it.skill === mand;
+      var s2 = skillItem(it.skill), isOther = it.skill.indexOf(otherPrefix()) === 0, isMand = isLocked(it.skill);
       var op = state.init.oldPlan.filter(function (o) { return o.skill === it.skill && o.title && (it.courses || []).some(function (c) { return c.name === o.course.name; }); })[0];
       var name = isOther ? 'ทักษะอื่นๆ (ระบุเอง)' : op ? op.title : splitEn(it.skill)[0];
-      var courses = (it.courses && it.courses.length) ? it.courses : (isMand ? coursesFor(mand) : []);
+      var courses = (it.courses && it.courses.length) ? it.courses : [];
       var key = it.skill, open = !!state.meOpen[key];
       var row = el('div', 'me-row' + (open ? ' open' : '') + (isMand ? ' must' : ''));
       var hb = el('button', 'me-rh'); hb.type = 'button'; hb.setAttribute('aria-expanded', open ? 'true' : 'false');
       hb.appendChild(el('span', 'mp-n', String(i + 1))); hb.appendChild(skillIcon(s2.tab, isMand));
       var tw = el('span', 'grow me-rt'); tw.appendChild(el('b', null, name));
-      var sub = isMand ? 'หมายเหตุ: ตามนโยบายสำนักงาน ก.พ. ปีงบประมาณ พ.ศ. 2570 กำหนดให้ข้าราชการทุกคนต้องมีทักษะด้านดิจิทัล' : isOther ? it.skill.slice(otherPrefix().length).trim() : (courses.length ? 'หลักสูตร: ' + courses.map(function (c) { return c.name; }).join(', ') : 'ยังไม่ได้เลือกหลักสูตร');
+      var sub = isMand ? 'หมายเหตุ: ' + lockNote(it.skill) : isOther ? it.skill.slice(otherPrefix().length).trim() : (courses.length ? 'หลักสูตร: ' + courses.map(function (c) { return c.name; }).join(', ') : 'ยังไม่ได้เลือกหลักสูตร');
       tw.appendChild(el('span', 'me-sub' + (isMand ? ' must' : (!courses.length ? ' warn' : '')), sub)); hb.appendChild(tw);
       if (isMand) { var lt2 = el('span', 'sk-locktag'); lt2.appendChild(icon('i-lock')); txt(lt2, 'ทักษะบังคับ'); hb.appendChild(lt2); }
       var more = el('span', 'me-more'); txt(more, open ? 'ซ่อน' : 'ดูหลักสูตร' + (courses.length ? ' (' + courses.length + ')' : '')); more.appendChild(icon('i-down')); hb.appendChild(more);
@@ -1782,7 +1860,6 @@
       row.appendChild(hb);
       if (open) {
         var body = el('div', 'me-rb');
-        if (isMand && !(it.courses && it.courses.length)) body.appendChild(el('p', 'mp-note', 'เลือกเรียนหลักสูตรใดก็ได้ในหมวดนี้อย่างน้อย 1 หลักสูตร'));
         if (!courses.length) body.appendChild(el('p', 'mp-note warn', 'ยังไม่ได้เลือกหลักสูตร กรุณากด "แก้ไขแผน" เพื่อเลือกหลักสูตร'));
         courses.forEach(function (c) { body.appendChild(courseLine(c)); });
         row.appendChild(body);
@@ -1799,54 +1876,55 @@
       });
       openPop({ icon: 'i-list', title: 'สิ่งที่ต้องดำเนินการต่อ', sub: 'ขั้นตอนหลังบันทึกแผน IDP', body: wrap, tone: 'alert', cls: 'todo-m' });
     });
-    h.appendChild(sb);
+    var hb2 = el('div', 'me-btns'), sm = el('button', 'btn light sm'); sm.type = 'button'; sm.setAttribute('data-sample', ''); sm.appendChild(icon('i-file')); txt(sm, 'ตัวอย่างแบบฟอร์มลงนาม');
+    hb2.appendChild(sm); hb2.appendChild(sb); h.appendChild(hb2);
   }
   function onSaved(res) {
-    state.init.registered[res.name] = res.skills; state.init.plans[res.name] = res.plan; state.dash = null; state.follow = null;
+    state.init.registered[res.name] = res.skills; state.init.plans[res.name] = res.plan; state.dash = null; state.follow = null; delete state.init.needUpdate[res.name];
     setMe(res.name); state.person = meP(); renderMe(); showView('v-me'); celebrate(res);
   }
 
+  /*
+   * หน้าเลือกทักษะ 3 ขั้น: 1 ดิจิทัล (เลือกหลักสูตร) · 2 โน้มน้าว (ล็อกทั้งทักษะและหลักสูตร) · 3 ทักษะเพิ่มเติม (หมวดหมู่ → ทักษะ → หลักสูตร)
+   * state.selected = [ดิจิทัล, โน้มน้าว, ทักษะที่ 3 (ถ้าเลือกจากรายการ)] · state.others = ทักษะที่ 3 แบบระบุเอง
+   */
   function openEditor() {
-    var p = state.person, plan = planOf(p.name), idx = skillIndex(), mand = state.init.mandatory.label;
+    var p = state.person, plan = planOf(p.name) || [], mand = state.init.mandatory.label, lk = state.init.locked.label, idx = skillIndex();
     if (isRegistered(p.name) && state.init.editOpen === false) { renderMe(); showView('v-me'); return; }
-    state.selected = [mand]; state.courseSel = {}; state.courseOther = {}; state.others = []; state.openGroups = {};
-    (plan || []).forEach(function (it) {
-      if (it.skill.indexOf(otherPrefix()) === 0) { state.others.push({ skill: it.skill.slice(otherPrefix().length).trim(), course: ((it.courses || [])[0] || {}).name || '' }); return; }
-      if (it.skill !== mand && !idx[it.skill]) return;
-      if (state.selected.indexOf(it.skill) < 0) state.selected.push(it.skill);
-      var names = coursesFor(it.skill).map(function (c) { return c.name; });
-      state.courseSel[it.skill] = (it.courses || []).filter(function (c) { return !c.other && names.indexOf(c.name) >= 0; }).map(function (c) { return c.name; });
-      var o = (it.courses || []).filter(function (c) { return c.other; })[0]; if (o) state.courseOther[it.skill] = o.name;
+    state.selected = [mand, lk]; state.courseSel = {}; state.courseOther = {}; state.others = []; state.cpCat = {}; state.browse = null; state.prev = [];
+    state.courseSel[lk] = [state.init.locked.course.name];
+    var extra = [];
+    plan.forEach(function (it) {
+      if (it.skill === lk) return;
+      if (it.skill === mand) { fillCourse(it); return; }
+      if (it.skill.indexOf(otherPrefix()) === 0 || idx[it.skill]) extra.push(it);
     });
-    state.init.groups.forEach(function (g) { if (g.items.some(function (it) { return state.selected.indexOf(it.label) >= 0; })) state.openGroups[g.tab] = true; });
-    if (state.others.length) state.openGroups['อื่นๆ'] = true;
+    if (extra.length === 1) useExtra(extra[0]); else state.prev = extra;
     var ps = $('person-strip'); clear(ps); var st = stripFor(p); while (st.firstChild) ps.appendChild(st.firstChild);
-    var pn = $('prev-note'); clear(pn);
-    state.backTo = isRegistered(p.name) ? 'me' : (isNewStaff(p.name) ? '' : 'ask');
+    state.backTo = isRegistered(p.name) ? 'me' : 'ask';
+    state.step = hasCourse(mand) && !thirdOk() ? 3 : 1;
     showView('st-2'); renderSkills(); updateBar();
   }
-  function totalPicked() { return state.selected.length + state.others.length; }
-  function hasCourse(k) { return (state.courseSel[k] || []).length > 0 || !!(state.courseOther[k] || '').trim(); }
-
-  function skillRow(key, label, desc) {
-    var on = state.selected.indexOf(key) >= 0, wrap = el('div', 'sk-wrap' + (on ? ' on' : ''));
-    var b = el('button', 'sk'); b.type = 'button'; b.setAttribute('data-anchor', 's:' + key);
-    b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    if (!on && totalPicked() >= state.init.max) b.disabled = true;
-    var ck = el('span', 'ck'); ck.appendChild(icon('i-check')); b.appendChild(ck);
-    var p = splitEn(label), tw = el('span', 'sk-text'); tw.appendChild(el('span', 'sk-th', p[0])); if (p[1]) tw.appendChild(el('span', 'sk-en', p[1]));
-    if (desc) tw.appendChild(el('span', 'sk-desc', desc));
-    b.appendChild(tw); b.appendChild(el('span', 'sk-picked', 'เลือกแล้ว'));
-    b.addEventListener('click', function () {
-      var i = state.selected.indexOf(key);
-      if (i >= 0) { state.selected.splice(i, 1); delete state.courseSel[key]; delete state.courseOther[key]; }
-      else if (totalPicked() < state.init.max) state.selected.push(key);
-      renderSkills(); updateBar();
-    });
-    wrap.appendChild(b);
-    if (on) { wrap.setAttribute('data-need', key); wrap.appendChild(coursePicker(key)); }
-    return wrap;
+  function fillCourse(it) {
+    var names = coursesFor(it.skill).map(function (c) { return c.name; }), o = (it.courses || []).filter(function (c) { return c.other || names.indexOf(c.name) < 0; })[0];
+    var done = trainedOf(state.person.name); // หลักสูตร ก.พ. ที่อบรมแล้วเลือกซ้ำไม่ได้ ต้องเลือกใหม่
+    state.courseSel[it.skill] = (it.courses || []).filter(function (c) { return !c.other && names.indexOf(c.name) >= 0 && done.indexOf(c.name) < 0; }).map(function (c) { return c.name; }).slice(0, 1);
+    if (o && !state.courseSel[it.skill].length) state.courseOther[it.skill] = o.name;
   }
+  function dropThird() { state.selected.slice(2).forEach(function (k) { delete state.courseSel[k]; delete state.courseOther[k]; }); state.selected.length = 2; state.others = []; }
+  /** ใช้ทักษะที่เคยเลือกไว้เป็นทักษะที่ 3 */
+  function useExtra(it) {
+    dropThird();
+    if (it.skill.indexOf(otherPrefix()) === 0) { state.others = [{ skill: it.skill.slice(otherPrefix().length).trim(), course: ((it.courses || [])[0] || {}).name || '' }]; return; }
+    state.selected.push(it.skill); fillCourse(it);
+  }
+  function thirdKey() { return state.selected[2] || ''; }
+  function thirdOk() {
+    if (thirdKey()) return hasCourse(thirdKey());
+    var t = state.others[0]; return !!(t && t.skill.trim() && t.course.trim());
+  }
+  function thirdName() { return thirdKey() ? splitEn(thirdKey())[0] : state.others[0] ? 'อื่นๆ: ' + (state.others[0].skill.trim() || '...') : ''; }
+  function hasCourse(k) { return (state.courseSel[k] || []).length > 0 || !!(state.courseOther[k] || '').trim(); }
   var CAT_TH = { 'AI': 'ปัญญาประดิษฐ์ (AI)', 'PDPA': 'การคุ้มครองข้อมูลส่วนบุคคล (PDPA)', 'Cyber Security': 'ความปลอดภัยไซเบอร์ (Cyber Security)', 'Digital Literacy': 'ความรู้ดิจิทัลพื้นฐาน (Digital Literacy)', 'Canva': 'ออกแบบสื่อด้วย Canva', 'เครื่องมือ': 'โปรแกรมสำนักงาน (Office / Google)', 'Data Driven': 'การใช้ข้อมูลขับเคลื่อนองค์กร (Data Driven)', 'IT': 'เทคโนโลยีสารสนเทศ (IT)', 'Python': 'การเขียนโปรแกรม Python', 'Digital Transformation': 'การเปลี่ยนผ่านสู่ดิจิทัล (Digital Transformation)' };
   function catLabel(c) { return CAT_TH[c] || c; }
   function trainedOf(n) { return (state.init && state.init.trained && n && state.init.trained[n]) || []; }
@@ -1854,7 +1932,8 @@
   // หลักสูตรแนะนำ: ก.พ. ขึ้นก่อน ตามด้วย อย.
   function recRank(c) { return isOcsc(c) ? 0 : /สำนักงานคณะกรรมการอาหารและยา|(^|[\s(])อย\.(?=$|[\s)])/.test(String(c.provider || '')) ? 1 : 2; }
   function recText(c) { return 'แนะนำ · หลักสูตร ' + (recRank(c) === 0 ? 'สำนักงาน ก.พ.' : 'อย.'); }
-  function coursePicker(label) {
+  // onPick(label): เรียกเมื่อเลือกหลักสูตร (ใช้กับทักษะที่ 3 เพื่อแทนที่ทักษะเดิม)
+  function coursePicker(label, onPick) {
     var box = el('div', 'cp'), list = coursesFor(label).slice(), grp = 'cp_' + Math.random().toString(36).slice(2), sname = splitEn(label)[0];
     var sel = state.courseSel[label] || (state.courseSel[label] = []);
     if (sel.length > 1) sel.splice(1);
@@ -1872,16 +1951,15 @@
     list.forEach(function (c) { if (c.cat && cats.indexOf(c.cat) < 0) cats.push(c.cat); });
     var useCat = isMand && cats.length > 1, catSel = null, chipBtns = [];
     if (useCat) {
-      state.courseCat = state.courseCat || {};
       var cur = list.filter(function (c) { return c.name === sel[0]; })[0];
-      catSel = state.courseCat[label] || (cur ? cur.cat : null);
+      catSel = state.cpCat[label] || (cur ? cur.cat : null);
       var q = el('div', 'cp-q'); q.appendChild(el('b', null, 'ท่านประสงค์จะเข้ารับการอบรมด้านใด'));
       q.appendChild(el('span', 'cp-m', 'โปรดเลือกด้านที่สนใจ ระบบจะแสดงหลักสูตรที่เกี่ยวข้อง'));
       var chips = el('div', 'cp-chips');
       cats.forEach(function (ct) {
         var bt = el('button', 'cp-chip' + (ct === catSel ? ' on' : '')); bt.type = 'button'; bt.appendChild(el('span', null, catLabel(ct)));
         bt.addEventListener('click', function () {
-          catSel = ct; state.courseCat[label] = ct; chipBtns.forEach(function (x) { x.b.classList.toggle('on', x.c === ct); });
+          catSel = ct; state.cpCat[label] = ct; chipBtns.forEach(function (x) { x.b.classList.toggle('on', x.c === ct); });
           var sc = list.filter(function (c) { return c.name === sel[0]; })[0]; if (sc && sc.cat !== ct) { sel.length = 0; cards.forEach(function (x) { if (x.cat !== undefined) x.rb.checked = false; }); sync(); }
           filt();
         });
@@ -1918,7 +1996,7 @@
       var ft = el('div', 'cp-foot'), ss = selState(on); if (isDone) { clear(ss.s); ss.s.appendChild(icon('i-check')); txt(ss.s, 'ผ่านการอบรมแล้ว'); ss.s.className = 'cp-sel done'; } ft.appendChild(ss.s);
       if (c.link && /^https:\/\//.test(c.link)) { var a = el('a', 'cp-link'); a.href = c.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; txt(a, 'ดูหลักสูตร'); a.appendChild(icon('i-ext')); a.addEventListener('click', function (e) { e.stopPropagation(); }); ft.appendChild(a); }
       r.appendChild(ft);
-      rb.addEventListener('change', function () { if (!rb.checked) return; sel.length = 0; sel.push(c.name); delete state.courseOther[label]; sync(); });
+      rb.addEventListener('change', function () { if (!rb.checked) return; sel.length = 0; sel.push(c.name); delete state.courseOther[label]; if (onPick) onPick(label); sync(); });
       cards.push({ r: r, rb: rb, st: isDone ? { textContent: '' } : ss.t, cat: c.cat || '', done: isDone });
       grid.appendChild(r);
     });
@@ -1933,142 +2011,164 @@
     var inp = el('input', 'plain cp-input'); inp.type = 'text'; inp.maxLength = 200; inp.placeholder = 'พิมพ์ชื่อหลักสูตรหรือหัวข้อที่ต้องการพัฒนา...';
     inp.value = state.courseOther[label] || ''; box.appendChild(inp);
     filt();
-    ocb.addEventListener('change', function () { if (!ocb.checked) return; sel.length = 0; state.courseOther[label] = inp.value; sync(); inp.focus(); });
+    ocb.addEventListener('change', function () { if (!ocb.checked) return; sel.length = 0; state.courseOther[label] = inp.value; if (onPick) onPick(label); sync(); inp.focus(); });
     inp.addEventListener('input', function () { state.courseOther[label] = inp.value; head(); updateBar(); });
     return box;
   }
 
-  function renderSkills() {
-    // เก็บตำแหน่งเลื่อนหน้าไว้ ไม่ให้เด้งขึ้นบนสุดตอนกดเปิดหมวด/เลือกทักษะ
-    var list = $('skill-list'), keepY = window.scrollY || window.pageYOffset || 0;
-    var ae = document.activeElement, anchor = ae && list.contains(ae) ? ae.getAttribute('data-anchor') : null, anchorTop = anchor ? ae.getBoundingClientRect().top : 0;
-    list.style.minHeight = list.offsetHeight + 'px'; clear(list);
-    function groupCard(tab, label, hint, items, cls, fixed, pcOver, moreLabel) {
-      var pc = pcOver != null ? pcOver : items.filter(function (k) { return state.selected.indexOf(k) >= 0; }).length;
-      var open = fixed || !!state.openGroups[tab];
-      var c = el('div', 'sg' + (pc ? ' has-pick' : '') + (cls ? ' ' + cls : '') + (open ? '' : ' closed')), h = el('button', 'sg-head');
-      h.type = 'button'; h.setAttribute('aria-expanded', open ? 'true' : 'false'); h.setAttribute('data-anchor', 'g:' + tab);
-      if (fixed) h.classList.add('fixed'); else h.addEventListener('click', function () { state.openGroups[tab] = !state.openGroups[tab]; renderSkills(); });
-      var tn = toneFor(tab, fixed); 
-      if (fixed) { var fk = el('span', 'sg-ck'); fk.appendChild(icon('i-check')); h.appendChild(fk); }
-      c.style.setProperty('--tone', tn[1]); c.setAttribute('data-group', tab);
-      h.appendChild(skillIcon(tab, fixed)); var lp = splitEn(label), w = el('div', 'sg-titles');
-      var bt = el('b', null, lp[0]); w.appendChild(bt); if (lp[1]) w.appendChild(el('span', 'sg-en', lp[1])); if (hint) w.appendChild(el('span', 'sg-hint', hint));
-      h.appendChild(w); if (pc && !fixed) h.appendChild(el('span', 'sg-badge', 'เลือก ' + pc));
-      if (fixed) { var lt = el('span', 'sg-lock'); lt.appendChild(icon('i-lock')); txt(lt, 'ทักษะบังคับ'); h.appendChild(lt); }
-      else { var mo = el('span', 'sg-more', open ? 'ซ่อน' : (moreLabel || 'ดู ' + items.length + ' ทักษะ')); mo.appendChild(icon('i-down')); h.appendChild(mo); }
-      c.appendChild(h);
-      var rows = el('div', 'sk-list'); c.appendChild(rows); list.appendChild(c); return { card: c, rows: rows };
+  function go3(b, dir) { state.browse = b; renderSkills(dir); topOfPanel(); }
+  function goStep(n) { var d = n < state.step ? 'l' : 'r'; state.step = n; renderSkills(d); topOfPanel(); }
+  function topOfPanel() { var y = $('stp').getBoundingClientRect().top + (window.scrollY || 0) - 16; if (window.innerWidth <= 820 || (window.scrollY || 0) > y) window.scrollTo({ top: Math.max(y, 0), behavior: 'instant' }); }
+  // แถบขั้นตอนด้านบน (กดสลับได้ตลอด)
+  function renderSteps() {
+    var ol = $('stp'), m = state.init.mandatory.label, lk = state.init.locked.label; clear(ol);
+    [[1, splitEn(m)[0], hasCourse(m) ? 'เลือกหลักสูตรแล้ว' : 'โปรดเลือกหลักสูตร', hasCourse(m), true],
+     [2, splitEn(lk)[0], 'ระบบเลือกให้แล้ว', true, true],
+     [3, 'ทักษะเพิ่มเติม', thirdOk() ? thirdName() : 'โปรดเลือก 1 ทักษะ', thirdOk(), false]].forEach(function (x) {
+      var li = el('li'), b = el('button', 'stp-b' + (state.step === x[0] ? ' cur' : '') + (x[3] ? ' ok' : ' need')); b.type = 'button'; b.setAttribute('data-step', x[0]); if (state.step === x[0]) b.setAttribute('aria-current', 'step');
+      var n = el('span', 'stp-n'); if (x[3]) n.appendChild(icon('i-check')); else txt(n, String(x[0])); b.appendChild(n);
+      var w = el('span', 'grow'), t = el('b', null, x[1]); w.appendChild(t); w.appendChild(el('small', null, x[2])); b.appendChild(w);
+      if (x[4]) { var l = el('span', 'stp-l'); l.appendChild(icon('i-lock')); l.title = 'ทักษะบังคับ'; b.appendChild(l); }
+      b.addEventListener('click', function () { goStep(x[0]); }); li.appendChild(b); ol.appendChild(li);
+    });
+  }
+  function renderSkills(dir) {
+    var root = $('skill-list'); clear(root); renderSteps();
+    var pn = el('div', 'card stp-p' + (dir ? ' slide-' + dir : '')); root.appendChild(pn);
+    function head(ico, title, sub, tag) {
+      var h = el('div', 'stp-h'); if (ico) h.appendChild(ico); var w = el('div', 'grow'); w.appendChild(el('h2', null, title)); if (sub) w.appendChild(el('p', 'hint', sub)); h.appendChild(w); if (tag) h.appendChild(tag); pn.appendChild(h);
     }
-    var mand = state.init.mandatory;
-    var mc = groupCard(mand.tab, mand.label, 'ตามนโยบายสำนักงาน ก.พ. ปีงบประมาณ พ.ศ. 2570 กำหนดให้ข้าราชการทุกคนต้องมีทักษะด้านดิจิทัล', [mand.label], 'mand', true);
-    var mp = coursePicker(mand.label); mp.setAttribute('data-need', mand.label); mc.rows.appendChild(mp);
-    state.init.groups.forEach(function (g) {
-      var gc = groupCard(g.tab, g.label, g.hint, g.items.map(function (it) { return it.label; }));
-      g.items.forEach(function (it) { gc.rows.appendChild(skillRow(it.label, it.label, it.desc)); });
-    });
-    var oc = groupCard('อื่นๆ', 'ทักษะอื่นๆ (Others)', 'หากไม่มีทักษะที่ต้องการในรายการ โปรดระบุชื่อทักษะ และชื่อหลักสูตรหรือหัวข้อที่ต้องการพัฒนา', [], 'other', false, state.others.length, 'ระบุเอง');
-    state.others.forEach(function (t, i) {
-      var r = el('div', 'oth-row'); r.setAttribute('data-need', 'other:' + i); var num = el('span', 'mp-n', String(i + 1)); r.appendChild(num);
-      var f = el('div', 'oth-fields');
-      function fld(lbl, key, ph, idx) {
-        var w = el('label', 'oth-f'); w.appendChild(el('span', null, lbl));
-        var inp = el('input', 'plain'); inp.type = 'text'; inp.maxLength = 200; inp.value = t[key] || ''; inp.placeholder = ph; if (idx) inp.setAttribute('data-other', i);
-        inp.addEventListener('input', function () { state.others[i][key] = inp.value; updateBar(); }); w.appendChild(inp); f.appendChild(w);
-      }
-      fld('1. ทักษะที่ต้องการพัฒนา', 'skill', 'เช่น ทักษะการเจรจาต่อรอง', true);
-      fld('2. ชื่อหลักสูตรหรือหัวข้อที่ต้องการพัฒนา', 'course', 'เช่น หลักสูตรการเจรจาต่อรองเชิงกลยุทธ์');
-      r.appendChild(f);
-      var rm = el('button', 'btn-text'); rm.type = 'button'; rm.title = 'ลบ'; rm.appendChild(icon('i-x')); txt(rm, 'ลบ');
-      rm.addEventListener('click', function () { state.others.splice(i, 1); renderSkills(); updateBar(); }); r.appendChild(rm);
-      oc.rows.appendChild(r);
-    });
-    var add = el('button', 'btn light sm oth-add'); add.type = 'button'; add.setAttribute('data-anchor', 'oth-add'); add.appendChild(icon('i-plus')); txt(add, 'เพิ่มทักษะอื่นๆ');
-    if (totalPicked() >= state.init.max) { add.disabled = true; add.title = 'ครบ ' + state.init.max + ' ทักษะแล้ว'; }
-    add.addEventListener('click', function () {
-      if (totalPicked() >= state.init.max) return;
-      state.others.push({ skill: '', course: '' }); renderSkills(); updateBar();
-      var ins = $('skill-list').querySelectorAll('[data-other]'); if (ins.length) ins[ins.length - 1].focus();
-    });
-    oc.rows.appendChild(add);
-    list.style.minHeight = '';
-    if (Math.abs((window.scrollY || 0) - keepY) > 1) window.scrollTo({ top: keepY, behavior: 'instant' });
-    // ให้ปุ่มที่เพิ่งกดอยู่ตำแหน่งเดิมบนจอ และคงโฟกัสไว้ที่ปุ่มนั้น
-    if (anchor) {
-      var na = list.querySelector('[data-anchor="' + anchor.replace(/"/g, '\\"') + '"]');
-      if (na) {
-        var d = na.getBoundingClientRect().top - anchorTop;
-        if (Math.abs(d) > 1) window.scrollTo({ top: (window.scrollY || 0) + d, behavior: 'instant' });
-        try { na.focus({ preventScroll: true }); } catch (e) { }
-      }
+    function nextRow(back, next) {
+      var r = el('div', 'stp-nav');
+      if (back) { var b1 = el('button', 'btn light'); b1.type = 'button'; b1.appendChild(icon('i-back')); txt(b1, 'ย้อนกลับ'); b1.addEventListener('click', function () { goStep(back); }); r.appendChild(b1); }
+      if (next) { var b2 = el('button', 'btn'); b2.type = 'button'; b2.className = 'btn stp-next'; txt(b2, 'ถัดไป'); b2.appendChild(icon('i-arrow')); b2.addEventListener('click', function () { goStep(next); }); r.appendChild(b2); }
+      pn.appendChild(r);
     }
+    var m = state.init.mandatory, lk = state.init.locked;
+    if (state.step === 1) {
+      head(skillIcon(m.tab, true), splitEn(m.label)[0], LOCK_NOTE.dg, lockTag());
+      pn.appendChild(coursePicker(m.label)); nextRow(0, 2); return;
+    }
+    if (state.step === 2) {
+      head(skillIcon('การสื่อสาร', true), splitEn(lk.label)[0], LOCK_NOTE.ps, lockTag());
+      var ok = el('p', 'lk-ok'); ok.appendChild(icon('i-check')); txt(ok, 'ระบบเลือกหลักสูตรให้ท่านแล้ว ไม่ต้องดำเนินการในขั้นตอนนี้'); pn.appendChild(ok);
+      var lc = el('div', 'lk-course'); lc.appendChild(courseLine(lk.course)); pn.appendChild(lc); nextRow(1, 3); return;
+    }
+    if (state.browse != null) { renderCatSkills(pn, state.browse); return; } // ในหมวด: กลับด้วยปุ่ม "กลับไปเลือกหมวดหมู่" ปุ่มเดียว
+    renderCats(pn, head); nextRow(2, 0);
+  }
+  // ขั้นที่ 3 หน้าแรก: ปุ่มหมวดหมู่ใหญ่
+  function renderCats(pn, head) {
+    var si = el('span', 'ico in-own'); si.appendChild(icon('i-star'));
+    head(si, 'เลือกทักษะเพิ่มเติม 1 ทักษะ', 'โปรดเลือกหมวดหมู่ ระบบจะแสดงทักษะและหลักสูตรในหมวดหมู่นั้น');
+    if (thirdKey() || state.others.length) {
+      var cur = el('div', 'th-cur' + (thirdOk() ? '' : ' warn')); cur.appendChild(icon(thirdOk() ? 'i-check' : 'i-alert')); var w = el('div', 'grow'); w.appendChild(el('b', null, 'ทักษะที่เลือก: ' + thirdName()));
+      var k = thirdKey(), cn = k ? ((state.courseSel[k] || [])[0] || state.courseOther[k] || '') : state.others[0].course; w.appendChild(el('span', null, cn ? 'หลักสูตร: ' + cn : 'ยังไม่ได้เลือกหลักสูตร')); cur.appendChild(w);
+      var ch = el('button', 'btn light sm'); ch.type = 'button'; txt(ch, 'ดู / เปลี่ยน'); ch.addEventListener('click', function () { openThird(); }); cur.appendChild(ch); pn.appendChild(cur);
+    } else if (state.prev.length) {
+      var pv = el('div', 'th-prev'); pv.appendChild(el('b', null, 'ทักษะที่ท่านเคยเลือกไว้ โปรดเลือกใช้ต่อ 1 ทักษะ หรือเลือกทักษะใหม่จากหมวดหมู่ด้านล่าง'));
+      var pr = el('div', 'cp-chips'); state.prev.forEach(function (it) {
+        var b = el('button', 'cp-chip'); b.type = 'button'; b.appendChild(el('span', null, it.skill.indexOf(otherPrefix()) === 0 ? it.skill : splitEn(it.skill)[0])); var c0 = (it.courses || [])[0]; if (c0) b.appendChild(el('small', null, c0.name));
+        b.addEventListener('click', function () { useExtra(it); updateBar(); if (thirdOk()) renderSkills(); else openThird(); }); pr.appendChild(b);
+      }); pv.appendChild(pr); pn.appendChild(pv);
+    }
+    var g = el('div', 'cat-grid');
+    function tile(tab, label, sub, on) {
+      var b = el('button', 'cat-b' + (on ? ' on' : '')), lp = splitEn(label); b.type = 'button'; b.setAttribute('data-cat', tab); b.appendChild(skillIcon(tab));
+      var w2 = el('span', 'grow'); w2.appendChild(el('b', null, lp[0])); w2.appendChild(el('small', null, sub)); b.appendChild(w2);
+      if (on) b.appendChild(el('span', 'sg-badge', 'เลือกแล้ว')); else b.appendChild(icon('i-arrow'));
+      b.addEventListener('click', function () { go3({ tab: tab, skill: '' }, 'r'); }); g.appendChild(b);
+    }
+    var kk = thirdKey();
+    groups3().forEach(function (x) { tile(x.tab, x.label, x.items.length + ' ทักษะ', x.items.some(function (it) { return it.label === kk; })); });
+    tile('อื่นๆ', 'ทักษะอื่นๆ (Others)', 'ระบุทักษะที่ไม่มีในรายการ', !!state.others.length);
+    pn.appendChild(g);
+  }
+  /** หมวดหมู่ของทักษะที่ 3 (ไม่รวมทักษะโน้มน้าวซึ่งล็อกไว้แล้ว) */
+  function groups3() {
+    return state.init.groups.map(function (g) { return { tab: g.tab, label: g.label, items: g.items.filter(function (it) { return !isLocked(it.label); }) }; }).filter(function (g) { return g.items.length; });
+  }
+  function openThird() {
+    var k = thirdKey(), g = k && groups3().filter(function (x) { return x.items.some(function (it) { return it.label === k; }); })[0];
+    state.step = 3; go3(g ? { tab: g.tab, skill: k } : state.others.length ? { tab: 'อื่นๆ', skill: '' } : null, 'r');
+  }
+  // ขั้นที่ 3 หน้าถัดไป: ทักษะและหลักสูตรของหมวดที่เลือก
+  function renderCatSkills(pn, br) {
+    var bar = el('div', 'br-h'), bk = el('button', 'btn light sm'); bk.type = 'button'; bk.id = 'br-back'; bk.appendChild(icon('i-back')); txt(bk, 'กลับไปเลือกหมวดหมู่');
+    bk.addEventListener('click', function () { go3(null, 'l'); }); bar.appendChild(bk);
+    if (br.tab === 'อื่นๆ') {
+      bar.appendChild(skillIcon('อื่นๆ')); bar.appendChild(el('h2', null, 'ทักษะอื่นๆ')); pn.appendChild(bar);
+      pn.appendChild(el('p', 'hint', 'หากไม่มีทักษะที่ต้องการในรายการ โปรดระบุชื่อทักษะ และชื่อหลักสูตรหรือหัวข้อที่ต้องการพัฒนา'));
+      var cur = state.others[0] || { skill: '', course: '' }, f = el('div', 'oth-fields'); f.style.marginTop = '14px';
+      [['1. ทักษะที่ต้องการพัฒนา', 'skill', 'เช่น ทักษะการเจรจาต่อรอง'], ['2. ชื่อหลักสูตรหรือหัวข้อที่ต้องการพัฒนา', 'course', 'เช่น หลักสูตรการเจรจาต่อรองเชิงกลยุทธ์']].forEach(function (x) {
+        var w = el('label', 'oth-f'); w.appendChild(el('span', null, x[0])); var inp = el('input', 'plain'); inp.type = 'text'; inp.maxLength = 200; inp.value = cur[x[1]]; inp.placeholder = x[2]; inp.setAttribute('data-oth', x[1]);
+        inp.addEventListener('input', function () { cur[x[1]] = inp.value; if (cur.skill.trim() || cur.course.trim()) { if (state.others[0] !== cur) { dropThird(); state.others = [cur]; } } else state.others = []; updateBar(); });
+        w.appendChild(inp); f.appendChild(w);
+      });
+      pn.appendChild(f); return;
+    }
+    var g = groups3().filter(function (x) { return x.tab === br.tab; })[0]; if (!g) { state.browse = null; renderSkills(); return; }
+    bar.appendChild(skillIcon(g.tab)); bar.appendChild(el('h2', null, splitEn(g.label)[0])); pn.appendChild(bar);
+    if (!br.skill) { var has = g.items.filter(function (it) { return it.label === thirdKey(); })[0]; br.skill = has ? has.label : g.items.length === 1 ? g.items[0].label : ''; }
+    var q = el('div', 'cp-q'); q.appendChild(el('b', null, 'ท่านต้องการพัฒนาทักษะใด')); q.appendChild(el('span', 'cp-m', 'โปรดเลือกทักษะ ระบบจะแสดงหลักสูตรของทักษะนั้น'));
+    var chips = el('div', 'cp-chips'), slot = el('div'), btns = [];
+    g.items.forEach(function (it) {
+      var b = el('button', 'cp-chip' + (it.label === br.skill ? ' on' : '')); b.type = 'button'; b.appendChild(el('span', null, splitEn(it.label)[0])); if (it.desc) b.appendChild(el('small', null, it.desc));
+      b.addEventListener('click', function () { br.skill = it.label; btns.forEach(function (x) { x.b.classList.toggle('on', x.k === it.label); }); draw(true); }); btns.push({ b: b, k: it.label }); chips.appendChild(b);
+    });
+    q.appendChild(chips); pn.appendChild(q); pn.appendChild(slot);
+    function draw(an) {
+      clear(slot); if (!br.skill) return;
+      var w = el('div', an ? 'slide-r' : ''); w.appendChild(coursePicker(br.skill, pickThird)); slot.appendChild(w);
+    }
+    draw();
+  }
+  function pickThird(label) {
+    if (thirdKey() !== label) { var s = state.courseSel[label], o = state.courseOther[label]; dropThird(); state.selected.push(label); state.courseSel[label] = s; if (o != null) state.courseOther[label] = o; }
+    else state.others = [];
   }
 
   // รายการที่ยังไม่ได้เลือก/กรอก (ใช้ทั้งแถบล่างและป็อปอัพแจ้งเตือน)
   function todoList() {
-    var n = totalPicked(), min = state.init.min || 3, mand = state.init.mandatory.label, out = [];
-    if (!hasCourse(mand)) out.push({ need: mand, title: splitEn(mand)[0], text: 'ยังไม่ได้เลือกหลักสูตร' });
-    if (n < min) out.push({ need: '+', title: 'ทักษะที่ต้องการพัฒนา', text: 'โปรดเลือกเพิ่มอีก ' + (min - n) + ' ทักษะ' });
-    state.selected.forEach(function (k) { if (k !== mand && !hasCourse(k)) out.push({ need: k, title: splitEn(k)[0], text: 'ยังไม่ได้เลือกหลักสูตร' }); });
-    state.others.forEach(function (t, i) {
-      var a = !String(t.skill || '').trim(), b = !String(t.course || '').trim();
-      if (a || b) out.push({ need: 'other:' + i, title: 'ทักษะอื่นๆ' + (a ? '' : ': ' + t.skill.trim()), text: 'ยังไม่ได้ระบุ' + (a && b ? 'ชื่อทักษะและชื่อหลักสูตร' : a ? 'ชื่อทักษะ' : 'ชื่อหลักสูตร') });
-    });
+    var mand = state.init.mandatory.label, k = thirdKey(), t = state.others[0], out = [];
+    if (!hasCourse(mand)) out.push({ need: 1, title: splitEn(mand)[0], text: 'ยังไม่ได้เลือกหลักสูตร' });
+    if (k) { if (!hasCourse(k)) out.push({ need: 3, title: splitEn(k)[0], text: 'ยังไม่ได้เลือกหลักสูตร' }); }
+    else if (t) { var a = !t.skill.trim(), b = !t.course.trim(); if (a || b) out.push({ need: 3, title: 'ทักษะอื่นๆ' + (a ? '' : ': ' + t.skill.trim()), text: 'ยังไม่ได้ระบุ' + (a ? 'ชื่อทักษะ' : 'ชื่อหลักสูตร') }); }
+    else out.push({ need: 3, title: 'ทักษะเพิ่มเติม', text: 'โปรดเลือก 1 ทักษะ และ 1 หลักสูตร' });
     return out;
   }
   function goNeed(need) {
-    var mand = state.init.mandatory.label;
-    if (need.indexOf('other:') === 0) state.openGroups['อื่นๆ'] = true;
-    else if (need !== '+' && need !== mand) state.openGroups[skillItem(need).tab] = true;
-    renderSkills();
-    var t = null, box = $('skill-list');
-    if (need === '+') t = box.querySelector('.sg:not(.mand)');
-    else Array.prototype.forEach.call(box.querySelectorAll('[data-need]'), function (x) { if (x.getAttribute('data-need') === need) t = need === mand ? x.closest('.sg') : x; });
-    if (!t) return;
-    window.scrollTo({ top: t.getBoundingClientRect().top + (window.scrollY || 0) - 20, behavior: 'smooth' });
-    t.classList.add('need-flash'); setTimeout(function () { t.classList.remove('need-flash'); }, 2600);
+    if (need === 3 && (thirdKey() || state.others.length)) openThird(); else if (state.step !== need) goStep(need);
+    var t = $('skill-list').firstChild; if (!t) return;
+    window.scrollTo({ top: $('stp').getBoundingClientRect().top + (window.scrollY || 0) - 20, behavior: 'smooth' });
+    t.classList.remove('slide-l', 'slide-r'); t.classList.add('need-flash'); setTimeout(function () { t.classList.remove('need-flash'); }, 2600);
   }
   function showTodo(list) {
     var b = el('div', 'td-list');
     list.forEach(function (x, i) {
       var r = el('button', 'td-row'); r.type = 'button'; r.appendChild(el('span', 'td-n', String(i + 1)));
       var w = el('span', 'grow'); w.appendChild(el('b', null, x.title)); w.appendChild(el('span', null, x.text)); r.appendChild(w);
-      var go = el('span', 'td-go'); txt(go, x.need.indexOf('other:') === 0 ? 'ระบุข้อมูล' : 'ดำเนินการ'); go.appendChild(icon('i-arrow')); r.appendChild(go);
+      var go = el('span', 'td-go'); txt(go, 'ดำเนินการ'); go.appendChild(icon('i-arrow')); r.appendChild(go);
       r.addEventListener('click', function () { closePop(); goNeed(x.need); }); b.appendChild(r);
     });
     openPop({ icon: 'i-alert', title: 'ข้อมูลยังไม่ครบถ้วน', sub: 'คงเหลือ ' + list.length + ' รายการ โปรดเลือกรายการเพื่อดำเนินการ', body: b, tone: 'alert', cls: 'td-m' });
   }
 
   function updateBar() {
-    var n = totalPicked(), max = state.init.max, min = state.init.min || 3, todo = todoList(), ready = !todo.length && n <= max;
+    renderSteps();
+    var todo = todoList(), ready = !todo.length, mand = state.init.mandatory.label, okN = [hasCourse(mand), true, thirdOk()].filter(Boolean).length;
     var st = $('bar-status'); clear(st); st.className = 'bar-status ' + (ready ? 'ok' : 'need'); st.appendChild(icon(ready ? 'i-check' : 'i-alert'));
-    var c = $('counter'); clear(c); var title, msg;
-    if (todo.length) { title = 'ยังไม่ครบถ้วน คงเหลือ ' + todo.length + ' รายการ'; msg = todo[0].title + ': ' + todo[0].text + (todo.length > 1 ? ' และอีก ' + (todo.length - 1) + ' รายการ' : ''); }
-    else if (n >= max) { title = 'ครบ ' + max + ' ทักษะแล้ว พร้อมยืนยัน'; msg = 'กด × เพื่อนำทักษะออก หากต้องการเปลี่ยนแปลง'; }
-    else { title = 'เลือกแล้ว ' + n + ' / ' + max + ' ทักษะ'; msg = 'พร้อมยืนยัน หรือเลือกเพิ่มได้อีก ' + (max - n) + ' ทักษะ'; }
-    var ct = el('div', 'c'); ct.appendChild(el('span', null, title));
-    var dots = el('span', 'dots'); for (var i = 0; i < max; i++) dots.appendChild(el('span', i < n ? 'on' : (i < min ? 'req' : '')));
-    ct.appendChild(dots); c.appendChild(ct); c.appendChild(el('div', 'm', msg));
+    var c = $('counter'), ct = el('div', 'c'); clear(c); ct.appendChild(el('span', null, ready ? 'ครบ 3 ทักษะแล้ว พร้อมยืนยัน' : 'เรียบร้อยแล้ว ' + okN + ' / 3 ทักษะ'));
+    var dots = el('span', 'dots'); for (var i = 0; i < 3; i++) dots.appendChild(el('span', i < okN ? 'on' : 'req'));
+    ct.appendChild(dots); c.appendChild(ct); c.appendChild(el('div', 'm', ready ? 'โปรดกดตรวจสอบและยืนยันเพื่อส่งแผน' : todo.map(function (x) { return x.title + ': ' + x.text; }).join(' · ')));
     $('btn-next').disabled = false; $('btn-next').classList.toggle('notyet', !ready); // กดได้เสมอ: ถ้ายังไม่ครบจะแจ้งว่าขาดอะไร
-
     var sp = $('selected-pills'); clear(sp);
-    state.selected.forEach(function (k, idx) {
-      var isMand = idx === 0, pill = el('span', 'sel-pill' + (isMand ? ' must' : '') + (hasCourse(k) ? '' : ' warn'));
-      if (isMand) pill.appendChild(icon('i-lock')); txt(pill, splitEn(k)[0]);
-      if (!isMand) {
-        var rm = el('button'); rm.type = 'button'; rm.title = 'นำออก'; rm.appendChild(icon('i-x'));
-        rm.addEventListener('click', function () { var pos = state.selected.indexOf(k); if (pos > 0) { state.selected.splice(pos, 1); delete state.courseSel[k]; delete state.courseOther[k]; renderSkills(); updateBar(); } });
-        pill.appendChild(rm);
-      }
-      sp.appendChild(pill);
-    });
-    state.others.forEach(function (t, i) {
-      var ok = String(t.skill || '').trim() && String(t.course || '').trim();
-      var pill = el('span', 'sel-pill' + (ok ? '' : ' warn')); txt(pill, 'อื่นๆ: ' + (String(t.skill || '').trim() || '...'));
-      var rm = el('button'); rm.type = 'button'; rm.title = 'นำออก'; rm.appendChild(icon('i-x'));
-      rm.addEventListener('click', function () { state.others.splice(i, 1); renderSkills(); updateBar(); }); pill.appendChild(rm);
-      sp.appendChild(pill);
-    });
+    [mand, state.init.locked.label].forEach(function (k) { var pl = el('span', 'sel-pill must' + (hasCourse(k) ? '' : ' warn')); pl.appendChild(icon('i-lock')); txt(pl, splitEn(k)[0]); sp.appendChild(pl); });
+    if (thirdName()) {
+      var pill = el('span', 'sel-pill' + (thirdOk() ? '' : ' warn')); txt(pill, thirdName());
+      var rm = el('button'); rm.type = 'button'; rm.title = 'นำออก'; rm.setAttribute('aria-label', 'นำทักษะที่เลือกออก'); rm.appendChild(icon('i-x'));
+      rm.addEventListener('click', function () { dropThird(); state.browse = null; renderSkills(); updateBar(); }); pill.appendChild(rm); sp.appendChild(pill);
+    }
   }
 
   function skillItem(l) { if (l.indexOf(otherPrefix()) === 0) return { label: l, tab: 'อื่นๆ' }; var s = skillIndex()[l]; return { label: l, tab: s ? s.tab : 'อื่นๆ', mandatory: s && s.mandatory }; }
@@ -2080,7 +2180,7 @@
   }
   function previewItems() {
     var pl = buildPlan(), items = pl.items.map(function (it) {
-      var list = coursesFor(it.skill), cs = it.courses.map(function (n) { return list.filter(function (c) { return c.name === n; })[0] || { name: n }; });
+      var list = it.skill === state.init.locked.label ? [state.init.locked.course] : coursesFor(it.skill), cs = it.courses.map(function (n) { return list.filter(function (c) { return c.name === n; })[0] || { name: n }; });
       if (it.other) cs.push({ name: it.other, other: true });
       return { skill: it.skill, courses: cs };
     });
@@ -2088,9 +2188,9 @@
     return items;
   }
   function cfList(items) {
-    var box = el('div', 'cf-list'), mand = state.init.mandatory.label;
+    var box = el('div', 'cf-list');
     items.forEach(function (it, i) {
-      var s2 = skillItem(it.skill), isOther = it.skill.indexOf(otherPrefix()) === 0, isMand = it.skill === mand;
+      var s2 = skillItem(it.skill), isOther = it.skill.indexOf(otherPrefix()) === 0, isMand = isLocked(it.skill);
       var op = state.init.oldPlan.filter(function (o) { return o.skill === it.skill && o.title && (it.courses || []).some(function (c) { return c.name === o.course.name; }); })[0];
       var row = el('div', 'cf-row' + (isMand ? ' must' : ''));
       row.appendChild(el('span', 'mp-n', String(i + 1))); row.appendChild(skillIcon(s2.tab, isMand));
@@ -2123,21 +2223,38 @@
     openPop({ icon: 'i-send', title: 'ตรวจสอบแผนก่อนส่ง', sub: state.person.name + ' · ' + state.person.group + ' · ' + items.length + ' ทักษะ', body: cfList(items), foot: ft, tone: 'alert' });
   });
   // ===== แบบฟอร์มบันทึกความรู้ กอง คบ. (ข้อมูลและการสร้าง PDF อยู่ในไฟล์ Knowledge.gs) =====
-  var KF = { data: null, loading: false, boxes: [], filledFor: '' };
+  // ใช้ชุดฟังก์ชัน kf* ร่วมกัน 2 แบบฟอร์ม: k = บันทึกความรู้, o = ประเมินความรู้ OJT (KF = แบบฟอร์มที่เปิดอยู่)
+  function kfNew(o) { o.data = null; o.loading = false; o.boxes = []; o.filledFor = ''; return o; }
   var KF_SECTIONS = [
     { id: 1, ico: 'i-user', title: 'ข้อมูลผู้บันทึก', sub: 'พิมพ์ชื่อแล้วเลือกจากรายการ ระบบจะเติมตำแหน่ง ระดับ และกลุ่มให้' },
     { id: 2, ico: 'i-grad', title: 'ข้อมูลหลักสูตร / แหล่งความรู้', sub: 'หลักสูตรที่อบรม หรือเรื่องที่ศึกษาด้วยตนเอง' },
     { id: 3, ico: 'i-bulb', title: 'สรุปความรู้ที่ได้รับ', sub: 'เขียนด้วยภาษาของท่านเอง โดยสรุปให้กระชับและได้ใจความ' },
   ];
+  var OJ_SECTIONS = [
+    { id: 1, ico: 'i-user', title: '1. ข้อมูลทั่วไป', sub: 'พิมพ์ชื่อผู้ถูกประเมินแล้วเลือกจากรายการ ระบบจะเติมตำแหน่งและกลุ่มให้' },
+    { id: 2, ico: 'i-grad', title: '2. ชื่อหัวข้อ/หลักสูตร', sub: 'ปีที่เผยแพร่เนื้อหา และชื่อวิทยากร/ผู้เขียน · หัวข้อที่ 2 ไม่บังคับ' },
+    { id: 3, ico: 'i-book', title: '3. ขอบเขตเนื้อหา', sub: 'เนื้อหาที่ได้รับการสอนงานหรือฝึกปฏิบัติ' },
+    { id: 4, ico: 'i-award', title: '4. ผลการประเมินความรู้ความสามารถของบุคลากร', sub: 'ผู้ประเมินให้คะแนน 1 ถึง 5 ในแต่ละข้อ ระบบรวมคะแนนและสรุปผลให้' },
+    { id: 5, ico: 'i-chat', title: 'ข้อคิดเห็นและผู้ประเมิน', sub: 'ชื่อและตำแหน่งจะพิมพ์ในช่องลงนามของเอกสาร PDF' },
+  ];
+  var FORMS = {
+    k: kfNew({ pre: 'kf', init: 'getKnowledgeInit', submit: 'createPdf', sections: KF_SECTIONS, done: 'บันทึกความรู้เรียบร้อยแล้ว', after: ' จากนั้นนำไฟล์ไปแนบในโฟลเดอร์เก็บหลักฐานของท่าน' }),
+    o: kfNew({ pre: 'oj', init: 'getOjtInit', submit: 'createOjtPdf', sections: OJ_SECTIONS, done: 'บันทึกแบบประเมินเรียบร้อยแล้ว', after: ' จากนั้นโปรดพิมพ์เอกสารให้ผู้ถูกประเมินและผู้ประเมินลงนาม' }),
+  }, KF = FORMS.k;
+  function kfId(x) { return $(KF.pre + '-' + x); }
+  /** สลับไปทำงานกับแบบฟอร์ม F ชั่วคราว (ใช้ตอนเซิร์ฟเวอร์ตอบกลับหลังเปลี่ยนหน้าไปแล้ว) */
+  function kfWith(F, fn) { var cur = KF; KF = F; try { fn(); } finally { KF = cur; } }
   var TH_MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
   function kfKey(s) { return String(s || '').replace(/\s+/g, '').toLowerCase(); }
-  function showKnowledge() {
-    var root = $('kf-root');
-    if (KF.data) { kfPrefillMe(); return; }
-    if (KF.loading) return;
-    KF.loading = true; loading(root, 'กำลังโหลดแบบฟอร์ม…');
-    call('getKnowledgeInit', [], function (d) { KF.loading = false; KF.data = d; kfBuild(root); kfPrefillMe(); },
-      function (e) { KF.loading = false; showError(root, e); });
+  function showKnowledge() { KF = FORMS.k; kfShow(); }
+  function showOjt() { KF = FORMS.o; kfShow(); }
+  function kfShow() {
+    var F = KF, root = kfId('root');
+    if (F.data) { kfPrefillMe(); return; }
+    if (F.loading) return;
+    F.loading = true; loading(root, 'กำลังโหลดแบบฟอร์ม…');
+    call(F.init, [], function (d) { F.loading = false; F.data = d; kfWith(F, function () { kfBuild(root); kfPrefillMe(); }); },
+      function (e) { F.loading = false; showError(root, e); });
   }
   function kfSelect(name, options, placeholder) {
     var w = el('div', 'select-wrap'), s = el('select', 'ctrl'); s.name = name;
@@ -2148,23 +2265,24 @@
   function kfBuild(root) {
     clear(root); KF.boxes = [];
     var d = KF.data, people = {}; d.people.forEach(function (p) { people[kfKey(p.n)] = p; }); KF.people = people;
-    var prog = el('div', 'kf-prog'); prog.id = 'kf-prog';
-    var pl = el('span'); pl.id = 'kf-cnt'; prog.appendChild(pl);
+    var prog = el('div', 'kf-prog'); prog.id = KF.pre + '-prog';
+    var pl = el('span'); pl.id = KF.pre + '-cnt'; prog.appendChild(pl);
     var tr = el('div', 'track'); tr.appendChild(el('i')); prog.appendChild(tr); root.appendChild(prog);
-    var form = el('form'); form.noValidate = true; form.id = 'kf-form'; root.appendChild(form);
-    KF_SECTIONS.forEach(function (sec) {
+    var form = el('form'); form.noValidate = true; form.id = KF.pre + '-form'; root.appendChild(form);
+    KF.sections.forEach(function (sec) {
       var fs = d.fields.filter(function (f) { return f.section === sec.id; }); if (!fs.length) return;
       var card = el('div', 'card'), head = el('div', 'card-head'), hi = el('span', 'head-ico'); hi.appendChild(icon(sec.ico)); head.appendChild(hi);
       var ht = el('div'); ht.appendChild(el('h2', null, sec.title)); ht.appendChild(el('p', 'hint', sec.sub)); head.appendChild(ht); card.appendChild(head);
       var grid = el('div', 'kf-fields'); card.appendChild(grid);
       fs.forEach(function (f) { grid.appendChild(kfField(f)); });
+      if (fs[0].type === 'score') { var sm = el('div', 'oj-sum'); sm.id = KF.pre + '-sum'; card.appendChild(sm); }
       form.appendChild(card);
     });
     var act = el('div', 'kf-actions');
-    var sub = el('button', 'btn'); sub.type = 'submit'; sub.id = 'kf-send'; sub.appendChild(icon('i-download')); sub.appendChild(el('span', null, 'สร้างและดาวน์โหลด PDF')); act.appendChild(sub);
-    var clr = el('button', 'btn light'); clr.type = 'button'; clr.id = 'kf-clear'; clr.appendChild(icon('i-x')); clr.appendChild(el('span', null, 'ล้างข้อมูล')); act.appendChild(clr);
+    var sub = el('button', 'btn'); sub.type = 'submit'; sub.id = KF.pre + '-send'; sub.appendChild(icon('i-download')); sub.appendChild(el('span', null, 'สร้างและดาวน์โหลด PDF')); act.appendChild(sub);
+    var clr = el('button', 'btn light'); clr.type = 'button'; clr.id = KF.pre + '-clear'; clr.appendChild(icon('i-x')); clr.appendChild(el('span', null, 'ล้างข้อมูล')); act.appendChild(clr);
     form.appendChild(act);
-    var msg = el('div'); msg.id = 'kf-msg'; form.appendChild(msg);
+    var msg = el('div'); msg.id = KF.pre + '-msg'; form.appendChild(msg);
     form.addEventListener('input', kfRefresh);
     form.addEventListener('change', kfRefresh);
     form.addEventListener('submit', function (ev) { ev.preventDefault(); kfSubmit(); });
@@ -2178,8 +2296,8 @@
     kfRefresh();
   }
   function kfField(f) {
-    var box = el('div', 'kf-f' + (f.type === 'textarea' || f.type === 'text' ? ' wide' : '')); box.kf = f;
-    var id = 'kf-' + KF.boxes.length, lab = el('label'); lab.htmlFor = id; txt(lab, f.key); lab.appendChild(el('span', 'req', '*')); lab.appendChild(icon('i-check', 'ok')); box.appendChild(lab);
+    var box = el('div', 'kf-f' + (f.half ? '' : /^(textarea|text|score)$/.test(f.type) ? ' wide' : '')); box.kf = f;
+    var F = KF, id = KF.pre + '-' + KF.boxes.length, lab = el('label'); lab.htmlFor = id; txt(lab, f.key); lab.appendChild(f.opt ? el('span', 'opt', '(ไม่บังคับ)') : el('span', 'req', '*')); lab.appendChild(icon('i-check', 'ok')); box.appendChild(lab);
     if (f.hint) box.appendChild(el('p', 'hint', f.hint));
     if (f.type === 'person') {
       var cb = el('div', 'kf-combo select-wrap'); cb.appendChild(icon('i-search', 'lead-i'));
@@ -2190,7 +2308,7 @@
       box.get = function () { return inp.value.trim(); }; box.focusEl = inp; KF.nameBox = box;
       inp.addEventListener('focus', function () { kfOpenList(); });
       inp.addEventListener('input', function () { kfOpenList(); var p = kfCheckName(false); if (p) kfFillFrom(p); });
-      inp.addEventListener('blur', function () { setTimeout(function () { kfCloseList(); kfCheckName(true); kfRefresh(); }, 160); });
+      inp.addEventListener('blur', function () { setTimeout(function () { kfWith(F, function () { kfCloseList(); kfCheckName(true); kfRefresh(); }); }, 160); });
       inp.addEventListener('keydown', function (e) {
         var lis = ul.querySelectorAll('li[data-i]');
         if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -2245,11 +2363,21 @@
         e.stopPropagation();
         kfDrawCal(box, +cal.querySelector('.cy').value, +cal.querySelector('.cm').value);
       });
+    } else if (f.type === 'score') {
+      lab.removeAttribute('for'); lab.id = id + '-l'; box.val = '';
+      var rg = el('div', 'oj-sc'); rg.setAttribute('role', 'radiogroup'); rg.setAttribute('aria-labelledby', id + '-l');
+      KF.data.levels.forEach(function (l, i) {
+        var o = el('label', 'oj-o'), rb = el('input', 'sr'); rb.type = 'radio'; rb.name = id; rb.value = l[0]; if (!i) box.focusEl = rb;
+        rb.addEventListener('change', function () { box.val = String(l[0]); });
+        o.appendChild(rb); o.appendChild(el('b', null, String(l[0]))); o.appendChild(el('span', null, l[1])); rg.appendChild(o);
+      });
+      box.appendChild(rg); box.get = function () { return box.val; };
+      box.set = function (v) { box.val = v || ''; rg.querySelectorAll('input').forEach(function (r) { r.checked = r.value === box.val; }); };
     } else {
       var t = f.type === 'textarea' ? el('textarea') : el('input', 'plain');
       if (f.type !== 'textarea') t.type = 'text'; else t.rows = 5;
       t.id = id; t.placeholder = f.ph || ''; box.appendChild(t);
-      box.focusEl = t; box.get = function () { return t.value.trim(); };
+      box.focusEl = t; box.get = function () { return t.value.trim(); }; box.set = function (v) { t.value = v || ''; };
     }
     box.appendChild(el('div', 'emsg'));
     KF.boxes.push(box); return box;
@@ -2308,7 +2436,7 @@
   }
   // เทียบข้อความจากทะเบียนกับตัวเลือก: ตรงเป๊ะก่อน ไม่งั้นเอาตัวเลือกที่ยาวที่สุดที่อยู่ในข้อความ
   function kfBest(box, text, kind) {
-    var t = kfKey(text); if (!t || !box) return ''; var opts = box.kf.options, hit = '';
+    var t = kfKey(text); if (!t || !box) return ''; var opts = box.kf.options, hit = ''; if (!opts || !opts.length) return text;
     opts.forEach(function (o) { if (t === kfKey(o)) hit = o; });
     if (!hit) opts.forEach(function (o) { var k = kfKey(o); if (t.indexOf(k) >= 0 && k.length > kfKey(hit).length) hit = o; });
     if (!hit && kind === 'level' && t.indexOf('เชี่ยวชาญ') >= 0) hit = opts.filter(function (o) { return o.indexOf('เชี่ยวชาญ') >= 0; })[0] || '';
@@ -2340,7 +2468,8 @@
   function kfCheck(box) {
     var f = box.kf, v = box.get();
     if (f.type === 'select' && box.sel.value === OTHER && !v) return 'กรุณาพิมพ์ระบุในช่อง "อื่นๆ"';
-        if (!v) return f.type === 'select' ? 'กรุณาเลือกตัวเลือก' : f.type === 'date' ? 'กรุณาเลือกวันที่' : 'กรุณากรอกช่องนี้';
+    if (!v && f.opt) return '';
+    if (!v) return f.type === 'score' ? 'กรุณาให้คะแนน' : f.type === 'select' ? 'กรุณาเลือกตัวเลือก' : f.type === 'date' ? 'กรุณาเลือกวันที่' : 'กรุณากรอกช่องนี้';
     if (f.type === 'person' && !KF.people[kfKey(v)]) return 'ไม่พบชื่อในฐานข้อมูล HRD กอง คบ. กรุณาเลือกจากรายการ';
     if (f.type === 'date') {
       var dates = KF.boxes.filter(function (b) { return b.kf.type === 'date'; });
@@ -2349,23 +2478,34 @@
     return '';
   }
   function kfRefresh() {
-    var n = 0;
-    KF.boxes.forEach(function (b) { var ok = !kfCheck(b); b.classList.toggle('done', ok); if (ok) { n++; b.classList.remove('err'); } });
-    var total = KF.boxes.length, prog = $('kf-prog'); if (!prog) return;
-    $('kf-cnt').textContent = 'กรอกแล้ว ' + n + ' / ' + total + ' ช่อง';
+    var n = 0, boxes = KF.boxes.filter(function (b) { return !b.kf.opt; });
+    KF.boxes.forEach(function (b) { if (b.kf.opt) { b.classList.toggle('done', !!b.get()); return; } var ok = !kfCheck(b); b.classList.toggle('done', ok); if (ok) { n++; b.classList.remove('err'); } });
+    var total = boxes.length, prog = kfId('prog'); if (!prog) return;
+    kfId('cnt').textContent = 'กรอกแล้ว ' + n + ' / ' + total + ' ช่อง';
     prog.querySelector('.track i').style.width = (total ? n / total * 100 : 0) + '%';
     prog.classList.toggle('full', n === total);
-    var send = $('kf-send'); if (send && !send.disabled) send.lastChild.textContent = n === total ? 'สร้างและดาวน์โหลด PDF' : 'สร้าง PDF (เหลืออีก ' + (total - n) + ' ช่อง)';
+    var send = kfId('send'); if (send && !send.disabled) send.lastChild.textContent = n === total ? 'สร้างและดาวน์โหลด PDF' : 'สร้าง PDF (เหลืออีก ' + (total - n) + ' ช่อง)';
+    ojSum();
+  }
+  // คะแนนรวมและผลสรุปของแบบฟอร์ม OJT
+  function ojSum() {
+    var b = kfId('sum'); if (!b) return; clear(b);
+    var sc = KF.boxes.filter(function (x) { return x.kf.type === 'score'; }), left = sc.filter(function (x) { return !x.get(); }).length;
+    var tot = sc.reduce(function (a, x) { return a + Number(x.get() || 0); }, 0), ok = tot >= KF.data.pass;
+    b.className = 'oj-sum' + (left ? '' : ok ? ' g' : ' r');
+    b.appendChild(el('span', null, 'คะแนนรวมทุกข้อ')); b.appendChild(el('b', null, tot + ' / ' + KF.data.full));
+    var r = el('span', 'oj-res'); if (!left) r.appendChild(icon(ok ? 'i-check' : 'i-x')); txt(r, left ? 'ให้คะแนนอีก ' + left + ' ข้อ' : ok ? 'ผ่าน' : 'ไม่ผ่าน'); b.appendChild(r);
+    b.appendChild(el('small', null, 'ผ่านเมื่อได้ ' + KF.data.pass + ' คะแนนขึ้นไป'));
   }
   function kfReset() {
     KF.boxes.forEach(function (b) {
       b.classList.remove('err');
       if (b.set) b.set(''); else if (b.setDate) b.setDate(''); else b.focusEl.value = '';
     });
-    KF.filledFor = ''; kfCheckName(false); clear($('kf-msg')); kfRefresh(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    KF.filledFor = ''; kfCheckName(false); clear(kfId('msg')); kfRefresh(); window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   function kfMsg(cls, ic, text) {
-    var m = $('kf-msg'); clear(m); var d = el('div', cls);
+    var m = kfId('msg'); clear(m); var d = el('div', cls);
     if (cls === 'kf-wait') d.appendChild(el('span', 'spinner')); else d.appendChild(icon(ic));
     var sp = el('div'); txt(sp, text); d.appendChild(sp); m.appendChild(d); return sp;
   }
@@ -2382,9 +2522,9 @@
       return;
     }
     var data = {}; KF.boxes.forEach(function (b) { data[b.kf.key] = b.get(); });
-    var send = $('kf-send'); send.disabled = true; send.lastChild.textContent = 'กำลังสร้าง PDF…';
+    var F = KF, send = kfId('send'); send.disabled = true; send.lastChild.textContent = 'กำลังสร้าง PDF…';
     kfMsg('kf-wait', '', 'กำลังบันทึกข้อมูลและสร้างไฟล์ PDF โปรดรอสักครู่ (ประมาณ 5–15 วินาที)');
-    call('createPdf', [data], function (r) {
+    call(F.submit, [data], function (r) { kfWith(F, function () {
       var bytes = atob(r.base64), arr = new Uint8Array(bytes.length);
       for (var i = 0; i < bytes.length; i++) arr[i] = bytes.charCodeAt(i);
       var url = URL.createObjectURL(new Blob([arr], { type: 'application/pdf' }));
@@ -2392,13 +2532,23 @@
       var sp = kfMsg('kf-done', 'i-check', '');
       sp.appendChild(el('b', null, 'บันทึกเรียบร้อยแล้ว ')); txt(sp, 'ไฟล์ PDF กำลังดาวน์โหลด ถ้าไฟล์ไม่ดาวน์โหลดเอง ');
       var l = el('a', null, 'กดที่นี่'); l.href = url; l.download = r.name; sp.appendChild(l);
-      txt(sp, ' จากนั้นนำไฟล์ไปแนบในโฟลเดอร์เก็บหลักฐานของท่าน');
-      toast('บันทึกความรู้เรียบร้อยแล้ว', 'i-check');
+      txt(sp, F.after);
+      toast(F.done, 'i-check');
       send.disabled = false; kfRefresh();
-    }, function (e) {
+    }); }, function (e) { kfWith(F, function () {
       kfMsg('error', 'i-alert', 'เกิดข้อผิดพลาด: ' + (e && e.message ? e.message : e));
       send.disabled = false; kfRefresh();
-    });
+    }); });
+  }
+  // ปุ่มลัดในข้อความ (ใช้ได้กับส่วนที่ถูกคัดลอกไปแสดงในป็อปอัพด้วย)
+  document.addEventListener('click', function (e) {
+    var g = e.target.closest('[data-go]'), x = e.target.closest('[data-sample]');
+    if (g) { closePop(); closeCelebrate(); go(g.getAttribute('data-go')); }
+    if (x) { closeCelebrate(); showSample(); }
+  });
+  // ===== ตัวอย่างแบบฟอร์ม IDP ที่จะให้ลงนาม (ชื่อและข้อมูลสมมติ) =====
+  function showSample() {
+    openPop({ icon: 'i-file', title: 'ตัวอย่างแบบฟอร์ม IDP ที่ต้องลงนาม', sub: 'ชื่อและข้อมูลในเอกสารเป็นข้อมูลสมมติ · กลุ่มพัฒนาระบบจะจัดทำแผนของท่านให้ลงนามภายหลัง', body: $('tpl-sample').content.cloneNode(true), cls: 'smp-m' });
   }
   // ===== ป็อปอัพส่งสำเร็จ + พลุ =====
   function closeCelebrate() { $('celebrate').classList.add('hidden'); }
@@ -2412,7 +2562,7 @@
     var name = res.name;
     $('cb-text').textContent = 'ขอขอบคุณ คุณ' + name + ' ที่ให้ความร่วมมือในการตอบแบบสำรวจ';
     var sk = $('cb-skills'); clear(sk);
-    (res.skills || []).forEach(function (l, i) { sk.appendChild(el('span', i === 0 ? 'must' : '', splitEn(l)[0])); });
+    (res.skills || []).forEach(function (l, i) { sk.appendChild(el('span', isLocked(l) ? 'must' : '', splitEn(l)[0])); });
     $('cb-form').lastChild.textContent = 'แบบฟอร์มบันทึกความรู้';
     $('celebrate').classList.remove('hidden'); $('cb-close').focus();
     fireworks(2600);
@@ -2655,14 +2805,15 @@
     });
     return lg;
   }
-  function renderSkillTags(skills) {
-    if (!skills || !skills.length) return el('span', 'ans-none', 'ยังไม่ตอบ');
-    var wrap = el('div', 'ans-tags'), mandLabel = state.init ? state.init.mandatory.label : 'ทักษะดิจิทัล', oPref = state.init ? otherPrefix() : 'อื่นๆ:';
+  function renderSkillTags(skills, done, need) {
+    var wrap = el('div', 'ans-tags'), oPref = state.init ? otherPrefix() : 'อื่นๆ:';
     skills.forEach(function (s) {
-      var isMand = s === mandLabel || s.indexOf('ทักษะดิจิทัล') === 0, isOther = s.indexOf(oPref) === 0;
+      var isMand = state.init ? isLocked(s) : /^ทักษะ(ดิจิทัล|การโน้มน้าว)/.test(s), isOther = s.indexOf(oPref) === 0;
       var tag = el('span', 'ans-tag' + (isMand ? ' must' : isOther ? ' other' : '')); if (isMand) tag.appendChild(icon('i-lock'));
       txt(tag, splitEn(s)[0]); wrap.appendChild(tag);
     });
+    if (!done) wrap.appendChild(el('span', 'ans-wait', 'ยังไม่เลือกทักษะที่ 3'));
+    else if (need) wrap.appendChild(el('span', 'ans-wait', 'ต้องปรับแผนให้เหลือ 3 ทักษะ'));
     return wrap;
   }
   function openDashModal(title, people, initialFilter, showGroup) {
@@ -2693,7 +2844,7 @@
         var lb = leadBadge(p); if (lb) nm.appendChild(lb); info.appendChild(nm);
         var sp = [p.position]; if (p.role) sp.push(p.role); if (showGroup) sp.push(p.group); info.appendChild(el('div', 'dm-sub', sp.join(' · '))); row.appendChild(info);
         var st = el('span', 'status ' + (p.done ? 'ok' : 'no')); st.appendChild(icon(p.done ? 'i-check' : 'i-x')); txt(st, p.done ? 'ตอบแล้ว' : 'ยังไม่ตอบ'); row.appendChild(st);
-        if (p.done && p.skills && p.skills.length) { var sk = el('div', 'dm-skills'); sk.appendChild(renderSkillTags(p.skills)); row.appendChild(sk); }
+        if (p.skills && p.skills.length) { var sk = el('div', 'dm-skills'); sk.appendChild(renderSkillTags(p.skills, p.done, p.need)); row.appendChild(sk); }
         wrap.appendChild(row);
       });
       body.appendChild(wrap);
@@ -2737,7 +2888,7 @@
     var up = $('dash-updated'); clear(up); txt(up, 'อัปเดตล่าสุด ' + d.updated + ' น. · เฉพาะข้าราชการที่ยังปฏิบัติงานอยู่');
     var pct = d.total ? Math.round(d.done * 100 / d.total) : 0, allPeople = [];
     d.groups.forEach(function (g) {
-      sortPeople(g.people).forEach(function (p) { allPeople.push({ name: p.name, position: p.position, role: p.role, rank: p.rank, group: p.group || g.group, done: p.done, time: p.time, skills: p.skills || [] }); });
+      sortPeople(g.people).forEach(function (p) { allPeople.push({ name: p.name, position: p.position, role: p.role, rank: p.rank, group: p.group || g.group, done: p.done, time: p.time, need: p.need, skills: p.skills || [] }); });
     });
 
     var kpis = el('div', 'kpis fade');
@@ -2845,7 +2996,7 @@
         tdName.appendChild(el('small', null, p.position + (p.role ? ' · ' + p.role : ''))); tr.appendChild(tdName);
         if (showGroupCol) tr.appendChild(el('td', 'td-group', p.group));
         var tdSt = el('td', 'td-st'), st = el('span', 'status ' + (p.done ? 'ok' : 'no')); st.appendChild(icon(p.done ? 'i-check' : 'i-x')); txt(st, p.done ? 'ตอบแล้ว' : 'ยังไม่ตอบ'); tdSt.appendChild(st); tr.appendChild(tdSt);
-        var tdSk = el('td', 'td-sk'); tdSk.appendChild(renderSkillTags(p.skills)); tr.appendChild(tdSk);
+        var tdSk = el('td', 'td-sk'); tdSk.appendChild(renderSkillTags(p.skills, p.done, p.need)); tr.appendChild(tdSk);
         tr.appendChild(el('td', 'td-time', p.time || '—')); tbody.appendChild(tr);
       });
       tbl.appendChild(tbody); wrap.appendChild(tbl); return wrap;
@@ -2880,7 +3031,8 @@
   }
   function fSkillKey(k) { return k.indexOf(otherPrefix()) === 0 ? state.init.otherLabel : k; }
   var FST = [['pass', 'ผ่าน', 'g'], ['fail', 'ไม่ผ่าน', 'r']];
-  function fPct(p) { return p.skills.length ? Math.round(p.skills.filter(function (x) { return x.pass; }).length / p.skills.length * 100) : 0; }
+  function fTotal(p) { return Math.max(state.init.min || 3, p.skills.length); }
+  function fPct(p) { return Math.round(p.skills.filter(function (x) { return x.pass; }).length / fTotal(p) * 100); }
   function fRecalc(p) { p.percent = fPct(p); p.pass = p.percent === 100; p.status = p.pass ? 'pass' : 'fail'; }
   function fstLabel(k) { var d = state.follow && state.follow.statusLabels; return (d && d[k]) || FST.filter(function (x) { return x[0] === k; })[0][1]; }
   function stackBar(label, cnt, onPick) {
@@ -2939,14 +3091,14 @@
     gc.appendChild(legendRow());
     order.forEach(function (g) { gc.appendChild(stackBar(g, gm[g], pick(function (st) { state.fGroup = g; state.fStatus = st; state.fSkill = ''; drawList(); scrollList(); }))); });
     grid.appendChild(gc);
-    var sc = el('div', 'card'); sc.appendChild(cardHead('i-star', 'ผลการอบรมรายทักษะ', 'ทักษะดิจิทัลนับข้าราชการทุกคน ทักษะอื่นนับคนที่เลือก' + (admin ? ' · คลิกแท่งเพื่อดูรายชื่อ' : '')));
+    var sc = el('div', 'card'); sc.appendChild(cardHead('i-star', 'ผลการอบรมรายทักษะ', 'ทักษะดิจิทัลและทักษะการโน้มน้าวนับข้าราชการทุกคน ทักษะอื่นนับคนที่เลือก' + (admin ? ' · คลิกแท่งเพื่อดูรายชื่อ' : '')));
     // ผลของคนหนึ่งในทักษะหนึ่ง (ยังไม่มีทักษะนั้นในแผน = ไม่ผ่าน)
     function skSt(p, key) { var xs = p.skills.filter(function (x) { return fSkillKey(x.skill) === key; }); return xs.length && xs.every(function (x) { return x.pass; }) ? 'pass' : 'fail'; }
-    var sm = {}, so = [], mk = state.init.mandatory.label;
-    sm[mk] = zero(); people.forEach(function (p) { sm[mk][skSt(p, mk)]++; });
-    people.forEach(function (p) { p.skills.forEach(function (x) { var key = fSkillKey(x.skill); if (key === mk) return; if (!sm[key]) { sm[key] = zero(); so.push(key); } sm[key][x.pass ? 'pass' : 'fail']++; }); });
+    var sm = {}, so = [], base = [state.init.mandatory.label, state.init.locked.label];
+    base.forEach(function (mk) { sm[mk] = zero(); people.forEach(function (p) { sm[mk][skSt(p, mk)]++; }); });
+    people.forEach(function (p) { p.skills.forEach(function (x) { var key = fSkillKey(x.skill); if (base.indexOf(key) >= 0) return; if (!sm[key]) { sm[key] = zero(); so.push(key); } sm[key][x.pass ? 'pass' : 'fail']++; }); });
     function tot(c) { return c.pass + c.fail; }
-    so.sort(function (a, b) { return tot(sm[b]) - tot(sm[a]); }); so.unshift(mk);
+    so.sort(function (a, b) { return tot(sm[b]) - tot(sm[a]); }); so = base.concat(so);
     sc.appendChild(legendRow());
     so.forEach(function (key) { sc.appendChild(stackBar(splitEn(key)[0], sm[key], pick(function (st) { state.fSkill = key; state.fStatus = st; state.fGroup = ''; drawList(); scrollList(); }))); });
     grid.appendChild(sc); body.appendChild(grid);
@@ -2964,7 +3116,7 @@
     clr.addEventListener('click', function () { state.fQuery = ''; state.fGroup = ''; state.fStatus = 'all'; state.fSkill = ''; q.value = ''; drawList(); }); ctr.appendChild(clr);
     lc.appendChild(ctr); var cnt = el('p', 'hint f-count'); lc.appendChild(cnt);
     var tbl = el('div', 'f-table'), th = el('div', 'f-tr f-th');
-    ['ชื่อ - สกุล', 'ทักษะที่เลือก', 'ความคืบหน้า', 'ไดรฟ์', 'ผลการอบรม'].forEach(function (t) { th.appendChild(el('div', null, t)); });
+    ['ชื่อ - สกุล', 'ทักษะที่ต้องอบรม', 'ความคืบหน้า', 'ไดรฟ์', 'ผลการอบรม'].forEach(function (t) { th.appendChild(el('div', null, t)); });
     tbl.appendChild(th); var listBox = el('div', 'f-list'); tbl.appendChild(listBox); lc.appendChild(tbl); body.appendChild(lc);
     q.addEventListener('input', function () { state.fQuery = q.value; drawList(); });
     function scrollList() { lc.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
@@ -2972,7 +3124,7 @@
       var qq = state.fQuery.trim().toLowerCase();
       if (qq && p.name.toLowerCase().indexOf(qq) < 0) return false;
       if (state.fGroup && p.group !== state.fGroup) return false;
-      if (state.fSkill && state.fSkill !== mk && !p.skills.some(function (x) { return fSkillKey(x.skill) === state.fSkill; })) return false;
+      if (state.fSkill && base.indexOf(state.fSkill) < 0 && !p.skills.some(function (x) { return fSkillKey(x.skill) === state.fSkill; })) return false;
       if (state.fStatus && state.fStatus !== 'all' && (state.fSkill ? skSt(p, state.fSkill) : p.status) !== state.fStatus) return false;
       return true;
     }
@@ -3002,16 +3154,17 @@
           if (admin) { c.type = 'button'; c.setAttribute('aria-pressed', x.pass ? 'true' : 'false'); c.addEventListener('click', function () { save(p, x.pass ? 'fail' : 'pass', x); }); }
           chips.appendChild(c);
         });
-        if (!p.skills.length) chips.appendChild(el('span', 'hint', 'ยังไม่ได้เลือกทักษะ'));
+        if (!p.registered) chips.appendChild(el('span', 'f-chip f-wait', 'ยังไม่เลือกทักษะที่ 3'));
+        else if (p.need) chips.appendChild(el('span', 'f-chip f-wait', 'ต้องปรับแผน'));
         r.appendChild(chips);
         var done = p.skills.filter(function (x) { return x.pass; }).length, pg = el('div', 'f-prog' + (p.pass ? ' full' : '')), pt = el('div', 'fp-t'), pf = el('i');
         pt.setAttribute('role', 'progressbar'); pt.setAttribute('aria-valuemin', 0); pt.setAttribute('aria-valuemax', 100); pt.setAttribute('aria-valuenow', p.percent); pt.setAttribute('aria-label', 'ความคืบหน้าของ ' + p.name);
-        pf.style.width = p.percent + '%'; pt.appendChild(pf); var pl = el('div', 'fp-l'); pl.appendChild(el('b', null, p.percent + '%')); pl.appendChild(el('span', null, p.skills.length ? 'ผ่าน ' + done + '/' + p.skills.length : '')); pg.appendChild(pl); pg.appendChild(pt); r.appendChild(pg);
+        pf.style.width = p.percent + '%'; pt.appendChild(pf); var pl = el('div', 'fp-l'); pl.appendChild(el('b', null, p.percent + '%')); pl.appendChild(el('span', null, 'ผ่าน ' + done + '/' + fTotal(p))); pg.appendChild(pl); pg.appendChild(pt); r.appendChild(pg);
         var dc = el('div', 'f-dcell');
         if (p.drive) { var a = el('a', 'f-drive'); a.href = p.drive; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = 'เปิด Google Drive ของ ' + p.name; a.setAttribute('aria-label', a.title); a.appendChild(driveIcon()); dc.appendChild(a); }
         else { var na = el('span', 'f-drive off'); na.title = 'ยังไม่มีลิงก์ Google Drive ในชีท "ไดรฟ์ IDP"'; na.appendChild(driveIcon()); dc.appendChild(na); }
         r.appendChild(dc);
-        if (!admin || !p.skills.length) { var bd = el('span', 'f-badge st-' + p.status); bd.appendChild(icon(p.pass ? 'i-check' : 'i-x')); txt(bd, fstLabel(p.status)); r.appendChild(bd); listBox.appendChild(r); return; }
+        if (!admin || !p.registered) { var bd = el('span', 'f-badge st-' + p.status); bd.appendChild(icon(p.pass ? 'i-check' : 'i-x')); txt(bd, fstLabel(p.status)); r.appendChild(bd); listBox.appendChild(r); return; }
         var sw2 = el('div', 'select-wrap f-st'), ss = el('select', 'ctrl st-' + p.status); ss.setAttribute('aria-label', 'ผลการอบรมของ ' + p.name);
         FST.forEach(function (x) { var op = el('option', null, fstLabel(x[0])); op.value = x[0]; ss.appendChild(op); });
         ss.value = p.status; sw2.appendChild(ss); sw2.appendChild(icon('i-down', 'chev-i'));

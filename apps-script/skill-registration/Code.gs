@@ -16,10 +16,13 @@ const CONFIG = {
   MANDATORY_LABEL: 'ทักษะดิจิทัล (Digital Skills)',
   OTHER_TAB: 'อื่นๆ',
   OTHER_LABEL: 'อื่นๆ',
-  MAX_SKILLS: 5,
+  // ทักษะที่ อย. กำหนดให้ทุกคนต้องมี (ระบบล็อกทักษะและหลักสูตรให้ ไม่ต้องเลือก) · หลักสูตรอ่านจากไฟล์หลักสูตร ถ้าอ่านไม่ได้ใช้ข้อมูลด้านล่าง
+  LOCKED_SKILL: 'ทักษะการโน้มน้าว (Persuasion)',
+  LOCKED_COURSE: { name: 'ทักษะการสื่อสารโน้มน้าว', provider: 'สำนักงาน ก.พ.', duration: '4 ชั่วโมง', cert: 'มีใบประกาศ', link: 'https://learningportal.ocsc.go.th/learningspace/courses/1113' },
+  MAX_SKILLS: 3, // ดิจิทัล (บังคับ) + โน้มน้าว (บังคับ) + เลือกเพิ่ม 1 ทักษะ
   // วันสุดท้ายที่แก้ไขทักษะที่ลงทะเบียนไว้ได้ (ปี ค.ศ.-เดือน-วัน · นับถึง 23:59 น. ของวันนั้น) · เว้นว่าง = แก้ไขได้ตลอด
   EDIT_DEADLINE: '2027-01-06',
-  MIN_SKILLS: 3, // ทักษะดิจิทัล (บังคับ) + เลือกเพิ่มอย่างน้อย 2 ทักษะ
+  MIN_SKILLS: 3,
   ACTIVE_STATUS: 'ยังปฏิบัติงานอยู่',
   EXCLUDE_POSITION_WORDS: ['นักวิเคราะห์', 'ลูกจ้าง', 'พนักงานราชการ'],
   EXCLUDE_POSITION_PREFIX: ['ผู้อำนวยการ'],
@@ -182,17 +185,13 @@ const SUBSKILL_LABELS = {
   'การเงิน': 'ทักษะการเงินส่วนบุคคล (Personal Finance)',
 };
 
-// แผน IDP ปี 2570 เดิม: ถามทุกคน (ยกเว้นเจ้าหน้าที่ใหม่) ว่าจะพัฒนาทักษะเดิมต่อหรือไม่
+// แผน IDP ปี 2570 เดิม: ใช้แสดงชื่อทักษะของผู้ที่เคยบันทึกแผนเดิมไว้ (ระบบไม่ถามแผนเดิมแล้ว)
 const OLD_PLAN = [
   { skill: 'ทักษะการบริหารโครงการ (Project Management)', title: 'ทักษะการบริหารโครงการ',
     course: { name: 'การบริหารโครงการ', provider: 'สำนักงาน ก.พ.', duration: '1 ชั่วโมง', link: 'https://learningportal.ocsc.go.th/learningspace/courses/1047' } },
   { skill: 'ทักษะการทำงานเป็นทีม (Teamwork)', title: 'ทักษะการเป็นสมาชิกทีมที่ดี',
     course: { name: 'การเป็นสมาชิกทีมที่ดี', provider: 'สำนักงาน ก.พ.', duration: '4 ชั่วโมง', link: 'https://learningportal.ocsc.go.th/learningspace/courses/1074' } },
 ];
-// เจ้าหน้าที่ใหม่ (ไม่มีแผนเดิม) → ไม่ถาม ให้เลือกทักษะใหม่เลย · ใส่ชื่อ (หรือส่วนต้นของชื่อ)
-const NEW_STAFF = ['ภัคจิรา'];
-function isNewStaff_(name) { name = String(name || '').trim(); return NEW_STAFF.some(function (n) { return n && name.indexOf(n) === 0; }); }
-
 // ชีทลงทะเบียน: แยก "ทักษะ" กับ "หลักสูตร" คนละคอลัมน์ เพื่อนำไปวิเคราะห์ (กรอง/Pivot) ได้
 const SKILL_COURSE_COLS = ['ทักษะที่ 1', 'หลักสูตรที่ 1', 'ทักษะที่ 2', 'หลักสูตรที่ 2', 'ทักษะที่ 3', 'หลักสูตรที่ 3',
   'ทักษะที่ 4', 'หลักสูตรที่ 4', 'ทักษะที่ 5', 'หลักสูตรที่ 5'];
@@ -223,7 +222,7 @@ function doGet(e) {
   const page = (e && e.parameter && e.parameter.page) || 'register';
   const t = HtmlService.createTemplateFromFile('Index');
   const p2 = page === 'me' ? 'register' : page;
-  t.startPage = ['register', 'courses', 'dashboard', 'knowledge', 'follow'].indexOf(p2) >= 0 ? p2 : 'register';
+  t.startPage = ['register', 'courses', 'dashboard', 'knowledge', 'ojt', 'follow'].indexOf(p2) >= 0 ? p2 : 'register';
   t.appUrl = ScriptApp.getService().getUrl();
   return t.evaluate()
     .setTitle(CONFIG.APP_NAME + ' ปีงบประมาณ ' + CONFIG.FISCAL_YEAR)
@@ -501,6 +500,7 @@ function getBackupSheet_() {
 function getRegistrations_() {
   const sh = getRegSheet_(), last = sh.getLastRow(), map = {}, alias = skillAliases_();
   if (last < 2) return map;
+  const locked = lockedCourse_();
   sh.getRange(2, 1, last - 1, REG_HEADERS.length).getDisplayValues().forEach(function (row, i) {
     const name = String(row[1] || '').trim();
     if (!name) return;
@@ -509,10 +509,33 @@ function getRegistrations_() {
     let plan = null;
     try { plan = row[REG_COL.json] ? JSON.parse(row[REG_COL.json]) : null; } catch (err) { plan = null; }
     if (plan) plan.forEach(function (it) { it.skill = alias[it.skill] || it.skill; });
-    map[name] = { skills: skills, row: i + 2, time: row[REG_COL.time] || row[0], plan: plan, source: row[REG_COL.source] || '' };
+    // แผนที่แสดงในระบบ: ดิจิทัล + โน้มน้าว ขึ้นก่อนเสมอ แล้วตามด้วยทักษะที่เลือกไว้ (ข้อมูลเดิมในชีทไม่ถูกแก้)
+    const items = withLocked_(plan || skills.map(function (k) { return { skill: k, courses: [] }; }), locked);
+    map[name] = { skills: items.map(function (it) { return it.skill; }), row: i + 2, time: row[REG_COL.time] || row[0], plan: items, need: planNeedsUpdate_(items), source: row[REG_COL.source] || '' };
   });
   return map;
 }
+
+/** หลักสูตรของทักษะโน้มน้าว (อ่านจากไฟล์หลักสูตร แล้วจำไว้ 1 ชั่วโมง) */
+function lockedCourse_() {
+  const cache = CacheService.getScriptCache(), hit = cache.get('locked_v1');
+  if (hit) return JSON.parse(hit);
+  let c = null;
+  try { c = (skillCourses_()[CONFIG.LOCKED_SKILL] || [])[0]; } catch (err) { Logger.log('อ่านหลักสูตรทักษะโน้มน้าวไม่ได้ ใช้ค่าที่ตั้งไว้: %s', err); }
+  c = c || CONFIG.LOCKED_COURSE;
+  const out = { name: c.name, link: c.link, provider: c.provider, duration: c.duration, cert: c.cert };
+  try { cache.put('locked_v1', JSON.stringify(out), 3600); } catch (err) { }
+  return out;
+}
+/** จัดแผนให้มี ดิจิทัล + โน้มน้าว (ล็อก) ขึ้นก่อน แล้วตามด้วยทักษะอื่นที่เลือก */
+function withLocked_(items, locked) {
+  const mand = skillLabel_(CONFIG.MANDATORY_TAB);
+  const dg = items.filter(function (it) { return it.skill === mand; })[0] || { skill: mand, courses: [] };
+  return [dg, { skill: CONFIG.LOCKED_SKILL, courses: [Object.assign({}, locked)] }]
+    .concat(items.filter(function (it) { return it.skill !== mand && it.skill !== CONFIG.LOCKED_SKILL; }));
+}
+/** แผนที่บันทึกไว้ก่อนเปลี่ยนหลักเกณฑ์: ทักษะที่เลือกเองไม่ใช่ 1 ทักษะ หรือยังไม่เลือกหลักสูตรดิจิทัล */
+function planNeedsUpdate_(items) { return items.length !== CONFIG.MAX_SKILLS || items.some(function (it) { return !(it.courses || []).length; }); }
 
 function subSkillLabel_(cat) {
   if (SUBSKILL_LABELS[cat]) return SUBSKILL_LABELS[cat];
@@ -625,11 +648,11 @@ function getTrained_(staff) {
 }
 
 function getInitData() {
-  const staff = getEligibleStaff_(), regs = getRegistrations_(), registered = {}, plans = {};
-  Object.keys(regs).forEach(function (n) { registered[n] = regs[n].skills; plans[n] = regs[n].plan; });
+  const staff = getEligibleStaff_(), regs = getRegistrations_(), registered = {}, plans = {}, needUpdate = {};
+  Object.keys(regs).forEach(function (n) { registered[n] = regs[n].skills; plans[n] = regs[n].plan; if (regs[n].need) needUpdate[n] = true; });
   return {
     plans: plans, skillCourses: skillCourses_(), oldPlan: OLD_PLAN, min: CONFIG.MIN_SKILLS,
-    newStaff: staff.filter(function (p) { return isNewStaff_(p.name); }).map(function (p) { return p.name; }),
+    needUpdate: needUpdate, locked: { label: CONFIG.LOCKED_SKILL, course: lockedCourse_() },
     staff: staff, mandatory: { label: skillLabel_(CONFIG.MANDATORY_TAB), tab: CONFIG.MANDATORY_TAB },
     groups: skillGroups_(), registered: registered, max: CONFIG.MAX_SKILLS, otherLabel: CONFIG.OTHER_LABEL,
     hasAdmin: true, adminPin: !!CONFIG.ADMIN_PIN,
@@ -659,6 +682,7 @@ function getAdminLinks(pin) {
     dashboard: [regLink, staffLink, backupLink],
     follow: [{ label: 'ชีทผลการอบรม IDP 70', url: link(backupSS_(), getFollowSheet_()) }, regLink],
     knowledge: knowledgeLinks_(),
+    ojt: ojtLinks_(),
   };
 }
 
@@ -753,12 +777,14 @@ const EXTRA_COURSES = {
 function getDashboard(pin) {
   if (!verifyAdmin(pin)) throw new Error('หน้านี้สำหรับผู้ดูแลระบบเท่านั้น');
   const staff = getEligibleStaff_(), regs = getRegistrations_(), groups = {}, order = [];
+  const base = [skillLabel_(CONFIG.MANDATORY_TAB), CONFIG.LOCKED_SKILL];
   staff.forEach(function (p) {
     if (!groups[p.group]) { groups[p.group] = []; order.push(p.group); }
     const r = regs[p.name];
     groups[p.group].push({
       name: p.name, position: p.position, role: p.role, group: p.group, rank: p.rank,
-      done: !!r, time: r ? r.time : '', skills: r ? r.skills : [],
+      done: !!r, need: !!(r && r.need), time: r ? r.time : '',
+      skills: r ? r.skills : base.slice(), // ยังไม่ส่งแผน = มีทักษะบังคับ 2 ทักษะรอไว้แล้ว
     });
   });
   const list = order.map(function (g) {
@@ -770,17 +796,17 @@ function getDashboard(pin) {
   });
   const total = staff.length, done = list.reduce(function (n, g) { return n + g.done; }, 0);
   const counts = {}, otherPrefix = CONFIG.OTHER_LABEL + ':';
-  Object.keys(regs).forEach(function (n) {
-    regs[n].skills.forEach(function (s) {
+  staff.forEach(function (p) {
+    if (!regs[p.name]) return;
+    regs[p.name].skills.forEach(function (s) {
       const key = s.indexOf(otherPrefix) === 0 ? CONFIG.OTHER_LABEL : s;
       counts[key] = (counts[key] || 0) + 1;
     });
   });
-  // ทักษะดิจิทัลเป็นทักษะบังคับ → นับเป็นข้าราชการทุกคน และขึ้นอันดับแรกเสมอ
-  const mandLabel = skillLabel_(CONFIG.MANDATORY_TAB);
-  delete counts[mandLabel];
+  // ทักษะดิจิทัลและทักษะโน้มน้าวเป็นทักษะบังคับ → นับเป็นข้าราชการทุกคน และขึ้นสองอันดับแรกเสมอ
+  base.forEach(function (k) { delete counts[k]; });
   Object.keys(counts).forEach(function (k) { if (k.indexOf(CONFIG.OTHER_LABEL) === 0 && k !== CONFIG.OTHER_LABEL) { counts[CONFIG.OTHER_LABEL] = (counts[CONFIG.OTHER_LABEL] || 0) + counts[k]; delete counts[k]; } });
-  const popular = [{ skill: mandLabel, count: total, mandatory: true }].concat(Object.keys(counts).map(function (k) { return { skill: k, count: counts[k] }; })
+  const popular = base.map(function (k) { return { skill: k, count: total, mandatory: true }; }).concat(Object.keys(counts).map(function (k) { return { skill: k, count: counts[k] }; })
     .sort(function (a, b) { return b.count - a.count; }));
   return { total: total, done: done, groups: list, popular: popular, updated: Utilities.formatDate(new Date(), 'Asia/Bangkok', 'd/M/yyyy HH:mm') };
 }
@@ -806,7 +832,8 @@ function submitPlan(name, plan) {
   const valid = validSkillLabels_(), mandatory = skillLabel_(CONFIG.MANDATORY_TAB), sc = skillCourses_();
   const clip = function (t) { return String(t || '').replace(/\s+/g, ' ').trim().slice(0, 200); };
   const items = [], seen = {}, done = getTrained_([person])[person.name] || [];
-  const rawItems = (plan.items || []).slice();
+  // ทักษะโน้มน้าว: ระบบใส่ทักษะและหลักสูตรให้เอง ไม่รับค่าจากหน้าเว็บ
+  const rawItems = (plan.items || []).filter(function (it) { return it && it.skill !== CONFIG.LOCKED_SKILL; });
   if (!rawItems.some(function (it) { return it && it.skill === mandatory; })) rawItems.unshift({ skill: mandatory, courses: [] });
   rawItems.forEach(function (it) {
     const skill = String((it && it.skill) || '').trim();
@@ -824,7 +851,6 @@ function submitPlan(name, plan) {
     if (!courses.length) throw new Error('กรุณาเลือกหลักสูตรของ "' + thaiOf_(skill) + '" 1 หลักสูตร หรือระบุหลักสูตรอื่นๆ');
     items.push({ skill: skill, courses: courses });
   });
-  items.sort(function (a, b) { return (a.skill === mandatory ? 0 : 1) - (b.skill === mandatory ? 0 : 1); });
   (plan.others || []).forEach(function (o) {
     // o = { skill: 'ทักษะที่ต้องการพัฒนา', course: 'ชื่อหลักสูตรหรือหัวข้อ' } (รองรับแบบเดิมที่เป็นข้อความเดียว)
     const sk = clip(typeof o === 'string' ? o : o && o.skill), cs = clip(typeof o === 'string' ? o : o && o.course);
@@ -835,20 +861,10 @@ function submitPlan(name, plan) {
     if (seen[skill]) return; seen[skill] = true;
     items.push({ skill: skill, courses: [{ name: cs, other: true }] });
   });
-  if (items.length < CONFIG.MIN_SKILLS) throw new Error('กรุณาเลือกทักษะใหม่เพิ่มอย่างน้อย ' + (CONFIG.MIN_SKILLS - 1) + ' ทักษะ (รวมทักษะดิจิทัลเป็น ' + CONFIG.MIN_SKILLS + ' ทักษะ)');
-  if (items.length > CONFIG.MAX_SKILLS) throw new Error('เลือกได้รวมไม่เกิน ' + CONFIG.MAX_SKILLS + ' ทักษะ');
-  return writePlan_(person, items, 'เลือกทักษะใหม่');
-}
-
-/** ตอบ "ใช่" = พัฒนาทักษะเดิมตามแผนปี 2570 + ทักษะดิจิทัล */
-function submitOldPlan(name) {
-  const person = eligiblePerson_(name);
-  if (isNewStaff_(person.name)) throw new Error('เจ้าหน้าที่ใหม่ กรุณาเลือกทักษะใหม่');
-  if (getRegistrations_()[person.name]) throw new Error('ท่านบันทึกแผนไว้แล้ว หากต้องการเปลี่ยน กรุณากดปุ่ม "แก้ไขแผน"');
-  const items = [{ skill: skillLabel_(CONFIG.MANDATORY_TAB), courses: [] }].concat(OLD_PLAN.map(function (o) {
-    return { skill: o.skill, courses: [Object.assign({}, o.course)] };
-  }));
-  return writePlan_(person, items, 'พัฒนาทักษะเดิม (แผนปี 2570)');
+  const all = withLocked_(items, lockedCourse_());
+  if (all.length < CONFIG.MIN_SKILLS) throw new Error('กรุณาเลือกทักษะเพิ่มเติม 1 ทักษะ (รวมทักษะบังคับเป็น ' + CONFIG.MIN_SKILLS + ' ทักษะ)');
+  if (all.length > CONFIG.MAX_SKILLS) throw new Error('เลือกทักษะเพิ่มเติมได้ 1 ทักษะ (รวมทักษะบังคับไม่เกิน ' + CONFIG.MAX_SKILLS + ' ทักษะ)');
+  return writePlan_(person, all, 'เลือกทักษะ (ดิจิทัล + โน้มน้าว + 1 ทักษะ)');
 }
 
 function eligiblePerson_(name) {
@@ -884,6 +900,7 @@ function writePlan_(person, items, source) {
       type = 'ลงทะเบียนใหม่';
     }
     getBackupSheet_().appendRow([now, person.name, person.position, person.group].concat(pairs, [skills.length, type + ' · ' + source, CONFIG.FISCAL_YEAR]));
+    try { hideUnusedSkills_(sh, 11, 4, sh.getLastRow() - 1); const bk = getBackupSheet_(); hideUnusedSkills_(bk, 11, 4, bk.getLastRow() - 1); } catch (err) { Logger.log('ซ่อนคอลัมน์ไม่ได้: %s', err); }
   } finally {
     lock.releaseLock();
   }
@@ -927,16 +944,17 @@ function followFormulas_(row) {
   const sk = ['D', 'G', 'J', 'M', 'P'], rs = ['F', 'I', 'L', 'O', 'R'];
   const total = sk.map(function (c) { return '(' + c + row + '<>"")'; }).join('+');
   const done = rs.map(function (c, i) { return '(' + sk[i] + row + '<>"")*(' + c + row + '="' + STATUS.pass + '")'; }).join('+');
-  return ['=IF((' + total + ')=0,0,(' + done + ')/(' + total + '))',
+  // ตัวหารอย่างน้อย 3 ทักษะ: คนที่ยังไม่เลือกทักษะที่ 3 จะยังไม่ถึง 100%
+  return ['=(' + done + ')/MAX(' + CONFIG.MIN_SKILLS + ',' + total + ')',
     '=SPARKLINE(S' + row + ',{"charttype","bar";"max",1;"color1","#22c55e"})',
     '=IF(S' + row + '=1,"' + STATUS.pass + '","' + STATUS.fail + '")'];
 }
 function followPct_(skills) {
-  return skills.length ? Math.round(skills.filter(function (x) { return x.pass; }).length / skills.length * 100) : 0;
+  return Math.round(skills.filter(function (x) { return x.pass; }).length / Math.max(CONFIG.MIN_SKILLS, skills.length) * 100);
 }
 /** จัดชีทให้มีข้าราชการครบทุกคน (เรียงตามรายชื่อ) อัปเดตทักษะ/หลักสูตรล่าสุด และคงผลรายทักษะเดิมไว้ */
 function syncFollow_() {
-  const staff = getEligibleStaff_(), regs = getRegistrations_(), W = FOLLOW_HEADERS.length, drive = getDriveLinks_();
+  const staff = getEligibleStaff_(), regs = getRegistrations_(), W = FOLLOW_HEADERS.length, drive = getDriveLinks_(), base = withLocked_([], lockedCourse_());
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
@@ -950,7 +968,7 @@ function syncFollow_() {
     };
     staff.forEach(function (p) {
       seen[p.name] = true;
-      const r = regs[p.name], items = (r ? (r.plan || r.skills.map(function (x) { return { skill: x, courses: [] }; })) : []).slice(0, FOLLOW_MAX);
+      const r = regs[p.name], items = (r ? r.plan : base).slice(0, FOLLOW_MAX); // ยังไม่ส่งแผน: ขึ้นทักษะบังคับ 2 ทักษะไว้ให้
       const o = old[p.name], prev = {};
       // ผลเดิมผูกกับ "ทักษะ + หลักสูตร": ถ้าเปลี่ยนหลักสูตรภายหลัง จะเริ่มเป็นไม่ผ่านใหม่
       if (o) for (let i = 0; i < FOLLOW_MAX; i++) if (o[3 + i * 3]) prev[o[3 + i * 3] + '|' + o[4 + i * 3]] = statusKey_(o[5 + i * 3]) === 'pass';
@@ -965,7 +983,7 @@ function syncFollow_() {
       }
       push([p.name, p.position, p.group], cells, o ? o[FOLLOW_COL.time - 1] : '', CONFIG.FISCAL_YEAR);
       const pct = followPct_(skills);
-      people.push({ name: p.name, position: p.position, group: p.group, registered: !!r, percent: pct, status: pct === 100 ? 'pass' : 'fail', pass: pct === 100,
+      people.push({ name: p.name, position: p.position, group: p.group, registered: !!r, need: !!(r && r.need), percent: pct, status: pct === 100 ? 'pass' : 'fail', pass: pct === 100,
         drive: driveFor_(drive, p.name), skills: skills });
     });
     // คนที่ไม่อยู่ในรายชื่อแล้ว เก็บไว้ท้ายตาราง
@@ -980,12 +998,22 @@ function syncFollow_() {
         for (let i = 0; i < FOLLOW_MAX; i++) sh.getRange(2, followResCol_(i), rows.length, 1).setDataValidation(rule);
         sh.getRange(2, FOLLOW_COL.pct, rows.length, 1).setNumberFormat('0%');
         followColors_(sh);
+        hideUnusedSkills_(sh, 13, 6, rows.length);
       } catch (err) { Logger.log('จัดรูปแบบชีทผลการอบรมไม่ได้: %s', err); }
     }
     return people;
   } finally {
     lock.releaseLock();
   }
+}
+/** ซ่อนคอลัมน์ทักษะที่ 4-5 เมื่อไม่มีข้อมูลเหลือแล้ว (ใช้ไม่เกิน 3 ทักษะ · ไม่ลบคอลัมน์ กดแสดงคืนได้) */
+function hideUnusedSkills_(sh, col, n, rows) {
+  const props = PropertiesService.getScriptProperties(), key = 'HIDE45_' + sh.getSheetId();
+  if (props.getProperty(key)) return;
+  const used = rows > 0 && sh.getRange(2, col, rows, n).getDisplayValues().some(function (r) { return r.some(function (v) { return String(v).trim(); }); });
+  if (used) return;
+  sh.hideColumns(col, n);
+  props.setProperty(key, '1');
 }
 /** สีพาสเทลในชีท: ผ่าน = เขียว, ไม่ผ่าน = แดง (ตั้งครั้งเดียว ไม่ทับรูปแบบที่ผู้ใช้เพิ่มเอง) */
 function followColors_(sh) {
@@ -1003,7 +1031,7 @@ function getFollowup(pin) {
   if (!admin) {
     // ผู้ใช้ทั่วไป: ดูกราฟและรายชื่อได้ (อ่านอย่างเดียว) รวมลิงก์ไดรฟ์รายบุคคล · ไม่ส่งลิงก์ชีท
     return { admin: false, statusLabels: STATUS, fiscalYear: CONFIG.FISCAL_YEAR,
-      people: people.map(function (p) { return { name: p.name, position: p.position, group: p.group, registered: p.registered, percent: p.percent, status: p.status, pass: p.pass, drive: p.drive, skills: p.skills }; }),
+      people: people.map(function (p) { return { name: p.name, position: p.position, group: p.group, registered: p.registered, need: p.need, percent: p.percent, status: p.status, pass: p.pass, drive: p.drive, skills: p.skills }; }),
       updated: Utilities.formatDate(new Date(), 'Asia/Bangkok', 'd/M/yyyy HH:mm') };
   }
   return { admin: true, people: people, statusLabels: STATUS, fiscalYear: CONFIG.FISCAL_YEAR, driveSheetUrl: 'https://docs.google.com/spreadsheets/d/' + CONFIG.DRIVE_SHEET_ID + '/edit#gid=' + CONFIG.DRIVE_SHEET_GID,
@@ -1029,7 +1057,7 @@ function setTrained(pin, name, status, skill) {
       if (!want || sk === want) { pass = status === 'pass'; hit = true; sh.getRange(k + 2, c).setValue(STATUS[status]); }
       skills.push({ skill: sk, pass: pass });
     }
-    if (!hit) throw new Error(skills.length ? 'แผนของบุคลากรมีการเปลี่ยนแปลง กรุณาโหลดหน้าใหม่' : 'บุคลากรยังไม่ได้เลือกทักษะ จึงยังบันทึกผลไม่ได้');
+    if (!hit) throw new Error('แผนของบุคลากรมีการเปลี่ยนแปลง กรุณาโหลดหน้าใหม่');
     sh.getRange(k + 2, FOLLOW_COL.time).setValue(Utilities.formatDate(new Date(), 'Asia/Bangkok', 'd/M/yyyy HH:mm'));
     const pct = followPct_(skills);
     return { name: person.name, percent: pct, status: pct === 100 ? 'pass' : 'fail', pass: pct === 100 };
@@ -1086,11 +1114,151 @@ function setup() {
   Logger.log('ไฟล์ฐานข้อมูล: %s', hrd.getName());
   getRegSheet_();
   const backup = getBackupSheet_();
+  CacheService.getScriptCache().removeAll(['courses_v6', 'locked_v1']);
   syncFollow_();
-  CacheService.getScriptCache().remove('courses_v6');
+  if (typeof roster_ === 'function') getOjtSheet_();
   const skills = getCourseData_(), staff = getEligibleStaff_();
   Logger.log('พร้อมใช้งาน: ผู้มีสิทธิ์ %s คน, ทักษะ %s รายการ', staff.length, skills.length);
   Logger.log('ไฟล์ Backup (ลงทะเบียนทักษะ + ประวัติการส่ง): %s', backupSS_().getUrl());
 }
 
-function clearCache() { CacheService.getScriptCache().remove('courses_v6'); }
+function clearCache() { CacheService.getScriptCache().removeAll(['courses_v6', 'locked_v1']); }
+
+
+/* ===== แบบฟอร์มประเมินความรู้ OJT & CC · คำตอบเก็บในไฟล์ Backup แท็บ OJT_SHEET ===== */
+const OJT_SHEET = 'แบบฟอร์มประเมินความรู้ OJT';
+const OJT_FULL = 15, OJT_PASS = 12; // คะแนนเต็ม / คะแนนที่ผ่าน (ต่ำกว่านี้ = ไม่ผ่าน)
+const OJT_LEVELS = [[5, 'ดีมาก'], [4, 'ดี'], [3, 'ปานกลาง'], [2, 'พอใช้'], [1, 'ต้องปรับปรุง']];
+// type: person / text / textarea / score · opt = ไม่บังคับกรอก
+const OJT_FIELDS = [
+  { key: 'ชื่อ-นามสกุล', type: 'person', section: 1, hint: 'ผู้ถูกประเมิน (ไม่ต้องใส่คำนำหน้าชื่อ)', ph: 'พิมพ์ชื่อ หรือกดเพื่อเลือกจากรายชื่อ' },
+  { key: 'ตำแหน่ง', type: 'text', half: true, section: 1, hint: 'ระบบเติมให้จากทะเบียนรายชื่อ แก้ไขได้' },
+  { key: 'กลุ่ม/ฝ่าย', type: 'text', half: true, section: 1, hint: 'ระบบเติมให้จากทะเบียนรายชื่อ แก้ไขได้' },
+  { key: 'หัวข้อ/หลักสูตรที่ 1', type: 'text', section: 2, hint: 'ชื่อหัวข้อหรือหลักสูตรที่ได้รับการสอนงาน', ph: 'เช่น การจัดทำแผนการตรวจราชการ' },
+  { key: 'ปีที่เผยแพร่เนื้อหา 1', type: 'text', half: true, section: 2, hint: 'ปี พ.ศ. ของเนื้อหา (ถ้ามี)', ph: 'เช่น 2569', opt: true },
+  { key: 'ชื่อวิทยากร/ผู้เขียน 1', type: 'text', half: true, section: 2, hint: 'ผู้สอนงาน วิทยากร หรือผู้เขียน', ph: 'เช่น สมหญิง ใจดี' },
+  { key: 'หัวข้อ/หลักสูตรที่ 2', type: 'text', section: 2, hint: 'กรอกเมื่อมีหัวข้อที่ 2', opt: true },
+  { key: 'ปีที่เผยแพร่เนื้อหา 2', type: 'text', half: true, section: 2, hint: 'ปี พ.ศ. ของเนื้อหา (ถ้ามี)', opt: true },
+  { key: 'ชื่อวิทยากร/ผู้เขียน 2', type: 'text', half: true, section: 2, hint: 'ผู้สอนงาน วิทยากร หรือผู้เขียน', opt: true },
+  { key: 'ขอบเขตเนื้อหา', type: 'textarea', section: 3, hint: 'สรุปขอบเขตเนื้อหาที่ได้รับการสอนงาน' },
+  { key: 'ด้านความรู้ความเข้าใจ', type: 'score', section: 4 },
+  { key: 'ด้านทักษะ ความสามารถที่แสดงออก หรือวิธีการแก้ไขปัญหา', type: 'score', section: 4 },
+  { key: 'เจ้าหน้าที่สามารถปฏิบัติงานบรรลุตามเป้าหมายและผลลัพธ์ อยู่ในระดับใด', type: 'score', section: 4 },
+  { key: 'ข้อคิดเห็น/ข้อเสนอแนะของผู้ประเมิน', type: 'textarea', section: 5, opt: true },
+  { key: 'ชื่อผู้ประเมิน', type: 'text', half: true, section: 5, hint: 'พิมพ์ในช่องลงนามของผู้ประเมิน' },
+  { key: 'ตำแหน่งผู้ประเมิน', type: 'text', half: true, section: 5, hint: 'พิมพ์ใต้ชื่อผู้ประเมิน' },
+];
+
+function getOjtInit() {
+  if (typeof rosterPublic_ !== 'function') throw new Error('ยังไม่ได้เพิ่มไฟล์สคริปต์ Knowledge ในโปรเจกต์ Apps Script');
+  return { fields: OJT_FIELDS, levels: OJT_LEVELS, full: OJT_FULL, pass: OJT_PASS, people: rosterPublic_(), levelByPos: {}, groupByPos: {} };
+}
+function ojtTotal_(d) {
+  return OJT_FIELDS.filter(function (f) { return f.type === 'score'; }).reduce(function (n, f) { return n + Number(d[f.key]); }, 0);
+}
+function getOjtSheet_() {
+  const ss = backupSS_();
+  let sh = ss.getSheetByName(OJT_SHEET);
+  if (sh) return sh;
+  sh = ss.insertSheet(OJT_SHEET);
+  const head = ['วันเวลาที่ส่ง'].concat(OJT_FIELDS.map(function (f) { return f.key; }), ['คะแนนรวม (เต็ม ' + OJT_FULL + ')', 'สรุปการประเมิน', 'ปีงบประมาณ']);
+  headerStyle_(sh.getRange(1, 1, 1, head.length).setValues([head]), '#5b21b6');
+  sh.setFrozenRows(1);
+  return sh;
+}
+function ojtLinks_() {
+  try { const sh = getOjtSheet_(); return [{ label: 'แท็บแบบฟอร์มประเมินความรู้ OJT (ไฟล์ Backup IDP)', url: backupSS_().getUrl() + '#gid=' + sh.getSheetId() }]; } catch (e) { return []; }
+}
+
+/** บันทึก 1 แถวลงชีท แล้วสร้างไฟล์ PDF */
+function createOjtPdf(input) {
+  const d = {};
+  OJT_FIELDS.forEach(function (f) { d[f.key] = String((input || {})[f.key] == null ? '' : input[f.key]).trim().slice(0, 3000); });
+  const miss = OJT_FIELDS.filter(function (f) { return !f.opt && !d[f.key]; }).map(function (f) { return f.key; });
+  if (miss.length) throw new Error('กรุณากรอกให้ครบ: ' + miss.join(', '));
+  OJT_FIELDS.forEach(function (f) { if (f.type === 'score' && !/^[1-5]$/.test(d[f.key])) throw new Error('คะแนนต้องเป็น 1 ถึง 5: ' + f.key); });
+  const person = roster_().filter(function (p) { return p.key === nameKey_(d['ชื่อ-นามสกุล']); })[0];
+  if (!person) throw new Error('ไม่พบชื่อ "' + d['ชื่อ-นามสกุล'] + '" ในฐานข้อมูล HRD กอง คบ. กรุณาเลือกชื่อจากรายการ');
+  d['ชื่อ-นามสกุล'] = person.name;
+  const total = ojtTotal_(d), pass = total >= OJT_PASS, lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    getOjtSheet_().appendRow([Utilities.formatDate(new Date(), 'Asia/Bangkok', 'd/M/yyyy HH:mm')].concat(
+      OJT_FIELDS.map(function (f) { return f.type === 'score' ? Number(d[f.key]) : safeCell_(d[f.key]); }), [total, STATUS[pass ? 'pass' : 'fail'], CONFIG.FISCAL_YEAR]));
+  } finally { lock.releaseLock(); }
+  const doc = DocumentApp.create('temp-ojt-' + new Date().getTime());
+  try {
+    buildOjtDoc_(doc.getBody(), d, total, pass);
+    doc.saveAndClose();
+    return { name: 'แบบฟอร์มประเมินความรู้ OJT.pdf', base64: Utilities.base64Encode(DriveApp.getFileById(doc.getId()).getAs('application/pdf').getBytes()), total: total, pass: pass };
+  } finally {
+    DriveApp.getFileById(doc.getId()).setTrashed(true); // ลบเอกสารชั่วคราว
+  }
+}
+
+/** จัดหน้าเอกสารตามแบบฟอร์มการประเมินความรู้ความสามารถบุคลากร กอง คบ. */
+function buildOjtDoc_(body, d, total, pass) {
+  const HA = DocumentApp.HorizontalAlignment, VA = DocumentApp.VerticalAlignment, LINE = '....................................................';
+  body.setPageWidth(595.3).setPageHeight(841.9).setMarginTop(40).setMarginBottom(34).setMarginLeft(54).setMarginRight(54);
+  const style = function (p, o) {
+    o = o || {};
+    p.setSpacingBefore(o.before || 0).setSpacingAfter(o.after || 0).setLineSpacing(1.1);
+    if (o.align) p.setAlignment(o.align);
+    if (o.indent) p.setIndentStart(o.indent).setIndentFirstLine(o.indent);
+    if (p.getText()) p.editAsText().setFontFamily('Sarabun').setFontSize(o.size || 11).setBold(!!o.bold).setForegroundColor('#000000');
+    return p;
+  };
+  const para = function (t, o) { return style(body.appendParagraph(t), o); };
+  // ป้ายหนา + คำตอบตัวปกติ
+  const pair = function (label, value, o) {
+    const p = para(label + ' ' + (value || '-'), o);
+    p.editAsText().setBold(0, label.length - 1, true);
+    return p;
+  };
+  para('สำหรับรูปแบบ OJT & CC', { align: HA.RIGHT, size: 10 });
+  para('แบบฟอร์มการประเมินความรู้ความสามารถบุคลากร กอง คบ.', { align: HA.CENTER, bold: true, size: 15, before: 4, after: 8 });
+  para('1. ข้อมูลทั่วไป', { bold: true, after: 2 });
+  pair('ชื่อ-นามสกุล', d['ชื่อ-นามสกุล'], { indent: 16 });
+  pair('ตำแหน่ง', d['ตำแหน่ง'], { indent: 16 });
+  pair('กลุ่ม/ฝ่าย', d['กลุ่ม/ฝ่าย'], { indent: 16, after: 6 });
+  para('2. ชื่อหัวข้อ/หลักสูตร ปีที่เผยแพร่เนื้อหา ชื่อวิทยากร/ผู้เขียน', { bold: true, after: 2 });
+  [1, 2].forEach(function (n) {
+    const t = d['หัวข้อ/หลักสูตรที่ ' + n], y = d['ปีที่เผยแพร่เนื้อหา ' + n], w = d['ชื่อวิทยากร/ผู้เขียน ' + n];
+    para(n + ') ' + ([t, y && 'ปีที่เผยแพร่เนื้อหา ' + y, w && 'วิทยากร/ผู้เขียน ' + w].filter(String).join('  ·  ') || '-'), { indent: 16, after: n === 2 ? 6 : 0 });
+  });
+  para('3. ขอบเขตเนื้อหา', { bold: true, after: 2 });
+  d['ขอบเขตเนื้อหา'].split('\n').forEach(function (t, i, a) { para(t || ' ', { indent: 16, after: i === a.length - 1 ? 6 : 0 }); });
+  para('4. ผลการประเมินความรู้ความสามารถของบุคลากร', { bold: true, after: 4 });
+  const scores = OJT_FIELDS.filter(function (f) { return f.type === 'score'; });
+  const rows = [['ผลการประเมินความรู้ ความสามารถ ตามหัวข้อ/หลักสูตรที่ระบุในข้อ 2.'].concat(OJT_LEVELS.map(function (l) { return l[0] + '\n' + l[1]; }))]
+    .concat(scores.map(function (f, i) { return [(i + 1) + ') ' + f.key].concat(OJT_LEVELS.map(function (l) { return Number(d[f.key]) === l[0] ? '✓' : ' '; })); }));
+  const cellStyle = function (tb, r, c, o) {
+    const cell = tb.getCell(r, c);
+    cell.setPaddingTop(3).setPaddingBottom(3).setPaddingLeft(4).setPaddingRight(4).setVerticalAlignment(VA.CENTER);
+    for (let i = 0; i < cell.getNumChildren(); i++) style(cell.getChild(i).asParagraph(), o);
+    return cell;
+  };
+  const tb = body.appendTable(rows);
+  tb.setBorderWidth(1).setBorderColor('#000000');
+  [217, 50, 50, 54, 50, 66].forEach(function (w, c) { tb.setColumnWidth(c, w); });
+  rows.forEach(function (r, i) {
+    r.forEach(function (v, c) {
+      const cell = cellStyle(tb, i, c, { bold: i === 0 || (c > 0), align: i === 0 || c > 0 ? HA.CENTER : HA.LEFT, size: i === 0 && c > 0 ? 9.5 : c > 0 ? 13 : 11 });
+      if (i === 0) cell.setBackgroundColor('#eeeeee');
+    });
+  });
+  const sum = para('คะแนนรวมทุกข้อ  ' + total + '  คะแนน  (คะแนนเต็ม ' + OJT_FULL + ' คะแนน)', { bold: true, before: 8, after: 2 });
+  sum.setAlignment(HA.LEFT);
+  para('สรุปการประเมิน     ' + (pass ? '☑' : '☐') + ' ผ่าน (มากกว่าหรือเท่ากับ ' + OJT_PASS + ' คะแนน)     ' + (pass ? '☐' : '☑') + ' ไม่ผ่าน (น้อยกว่า ' + OJT_PASS + ' คะแนน)', { bold: true, after: 6 });
+  para('ข้อคิดเห็น/ข้อเสนอแนะของผู้ประเมิน', { bold: true, after: 2 });
+  (d['ข้อคิดเห็น/ข้อเสนอแนะของผู้ประเมิน'] || '-').split('\n').forEach(function (t) { para(t || ' ', { indent: 16 }); });
+  para(' ', { size: 16 });
+  // ช่องลงนาม: ผู้ถูกประเมิน | ผู้ประเมิน
+  const sign = function (who, name, pos, tail) { return ['ลงชื่อ ' + LINE + ' ' + tail, '( ' + name + ' )', 'ตำแหน่ง ' + pos, '........../........../..........', who].join('\n'); };
+  const st = body.appendTable([[sign('ผู้ถูกประเมิน', d['ชื่อ-นามสกุล'], d['ตำแหน่ง'], 'รับทราบ'), sign('ผู้ประเมิน', d['ชื่อผู้ประเมิน'], d['ตำแหน่งผู้ประเมิน'], '')]]);
+  st.setBorderWidth(0);
+  [0, 1].forEach(function (c) { st.setColumnWidth(c, 243); cellStyle(st, 0, c, { align: HA.CENTER, size: 10.5, after: 3 }); });
+  // เอกสารใหม่มีย่อหน้าว่างบรรทัดแรก → เอาออก
+  const first = body.getChild(0);
+  if (first.getType() === DocumentApp.ElementType.PARAGRAPH && !first.asParagraph().getText()) first.removeFromParent();
+}

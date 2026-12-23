@@ -222,7 +222,7 @@ function doGet(e) {
   const page = (e && e.parameter && e.parameter.page) || 'register';
   const t = HtmlService.createTemplateFromFile('Index');
   const p2 = page === 'me' ? 'register' : page;
-  t.startPage = ['register', 'courses', 'dashboard', 'knowledge', 'ojt', 'follow'].indexOf(p2) >= 0 ? p2 : 'register';
+  t.startPage = ['register', 'courses', 'dashboard', 'forms', 'knowledge', 'ojt', 'follow'].indexOf(p2) >= 0 ? p2 : 'register';
   t.appUrl = ScriptApp.getService().getUrl();
   return t.evaluate()
     .setTitle(CONFIG.APP_NAME + ' ปีงบประมาณ ' + CONFIG.FISCAL_YEAR)
@@ -360,8 +360,8 @@ function courseLevelRank_(lv) {
   return 3;
 }
 function isOcsc_(c) { return /สำนักงาน\s*ก\.พ\.(?!ร)/.test(String((c && c.provider) || '')); }
-/** หลักสูตรแนะนำ: สำนักงาน ก.พ. (0) > สำนักงานคณะกรรมการอาหารและยา อย. (1) > อื่นๆ (2) */
-function recRank_(c) { return isOcsc_(c) ? 0 : /สำนักงานคณะกรรมการอาหารและยา|(^|[\s(])อย\.(?=$|[\s)])/.test(String((c && c.provider) || '')) ? 1 : 2; }
+/** หลักสูตรแนะนำ (0) = ผู้จัดคือสำนักงาน ก.พ. และระดับ Beginner เท่านั้น · อื่นๆ = 1 */
+function recRank_(c) { return isOcsc_(c) && courseLevelRank_(c.level) === 0 ? 0 : 1; }
 function byLevel_(list) {
   return list.map(function (c, i) { return { c: c, i: i }; })
     .sort(function (a, b) { return (recRank_(a.c) - recRank_(b.c)) || (courseLevelRank_(a.c.level) - courseLevelRank_(b.c.level)) || (a.i - b.i); })
@@ -694,16 +694,29 @@ function knowledgeLinks_() {
   } catch (e) { return []; }
 }
 
+/** ทะเบียนรายชื่อสำหรับช่องเลือกชื่อในแบบฟอร์ม เก็บแคช 10 นาที (ตอนส่งแบบฟอร์มยังตรวจกับชีทจริงทุกครั้ง) */
+function rosterCached_() {
+  if (typeof rosterPublic_ !== 'function') throw new Error('ยังไม่ได้เพิ่มไฟล์สคริปต์ Knowledge ในโปรเจกต์ Apps Script');
+  const cache = CacheService.getScriptCache(), hit = cache.get('roster_v1');
+  if (hit) return JSON.parse(hit);
+  const out = rosterPublic_();
+  try { cache.put('roster_v1', JSON.stringify(out), 600); } catch (err) { Logger.log('เก็บแคชรายชื่อไม่ได้: %s', err); }
+  return out;
+}
+/** ข้อมูลของทั้ง 2 แบบฟอร์มในครั้งเดียว (หน้าเว็บเรียกล่วงหน้าตั้งแต่เปิดระบบ) */
+function getFormsInit() {
+  return { people: rosterCached_(), knowledge: getKnowledgeInit_(), ojt: getOjtInit_() };
+}
+
 /** ข้อมูลสำหรับหน้า "แบบฟอร์มบันทึกความรู้" (ตัวแปร FIELDS ฯลฯ อยู่ในไฟล์สคริปต์ Knowledge) */
-function getKnowledgeInit() {
-  if (typeof FIELDS === 'undefined' || typeof rosterPublic_ !== 'function') {
+function getKnowledgeInit_() {
+  if (typeof FIELDS === 'undefined') {
     throw new Error('ยังไม่ได้เพิ่มไฟล์สคริปต์ Knowledge ในโปรเจกต์ Apps Script');
   }
   return {
     fields: FIELDS.map(function (f) {
       return { key: f.key, type: f.type, section: f.section, hint: f.hint || '', ph: f.ph || '', options: f.options || [] };
     }),
-    people: rosterPublic_(),
     levelByPos: typeof LEVEL_BY_POS !== 'undefined' ? LEVEL_BY_POS : {},
     groupByPos: typeof GROUP_BY_POS !== 'undefined' ? GROUP_BY_POS : {},
   };
@@ -865,6 +878,46 @@ function submitPlan(name, plan) {
   if (all.length < CONFIG.MIN_SKILLS) throw new Error('กรุณาเลือกทักษะเพิ่มเติม 1 ทักษะ (รวมทักษะบังคับเป็น ' + CONFIG.MIN_SKILLS + ' ทักษะ)');
   if (all.length > CONFIG.MAX_SKILLS) throw new Error('เลือกทักษะเพิ่มเติมได้ 1 ทักษะ (รวมทักษะบังคับไม่เกิน ' + CONFIG.MAX_SKILLS + ' ทักษะ)');
   return writePlan_(person, all, 'เลือกทักษะ (ดิจิทัล + โน้มน้าว + 1 ทักษะ)');
+}
+
+/**
+ * แอดมินล้างผลการเลือกทักษะรายคน เพื่อให้เลือกใหม่ได้
+ * ลำดับ: บันทึกแผนและผลเดิมลงชีทประวัติก่อน → ชีทผลการอบรมกลับเป็นค่าเริ่มต้น → ลบแถวของคนนั้นออกจากชีทลงทะเบียน
+ */
+function resetPlan(pin, name) {
+  if (!verifyAdmin(pin)) throw new Error('หน้านี้สำหรับผู้ดูแลระบบเท่านั้น');
+  const person = eligiblePerson_(name), base = withLocked_([], lockedCourse_()), lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = getRegSheet_(), last = sh.getLastRow(), PAIRS = 10; // 5 ทักษะ × (ทักษะ, หลักสูตร)
+    const mine = (last > 1 ? sh.getRange(2, 1, last - 1, REG_HEADERS.length).getDisplayValues() : [])
+      .map(function (r, i) { return { r: r, row: i + 2 }; }).filter(function (x) { return String(x.r[1]).trim() === person.name; });
+    if (!mine.length) throw new Error(person.name + ' ยังไม่ได้ส่งผลการเลือกทักษะ หรือถูกล้างไปแล้ว กรุณากดรีเฟรช');
+    const fs = getFollowSheet_(), fl = fs.getLastRow(), names = fl > 1 ? fs.getRange(2, 1, fl - 1, 1).getDisplayValues() : [];
+    let k = -1;
+    names.forEach(function (r, i) { if (k < 0 && String(r[0]).trim() === person.name) k = i + 2; });
+    const old = k > 0 ? fs.getRange(k, 4, 1, FOLLOW_MAX * 3).getDisplayValues()[0] : [], res = [];
+    for (let i = 0; i < FOLLOW_MAX; i++) if (old[i * 3]) res.push(old[i * 3] + ' = ' + old[i * 3 + 2]);
+    const now = Utilities.formatDate(new Date(), 'Asia/Bangkok', 'd/M/yyyy HH:mm:ss'), bk = getBackupSheet_();
+    mine.forEach(function (x) {
+      bk.appendRow([now, person.name, person.position, person.group].concat(x.r.slice(4, 4 + PAIRS).map(safeCell_),
+        [x.r[4 + PAIRS], 'แอดมินล้างผลการเลือก (ข้อมูลในแถวนี้คือแผนเดิม)' + (res.length ? ' · ผลการอบรมเดิม: ' + res.join(', ') : ''), CONFIG.FISCAL_YEAR]));
+    });
+    if (k > 0) {
+      const cells = [];
+      for (let i = 0; i < FOLLOW_MAX; i++) {
+        const it = base[i];
+        cells.push(it ? safeCell_(thaiOf_(it.skill)) : '', it ? safeCell_(it.courses.map(function (c) { return c.name; }).join(', ')) : '', it ? STATUS.fail : '');
+      }
+      fs.getRange(k, 4, 1, cells.length).setValues([cells]);
+      fs.getRange(k, FOLLOW_COL.time).setValue('');
+    }
+    mine.reverse().forEach(function (x) { sh.deleteRow(x.row); });
+    SpreadsheetApp.flush();
+  } finally {
+    lock.releaseLock();
+  }
+  return getDashboard(pin);
 }
 
 function eligiblePerson_(name) {
@@ -1114,7 +1167,7 @@ function setup() {
   Logger.log('ไฟล์ฐานข้อมูล: %s', hrd.getName());
   getRegSheet_();
   const backup = getBackupSheet_();
-  CacheService.getScriptCache().removeAll(['courses_v6', 'locked_v1']);
+  CacheService.getScriptCache().removeAll(['courses_v6', 'locked_v1', 'roster_v1']);
   syncFollow_();
   if (typeof roster_ === 'function') getOjtSheet_();
   const skills = getCourseData_(), staff = getEligibleStaff_();
@@ -1122,7 +1175,7 @@ function setup() {
   Logger.log('ไฟล์ Backup (ลงทะเบียนทักษะ + ประวัติการส่ง): %s', backupSS_().getUrl());
 }
 
-function clearCache() { CacheService.getScriptCache().removeAll(['courses_v6', 'locked_v1']); }
+function clearCache() { CacheService.getScriptCache().removeAll(['courses_v6', 'locked_v1', 'roster_v1']); }
 
 
 /* ===== แบบฟอร์มประเมินความรู้ OJT & CC · คำตอบเก็บในไฟล์ Backup แท็บ OJT_SHEET ===== */
@@ -1149,9 +1202,8 @@ const OJT_FIELDS = [
   { key: 'ตำแหน่งผู้ประเมิน', type: 'text', half: true, section: 5, hint: 'พิมพ์ใต้ชื่อผู้ประเมิน' },
 ];
 
-function getOjtInit() {
-  if (typeof rosterPublic_ !== 'function') throw new Error('ยังไม่ได้เพิ่มไฟล์สคริปต์ Knowledge ในโปรเจกต์ Apps Script');
-  return { fields: OJT_FIELDS, levels: OJT_LEVELS, full: OJT_FULL, pass: OJT_PASS, people: rosterPublic_(), levelByPos: {}, groupByPos: {} };
+function getOjtInit_() {
+  return { fields: OJT_FIELDS, levels: OJT_LEVELS, full: OJT_FULL, pass: OJT_PASS, levelByPos: {}, groupByPos: {} };
 }
 function ojtTotal_(d) {
   return OJT_FIELDS.filter(function (f) { return f.type === 'score'; }).reduce(function (n, f) { return n + Number(d[f.key]); }, 0);

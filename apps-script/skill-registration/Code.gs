@@ -1182,6 +1182,7 @@ function clearCache() { CacheService.getScriptCache().removeAll(['courses_v6', '
 const OJT_SHEET = 'แบบฟอร์มประเมินความรู้ OJT';
 const OJT_TEMPLATE_ID = '1BuHjvDZfOc8lhEbcN2StLw_9zKLTAcDERa3Kj2LeScE'; // แม่แบบ Google Docs ตามไฟล์ Word ของกอง คบ. (ห้ามลบไฟล์นี้)
 const OJT_VERSION = '19 พฤษภาคม 2568'; // เวอร์ชันของแบบฟอร์ม (มุมขวาบน) ไม่ใช่วันที่กรอก
+const OJT_SIZE = { body: 16, title: 18, version: 14, level: 11 }; // ขนาดตัวหนังสือใน PDF
 const OJT_FULL = 15, OJT_PASS = 12; // คะแนนเต็ม / คะแนนที่ผ่าน (ต่ำกว่านี้ = ไม่ผ่าน)
 const OJT_LEVELS = [[5, 'ดีมาก'], [4, 'ดี'], [3, 'ปานกลาง'], [2, 'พอใช้'], [1, 'ต้องปรับปรุง']];
 // type: person / text / textarea / score · opt = ไม่บังคับกรอก · key = หัวคอลัมน์ในชีท, label = ข้อความในแบบฟอร์ม
@@ -1190,7 +1191,7 @@ const OJT_FIELDS = [
   { key: 'ตำแหน่ง', type: 'text', half: true, section: 1, hint: 'ระบบเติมให้จากทะเบียนรายชื่อ แก้ไขได้' },
   { key: 'กลุ่ม/ฝ่าย', type: 'text', half: true, section: 1, hint: 'ระบบเติมให้จากทะเบียนรายชื่อ แก้ไขได้' },
   { key: 'หัวข้อ/หลักสูตรที่ 1', label: '1) ชื่อหัวข้อ/หลักสูตร', type: 'text', section: 2, hint: 'ตัวอย่าง: หลักสูตรการเขียนหนังสือราชการ', ph: 'เช่น หลักสูตรการเขียนหนังสือราชการ' },
-  { key: 'ปีที่เผยแพร่เนื้อหา 1', label: '2) ปีที่เผยแพร่เนื้อหา', type: 'text', section: 2, hint: 'ตัวอย่าง: 2570', ph: 'เช่น 2570' },
+  { key: 'ปีที่เผยแพร่เนื้อหา 1', label: '2) ปีที่เผยแพร่เนื้อหา', type: 'select', wide: true, section: 2, options: ojtYears_(), hint: 'หากเป็นปีที่เก่ากว่าในรายการ โปรดเลือก "อื่นๆ" แล้วพิมพ์ปี พ.ศ.', other: 'พิมพ์ปี พ.ศ. ที่เผยแพร่ เช่น 2545' },
   { key: 'ชื่อวิทยากร/ผู้เขียน 1', label: '3) ชื่อวิทยากร/ผู้เขียน/หน่วยงาน', type: 'text', section: 2, hint: 'ตัวอย่าง: สำนักงาน ก.พ.', ph: 'เช่น สำนักงาน ก.พ.' },
   { key: 'ขอบเขตเนื้อหา', type: 'textarea', section: 3, hint: 'สรุปขอบเขตเนื้อหาที่ได้รับการสอนงาน' },
   { key: 'ด้านความรู้ความเข้าใจ', label: '1) ด้านความรู้ความเข้าใจ', type: 'score', section: 4 },
@@ -1201,6 +1202,12 @@ const OJT_FIELDS = [
   { key: 'ตำแหน่งผู้ประเมิน', type: 'text', half: true, section: 5, hint: 'พิมพ์ใต้ชื่อผู้ประเมิน' },
 ];
 
+/** ปี พ.ศ. ให้เลือก: ปีงบประมาณปัจจุบัน ย้อนหลัง 20 ปี */
+function ojtYears_() {
+  const y = Number(CONFIG.FISCAL_YEAR), a = [];
+  for (let i = 0; i <= 20; i++) a.push(String(y - i));
+  return a;
+}
 function getOjtInit_() {
   return { fields: OJT_FIELDS, levels: OJT_LEVELS, full: OJT_FULL, pass: OJT_PASS, levelByPos: {}, groupByPos: {} };
 }
@@ -1252,20 +1259,75 @@ function appendByHeader_(sh, row) {
   sh.appendRow(head.map(function (h) { return Object.prototype.hasOwnProperty.call(row, h) ? row[h] : ''; }));
 }
 
-/** สร้าง PDF จากแม่แบบ Google Docs · ถ้าเปิดแม่แบบไม่ได้ ใช้การจัดหน้าในสคริปต์แทน */
+/** สร้าง PDF จากแม่แบบ Google Docs · ถ้าใช้แม่แบบไม่ได้ ใช้การจัดหน้าในสคริปต์แทน */
 function ojtPdf_(d, total, pass) {
-  let copy;
-  try { copy = DriveApp.getFileById(OJT_TEMPLATE_ID).makeCopy('temp-ojt-' + new Date().getTime()); }
-  catch (e) { console.warn('เปิดแม่แบบแบบฟอร์ม OJT ไม่ได้: ' + e.message); }
-  let doc;
-  if (!copy) { doc = DocumentApp.create('temp-ojt-' + new Date().getTime()); copy = DriveApp.getFileById(doc.getId()); }
+  const name = 'temp-ojt-' + new Date().getTime();
+  let file = null;
   try {
-    if (doc) buildOjtDoc_(doc.getBody(), d, total, pass);
-    else { doc = DocumentApp.openById(copy.getId()); fillOjtDoc_(doc.getBody(), d, total, pass); }
+    file = DriveApp.getFileById(OJT_TEMPLATE_ID).makeCopy(name);
+    const doc = DocumentApp.openById(file.getId());
+    fillOjtDoc_(doc.getBody(), d, total, pass);
+    const head = doc.getHeader();
+    if (head) setOjtSizes_(head, OJT_SIZE.version);
     doc.saveAndClose();
-    return copy.getAs('application/pdf').getBytes();
-  } finally {
-    copy.setTrashed(true); // ลบเอกสารชั่วคราว
+  } catch (e) {
+    console.warn('ใช้แม่แบบแบบฟอร์ม OJT ไม่ได้ จึงใช้แบบสำรอง: ' + e.message);
+    if (file) file.setTrashed(true);
+    const doc = DocumentApp.create(name);
+    file = DriveApp.getFileById(doc.getId());
+    buildOjtDoc_(doc.getBody(), d, total, pass);
+    doc.saveAndClose();
+  }
+  try { return ojtWholeBlocks_(file.getId()).getBytes(); }
+  finally { file.setTrashed(true); } // ลบเอกสารชั่วคราว
+}
+
+/**
+ * ไม่ให้ช่องลงนามและตารางคะแนนถูกตัดกลางหน้า: ถ้าก้อนใดไม่พอในหน้าเดิม ให้ขึ้นหน้าใหม่ทั้งก้อน
+ * Apps Script ไม่มีคำสั่งบอกตำแหน่งขอบหน้า จึงนับจำนวนหน้าของ PDF ก่อนและหลังก้อนนั้นแทน
+ */
+function ojtWholeBlocks_(id) {
+  const pdf = function (x) { return DriveApp.getFileById(x).getAs('application/pdf'); };
+  const pages = function (blob) { return (blob.getDataAsString('ISO-8859-1').match(/\/Type\s*\/Page(?![\w])/g) || []).length; };
+  // จุดเริ่มของแต่ละก้อน (ลำดับในเอกสาร): ตารางคะแนนรวมหัวข้อที่ 4 ด้านบน / ช่องลงนามคือตารางสุดท้าย
+  const at = {
+    scoreStart: function (b) { return b.getChildIndex(b.getTables()[0]) - 1; },
+    scoreEnd: function (b) { return b.getChildIndex(b.getTables()[0]) + 1; },
+    sign: function (b) { return b.getChildIndex(b.getTables()[1]); },
+  };
+  const pagesBefore = function (where) { // จำนวนหน้าของเนื้อหาก่อนถึงจุดนั้น
+    const tmp = DriveApp.getFileById(id).makeCopy('temp-ojt-count');
+    try {
+      const doc = DocumentApp.openById(tmp.getId()), body = doc.getBody(), from = where(body);
+      body.appendParagraph(''); // ย่อหน้าสุดท้ายของเอกสารลบไม่ได้
+      for (let i = body.getNumChildren() - 2; i >= from; i--) body.getChild(i).removeFromParent();
+      doc.saveAndClose();
+      return pages(pdf(tmp.getId()));
+    } finally { tmp.setTrashed(true); }
+  };
+  const newPageAt = function (where) {
+    const doc = DocumentApp.openById(id), body = doc.getBody();
+    body.insertPageBreak(where(body));
+    doc.saveAndClose();
+  };
+  let out = pdf(id);
+  try {
+    if (pages(out) === 1) return out;
+    let before = pagesBefore(at.sign);
+    if (before > 1 && pagesBefore(at.scoreEnd) > pagesBefore(at.scoreStart)) {
+      newPageAt(at.scoreStart);
+      out = pdf(id); before = pagesBefore(at.sign);
+    }
+    if (!before || pages(out) > before) { newPageAt(at.sign); out = pdf(id); }
+  } catch (e) { console.warn('จัดหน้าแบบฟอร์ม OJT ไม่สำเร็จ: ' + e.message); }
+  return out;
+}
+/** ตั้งขนาดตัวหนังสือทุกย่อหน้าและทุกช่องตาราง (ชื่อแบบฟอร์มและป้ายระดับคะแนนมีขนาดของตัวเอง ตามไฟล์ Word) */
+function setOjtSizes_(part, size) {
+  const labels = OJT_LEVELS.map(function (l) { return l[1]; });
+  for (let r = part.findText('.+'); r; r = part.findText('.+', r)) {
+    const t = r.getElement().asText(), s = t.getText().trim();
+    t.setFontSize(labels.indexOf(s) >= 0 ? OJT_SIZE.level : s.indexOf('แบบฟอร์มการประเมินความรู้') === 0 ? OJT_SIZE.title : size);
   }
 }
 function fillOjtDoc_(body, d, total, pass) {
@@ -1280,18 +1342,19 @@ function fillOjtDoc_(body, d, total, pass) {
     OJT_LEVELS.forEach(function (l) { v['ABC'[i] + l[0]] = Number(d[f.key]) === l[0] ? '✓' : ' '; });
   });
   Object.keys(v).forEach(function (k) { body.replaceText('\\{\\{' + k + '\\}\\}', v[k]); });
+  setOjtSizes_(body, OJT_SIZE.body);
 }
 
 /** แบบสำรอง: จัดหน้าเอกสารในสคริปต์ ใช้เมื่อเปิดแม่แบบไม่ได้ */
 function buildOjtDoc_(body, d, total, pass) {
-  const HA = DocumentApp.HorizontalAlignment, VA = DocumentApp.VerticalAlignment, LINE = '....................................................';
+  const HA = DocumentApp.HorizontalAlignment, VA = DocumentApp.VerticalAlignment, LINE = '............................................';
   body.setPageWidth(595.3).setPageHeight(841.9).setMarginTop(40).setMarginBottom(34).setMarginLeft(54).setMarginRight(54);
   const style = function (p, o) {
     o = o || {};
-    p.setSpacingBefore(o.before || 0).setSpacingAfter(o.after || 0).setLineSpacing(1.1);
+    p.setSpacingBefore(o.before || 0).setSpacingAfter(o.after || 0).setLineSpacing(1);
     if (o.align) p.setAlignment(o.align);
     if (o.indent) p.setIndentStart(o.indent).setIndentFirstLine(o.indent);
-    if (p.getText()) p.editAsText().setFontFamily('Sarabun').setFontSize(o.size || 11).setBold(!!o.bold).setForegroundColor('#000000');
+    if (p.getText()) p.editAsText().setFontFamily('Sarabun').setFontSize(o.size || OJT_SIZE.body).setBold(!!o.bold).setForegroundColor('#000000');
     return p;
   };
   const para = function (t, o) { return style(body.appendParagraph(t), o); };
@@ -1301,9 +1364,9 @@ function buildOjtDoc_(body, d, total, pass) {
     p.editAsText().setBold(0, label.length - 1, true);
     return p;
   };
-  para('สำหรับรูปแบบ OJT&CC', { align: HA.RIGHT, size: 10, bold: true });
-  para(OJT_VERSION, { align: HA.RIGHT, size: 10 });
-  para('แบบฟอร์มการประเมินความรู้ความสามารถบุคลากร กอง คบ.', { align: HA.CENTER, bold: true, size: 15, before: 4, after: 8 });
+  para('สำหรับรูปแบบ OJT&CC', { align: HA.RIGHT, size: OJT_SIZE.version, bold: true });
+  para(OJT_VERSION, { align: HA.RIGHT, size: OJT_SIZE.version });
+  para('แบบฟอร์มการประเมินความรู้ความสามารถบุคลากร กอง คบ.', { align: HA.CENTER, bold: true, size: OJT_SIZE.title, before: 4, after: 8 });
   para('1. ข้อมูลทั่วไป', { bold: true, after: 2 });
   pair('ชื่อ-นามสกุล', d['ชื่อ-นามสกุล'], { indent: 16 });
   pair('ตำแหน่ง', d['ตำแหน่ง'], { indent: 16 });
@@ -1328,7 +1391,8 @@ function buildOjtDoc_(body, d, total, pass) {
   [217, 50, 50, 54, 50, 66].forEach(function (w, c) { tb.setColumnWidth(c, w); });
   rows.forEach(function (r, i) {
     r.forEach(function (v, c) {
-      const cell = cellStyle(tb, i, c, { bold: i === 0 || (c > 0), align: i === 0 || c > 0 ? HA.CENTER : HA.LEFT, size: i === 0 && c > 0 ? 9.5 : c > 0 ? 13 : 11 });
+      const cell = cellStyle(tb, i, c, { bold: i === 0 || (c > 0), align: i === 0 || c > 0 ? HA.CENTER : HA.LEFT, size: OJT_SIZE.body });
+      if (i === 0 && c > 0) style(cell.getChild(1).asParagraph(), { bold: true, align: HA.CENTER, size: OJT_SIZE.level });
       if (i === 0) cell.setBackgroundColor('#eeeeee');
     });
   });
@@ -1337,12 +1401,12 @@ function buildOjtDoc_(body, d, total, pass) {
   para('สรุปการประเมิน     ' + (pass ? '☑' : '☐') + ' ผ่าน (มากกว่าหรือเท่ากับ ' + OJT_PASS + ' คะแนน)     ' + (pass ? '☐' : '☑') + ' ไม่ผ่าน (น้อยกว่า ' + OJT_PASS + ' คะแนน)', { bold: true, after: 6 });
   para('ข้อคิดเห็น/ข้อเสนอแนะของผู้ประเมิน', { bold: true, after: 2 });
   (d['ข้อคิดเห็น/ข้อเสนอแนะของผู้ประเมิน'] || '-').split('\n').forEach(function (t) { para(t || ' ', { indent: 16 }); });
-  para(' ', { size: 16 });
+  para(' ');
   // ช่องลงนาม: ผู้ถูกประเมิน | ผู้ประเมิน
   const sign = function (who, name, pos, tail) { return ['ลงชื่อ ' + LINE + ' ' + tail, '( ' + name + ' )', 'ตำแหน่ง ' + pos, '........../........../..........', who].join('\n'); };
   const st = body.appendTable([[sign('ผู้ถูกประเมิน', d['ชื่อ-นามสกุล'], d['ตำแหน่ง'], 'รับทราบ'), sign('ผู้ประเมิน', d['ชื่อผู้ประเมิน'], d['ตำแหน่งผู้ประเมิน'], '')]]);
   st.setBorderWidth(0);
-  [0, 1].forEach(function (c) { st.setColumnWidth(c, 243); cellStyle(st, 0, c, { align: HA.CENTER, size: 10.5, after: 3 }); });
+  [0, 1].forEach(function (c) { st.setColumnWidth(c, 243); cellStyle(st, 0, c, { align: HA.CENTER, after: 3 }); st.getCell(0, c).setVerticalAlignment(VA.TOP); });
   // เอกสารใหม่มีย่อหน้าว่างบรรทัดแรก → เอาออก
   const first = body.getChild(0);
   if (first.getType() === DocumentApp.ElementType.PARAGRAPH && !first.asParagraph().getText()) first.removeFromParent();

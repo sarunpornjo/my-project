@@ -510,17 +510,17 @@
   .fb-l span { font-size: .8rem; color: var(--muted); }
   .fb-track { display: flex; gap: 0; height: 26px; border-radius: 8px; overflow: hidden; background: #f1f5f9; }
   .fb-seg { border: 0; color: #fff; font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; min-width: 24px; }
-  .fb-seg.g { background: #86efac; color: #14532d; } .fb-seg.r { background: #fda4af; color: #881337; } .fb-seg.o { background: #fcd34d; color: #713f12; }
+  .fb-seg.g { background: #16a34a; color: #fff; } .fb-seg.r { background: #ef4444; color: #fff; } .fb-seg.o { background: #fcd34d; color: #713f12; }
   .fb-n { font-weight: 700; font-size: .88rem; min-width: 48px; text-align: right; }
   .f-legend { display: flex; gap: 16px; margin: 4px 0 8px; font-size: .85rem; color: var(--muted); }
   .f-legend span { display: inline-flex; align-items: center; gap: 6px; }
   .f-legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
-  .f-legend i.g { background: #86efac; } .f-legend i.r { background: #fda4af; } .f-legend i.o { background: #facc15; }
+  .f-legend i.g { background: #16a34a; } .f-legend i.r { background: #ef4444; } .f-legend i.o { background: #facc15; }
   .f-over .fo-body { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
   .f-donut { width: 190px; height: 190px; flex: none; }
   .dn-bg { fill: none; stroke: #f1f5f9; stroke-width: 26; }
   .dn-seg { fill: none; stroke-width: 26; }
-  .dn-seg.g { stroke: #86efac; } .dn-seg.o { stroke: #facc15; } .dn-seg.r { stroke: #fda4af; }
+  .dn-seg.g { stroke: #16a34a; } .dn-seg.o { stroke: #facc15; } .dn-seg.r { stroke: #ef4444; }
   .dn-v { text-anchor: middle; font-size: 30px; font-weight: 800; fill: var(--text); }
   .dn-l { text-anchor: middle; font-size: 13px; fill: var(--muted); }
   .fo-legend { flex: 1; min-width: 280px; display: grid; gap: 10px; }
@@ -542,7 +542,7 @@
   .f-sb svg.i { width: 15px; height: 15px; }
   .f-sb:hover:not(.on) { background: #fff; }
   .f-sb.on.g { background: #86efac; color: #14532d; } .f-sb.on.o { background: #fcd34d; color: #713f12; } .f-sb.on.r { background: #fda4af; color: #881337; }
-  .f-row.st-pass { border-left: 4px solid #4ade80; } .f-row.st-fail { border-left: 4px solid #fb7185; }
+  .f-row.st-pass { border-left: 4px solid #16a34a; } .f-row.st-fail { border-left: 4px solid #e11d1d; }
   .f-ctrl .select-wrap input, .f-ctrl .select-wrap select, .f-ctrl .f-clear { height: 48px; min-height: 48px; margin: 0; }
   .f-ctrl .f-clear { padding: 0 16px; }
   .f-table { display: flex; flex-direction: column; gap: 8px; }
@@ -555,15 +555,15 @@
   .f-drive { width: 40px; height: 40px; }
   .f-drive .gdrive { width: 22px; height: 20px; }
   .f-st select.ctrl { padding-left: 16px; min-height: 44px; font-weight: 700; }
-  .f-st select.st-pass { color: #14532d; border-color: #86efac; background: #f0fdf4; }
-  .f-st select.st-fail { color: #881337; border-color: #fda4af; background: #fff1f2; }
+  .f-st select.st-pass { color: #fff; border-color: #16a34a; background: #16a34a; }
+  .f-st select.st-fail { color: #fff; border-color: #e11d1d; background: #e11d1d; } .f-st .chev-i, .f-st svg.chev-i { color: #fff !important; }
   .f-st option { color: var(--text); background: #fff; }
   .fo-kpis { flex: 1; min-width: 300px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
   .fo-kpis .kpi { margin: 0; }
   .f-badge { display: inline-flex; align-items: center; gap: 6px; justify-self: start; padding: 8px 14px; border-radius: 12px; font-weight: 700; font-size: .9rem; border: 1.5px solid; }
   .f-badge svg.i { width: 16px; height: 16px; }
-  .f-badge.st-pass { color: #14532d; border-color: #86efac; background: #f0fdf4; }
-  .f-badge.st-fail { color: #881337; border-color: #fda4af; background: #fff1f2; }
+  .f-badge.st-pass { color: #fff; border-color: #16a34a; background: #16a34a; }
+  .f-badge.st-fail { color: #fff; border-color: #e11d1d; background: #e11d1d; }
   .f-adm { margin-bottom: 12px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 18px; border-radius: 14px; background: #f8fafc; border: 1.5px dashed var(--line-strong); color: var(--text-2); }
   .f-adm > svg.i { width: 20px; height: 20px; color: var(--muted); }
   @media (max-width: 1080px) { .f-table .f-tr { grid-template-columns: 1fr; } .fo-kpis { grid-template-columns: 1fr; } .f-th { display: none; } .f-dcell { justify-content: flex-start; } }
@@ -786,8 +786,6 @@
   .cf-c svg.i { width: 16px; height: 16px; color: var(--primary); flex: none; }
   .cf-c small { color: var(--muted); }
   .cf-c.warn { color: #b45309; }
-  .todo-pop .cb-steps { grid-template-columns: 1fr 1fr; }
-  @media (max-width: 760px) { .todo-pop .cb-steps { grid-template-columns: 1fr; } }
   .me-plan .card-head .me-todo { margin-left: auto; flex: none; }
   .cp-card.done { cursor: not-allowed; background: #f1f5f9; border-style: dashed; opacity: .8; margin-top: 10px; }
   .cp-card.done:hover { border-color: var(--line); box-shadow: var(--shadow-sm); }
@@ -810,8 +808,8 @@
   .fo-kpis .kpi.fk { border: none; }
   .fo-kpis .kpi.fk .ico { background: rgba(255,255,255,.6) !important; }
   .fo-kpis .kpi.fk-all { background: linear-gradient(135deg,#bfdbfe,#e0f2fe); } .fo-kpis .kpi.fk-all .v, .fo-kpis .kpi.fk-all .l { color: #1e3a8a; } .fo-kpis .kpi.fk-all .ico { color: #1d4ed8 !important; }
-  .fo-kpis .kpi.fk-pass { background: linear-gradient(135deg,#86efac,#dcfce7); } .fo-kpis .kpi.fk-pass .v, .fo-kpis .kpi.fk-pass .l { color: #14532d; } .fo-kpis .kpi.fk-pass .ico { color: #15803d !important; }
-  .fo-kpis .kpi.fk-fail { background: linear-gradient(135deg,#fda4af,#ffe4e6); } .fo-kpis .kpi.fk-fail .v, .fo-kpis .kpi.fk-fail .l { color: #881337; } .fo-kpis .kpi.fk-fail .ico { color: #be123c !important; }
+  .fo-kpis .kpi.fk-pass { background: linear-gradient(135deg,#15803d,#16a34a); } .fo-kpis .kpi.fk-pass .v, .fo-kpis .kpi.fk-pass .l { color: #fff; } .fo-kpis .kpi.fk-pass .ico { background: #fff !important; color: #15803d !important; }
+  .fo-kpis .kpi.fk-fail { background: linear-gradient(135deg,#dc2626,#ef4444); } .fo-kpis .kpi.fk-fail .v, .fo-kpis .kpi.fk-fail .l { color: #fff; } .fo-kpis .kpi.fk-fail .ico { background: #fff !important; color: #dc2626 !important; }
   .fo-kpis .kpi.fk:hover { filter: brightness(1.06); transform: translateY(-1px); }
   #page-register.ph-named > .page-head .ph-ico { display: none; }
   #page-register.ph-named #me-h1 { font-size: 1.75rem; color: var(--primary-dark, #1e3a8a); }
@@ -901,10 +899,36 @@
   @media (max-width: 820px) { input, select, textarea { font-size: 16px !important; } } /* กัน iPhone ซูมหน้าเองตอนพิมพ์ */
   /* ผลรายทักษะ + หลอดความคืบหน้ารายคน */
   @media (max-width: 1080px) { .f-ctrl > :first-child, .f-ctrl > .f-clear { grid-column: 1 / -1; } }
-  .f-chip.fsk { font-weight: 600; text-align: left; } .f-chip.fsk.r { color: #9f1239; border-color: #fda4af; background: #fff1f2; } .f-chip.fsk.g { color: #14532d; border-color: #86efac; background: #f0fdf4; }
+  .f-chip.fsk { font-weight: 600; text-align: left; } .f-chip.fsk.r { color: #c81e1e; border-color: #f87171; background: #fee2e2; } .f-chip.fsk.g { color: #166534; border-color: #4ade80; background: #dcfce7; }
   span.f-chip.fsk { cursor: default; } button.f-chip.fsk:hover { box-shadow: var(--shadow-sm); filter: brightness(.97); } .f-chip.fsk svg.i { flex: none; }
   .f-prog { min-width: 0; } .fp-l { display: flex; justify-content: space-between; align-items: baseline; font-size: .8rem; color: var(--muted); margin-bottom: 4px; } .fp-l b { font-size: .9rem; color: var(--text); }
   .fp-t { height: 8px; border-radius: 99px; background: #e2e8f0; overflow: hidden; } .fp-t i { display: block; height: 100%; border-radius: 99px; background: #4ade80; } .f-prog.full .fp-l b { color: #15803d; }
+  /* ป็อปอัพ "สิ่งที่ต้องดำเนินการต่อ" + ภาพเคลื่อนไหว */
+  .pop-m.todo-m { max-width: 1120px; }
+  .td-steps .hw-t { padding: 16px 18px 18px; font-size: .95rem; line-height: 1.6; color: var(--text-2); } .td-steps .hw-t > div > b { display: block; font-size: 1.08rem; }
+  .td-steps .cb-who { margin: 4px 0; padding-left: 22px; } .td-steps .cb-who li { color: var(--text); font-weight: 600; }
+  .td-pic { background: linear-gradient(180deg,#eff6ff,#f8fafc); border-bottom: 1.5px solid var(--line); overflow: hidden; } .td-pic svg { display: block; width: 100%; height: 194px; }
+  .td-pic g, .td-pic rect { transform-box: fill-box; }
+  .td-ok { transform-origin: center; animation: tdOk 6s ease-in-out infinite; }
+  .td-sign { stroke-dasharray: 100; animation: tdSign 6s ease-in-out infinite; }
+  .td-pen { transform-box: view-box !important; animation: tdPen 6s ease-in-out infinite; }
+  .td-bar { transform-origin: left; animation: tdBar 6s ease-in-out infinite; }
+  .td-cert { animation: tdCert 6s ease-in-out infinite; transform-origin: center; }
+  .td-dash { animation: tdDash 1s linear infinite; }
+  .td-f { transform-origin: left; animation: tdF1 6s ease-out infinite; } .td-f.f2 { animation-name: tdF2; } .td-f.f3 { animation-name: tdF3; }
+  .td-btn { transform-origin: center; animation: tdBtn 6s ease-in-out infinite; }
+  @keyframes tdOk { 0%,58% { opacity: 0; transform: scale(.6); } 64% { opacity: 1; transform: scale(1.1); } 68%,95% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } }
+  @keyframes tdSign { 0%,10% { stroke-dashoffset: 100; opacity: 1; } 50%,95% { stroke-dashoffset: 0; opacity: 1; } 99% { stroke-dashoffset: 0; opacity: 0; } 100% { stroke-dashoffset: 100; opacity: 0; } }
+  @keyframes tdPen { 0% { transform: translate(250px,80px); } 10% { transform: translate(156px,136px); } 20% { transform: translate(176px,124px); } 30% { transform: translate(194px,134px); } 40% { transform: translate(212px,122px); } 50% { transform: translate(236px,122px); } 60%,100% { transform: translate(268px,160px); } }
+  @keyframes tdBar { 0%,6% { transform: scaleX(0); } 55%,96% { transform: none; } 100% { transform: scaleX(0); } }
+  @keyframes tdCert { 0%,14% { transform: none; opacity: 1; } 52% { transform: translate(196px,-6px) scale(.55); opacity: 1; } 60%,92% { transform: translate(196px,4px) scale(.3); opacity: 0; } 93% { transform: none; opacity: 0; } 100% { transform: none; opacity: 1; } }
+  @keyframes tdDash { to { stroke-dashoffset: -14; } }
+  @keyframes tdF1 { 0%,6% { transform: scaleX(0); } 18%,96% { transform: none; } 100% { transform: scaleX(0); } }
+  @keyframes tdF2 { 0%,20% { transform: scaleX(0); } 32%,96% { transform: none; } 100% { transform: scaleX(0); } }
+  @keyframes tdF3 { 0%,34% { transform: scaleX(0); } 46%,96% { transform: none; } 100% { transform: scaleX(0); } }
+  @keyframes tdBtn { 0%,49%,57%,100% { transform: none; } 53% { transform: scale(.92); } }
+  @media (max-width: 700px) { .td-pic svg { height: 170px; } }
+  @media (prefers-reduced-motion: reduce) { .td-pic * { animation: none !important; } .td-pen { transform: translate(268px,160px); } }
   /* ===== จอเล็ก: แท็บเล็ต / หน้าต่างที่ย่อ / มือถือ ===== */
   .kpis > *, .sk-list > *, .dash-grid > *, .fo-kpis > * { min-width: 0; }
   @media (max-width: 1080px) { .me-sub { white-space: normal; } }
@@ -1109,10 +1133,10 @@
     <div class="cb-sec">
       <b class="cb-h"><svg class="i"><use href="#i-list"/></svg>ขั้นตอนต่อไป</b>
       <ol class="cb-steps">
-        <li><span>1</span><div><b>รับทราบแผนพัฒนาบุคลากร</b>กลุ่มพัฒนาระบบจะจัดทำแผนพัฒนาบุคลากร และให้ทุกท่านเซ็นรับทราบแผนของตนเอง</div></li>
+        <li><span>1</span><div><b>รับทราบแผนพัฒนาบุคลากร</b>กลุ่มพัฒนาระบบจะจัดทำแผนพัฒนาบุคลากร และให้ทุกท่านลงนามรับทราบแผนของตนเอง</div></li>
         <li><span>2</span><div><b>อบรมตามแผน IDP</b>ดูทักษะและหลักสูตรที่ต้องอบรมได้ที่เมนู "ข้อมูลของฉัน"</div></li>
-        <li><span>3</span><div><b>ส่งใบประกาศ</b>เมื่ออบรมจบ ให้ส่งใบประกาศมายัง<ol class="cb-who"><li>นางจันทรา จันทร์เพ็ง (พิมพ์)</li><li>นางสาวศรัณย์พร จงอยู่สุข (อิคคิว)</li><li>นางสาวมาลีรัตน์ น้ำคำ (แพม)</li></ol>กลุ่มพัฒนาระบบ กอง คบ.</div></li>
-        <li><span>4</span><div><b>ถ้าหลักสูตรไม่มีใบประกาศ</b>โปรดจัดทำแบบฟอร์มบันทึกความรู้แทน (เมนู "แบบฟอร์มบันทึกความรู้")</div></li>
+        <li><span>3</span><div><b>ส่งใบประกาศ</b>เมื่ออบรมจบ โปรดส่งใบประกาศมายัง<ol class="cb-who"><li>นางจันทรา จันทร์เพ็ง (พิมพ์)</li><li>นางสาวศรัณย์พร จงอยู่สุข (อิคคิว)</li><li>นางสาวมาลีรัตน์ น้ำคำ (แพม)</li></ol>กลุ่มพัฒนาระบบ กอง คบ.</div></li>
+        <li><span>4</span><div><b>กรณีหลักสูตรไม่มีใบประกาศ</b>โปรดจัดทำแบบฟอร์มบันทึกความรู้แทน (เมนู "แบบฟอร์มบันทึกความรู้")</div></li>
       </ol>
     </div>
     <div class="btn-row">
@@ -1143,6 +1167,13 @@
   </div>
 </div>
 
+<!-- ภาพเคลื่อนไหวของ "สิ่งที่ต้องดำเนินการต่อ" (ลำดับตรงกับ .cb-steps) -->
+<template id="tpl-todo">
+  <div class="td-pic s1"><svg viewBox="0 0 360 190" aria-hidden="true"><rect x="105" y="12" width="150" height="190" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><rect x="105" y="12" width="150" height="30" rx="10" fill="#2563eb"/><rect x="105" y="30" width="150" height="12" fill="#2563eb"/><text x="180" y="32" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">แผนพัฒนาบุคลากร</text><g fill="#cbd5e1"><rect x="120" y="56" width="120" height="7" rx="3.5"/><rect x="120" y="72" width="96" height="7" rx="3.5"/><rect x="120" y="88" width="110" height="7" rx="3.5"/></g><text x="120" y="142" font-size="12" fill="#475569">ลงชื่อ</text><path d="M150 144h86" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3 3"/><path class="td-sign" pathLength="100" d="M156 136c6-22 14-22 12-4s8 6 12-4 8-10 8 0 8 6 14-6 8-4 8 4 8 2 18-8" fill="none" stroke="#1d4ed8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g class="td-pen"><path d="M0 0l5-15 22-30 10 7-22 30z" fill="#f59e0b" stroke="#92400e" stroke-width="1.5" stroke-linejoin="round"/><path d="M0 0l5-15 10 7z" fill="#fde68a" stroke="#92400e" stroke-width="1.5" stroke-linejoin="round"/></g><g class="td-ok"><rect x="212" y="60" width="132" height="36" rx="18" fill="#059669"/><path d="M227 78l5 5 9-10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="250" y="83" fill="#fff" font-size="14" font-weight="700">รับทราบแล้ว</text></g></svg></div>
+  <div class="td-pic s2"><svg viewBox="0 0 360 190" aria-hidden="true"><rect x="78" y="18" width="204" height="130" rx="12" fill="#0f172a"/><rect x="86" y="26" width="188" height="114" rx="6" fill="#dbeafe"/><path d="M58 150h244l-12 18H70z" fill="#94a3b8"/><path d="M112 58l26-11 26 11-26 11z" fill="#1d4ed8"/><path d="M122 65v13c8 7 24 7 32 0V65" fill="none" stroke="#1d4ed8" stroke-width="4"/><g fill="#93c5fd"><rect x="180" y="48" width="78" height="8" rx="4"/><rect x="180" y="64" width="58" height="8" rx="4"/><rect x="180" y="80" width="68" height="8" rx="4"/></g><path d="M98 110l12 7-12 7z" fill="#1d4ed8"/><rect x="118" y="113" width="140" height="8" rx="4" fill="#fff"/><rect class="td-bar" x="118" y="113" width="140" height="8" rx="4" fill="#22c55e"/><g class="td-ok"><rect x="196" y="62" width="140" height="36" rx="18" fill="#059669"/><path d="M211 80l5 5 9-10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="234" y="85" fill="#fff" font-size="14" font-weight="700">อบรมครบแล้ว</text></g></svg></div>
+  <div class="td-pic s3"><svg viewBox="0 0 360 190" aria-hidden="true"><path d="M118 100h112" stroke="#93c5fd" stroke-width="3" stroke-dasharray="7 7" class="td-dash"/><g><circle cx="272" cy="74" r="17" fill="#2563eb"/><path d="M240 124c0-20 14-30 32-30s32 10 32 30z" fill="#2563eb"/><circle cx="236" cy="86" r="12" fill="#93c5fd"/><path d="M214 124c0-15 9-22 22-22 6 0 10 1 14 4-6 5-9 11-9 18z" fill="#93c5fd"/><circle cx="308" cy="86" r="12" fill="#93c5fd"/><path d="M330 124c0-15-9-22-22-22-6 0-10 1-14 4 6 5 9 11 9 18z" fill="#93c5fd"/></g><text x="272" y="146" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">กลุ่มพัฒนาระบบ</text><g class="td-cert"><rect x="28" y="66" width="96" height="68" rx="7" fill="#fffbeb" stroke="#f59e0b" stroke-width="2.5"/><text x="76" y="86" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">ใบประกาศ</text><rect x="42" y="95" width="68" height="5" rx="2.5" fill="#fcd34d"/><rect x="42" y="106" width="42" height="5" rx="2.5" fill="#fcd34d"/><path d="M96 116l-4 16 8-4 8 4-4-16z" fill="#dc2626"/><circle cx="100" cy="112" r="9" fill="#ef4444"/></g><g class="td-ok"><rect x="218" y="20" width="108" height="36" rx="18" fill="#059669"/><path d="M233 38l5 5 9-10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="256" y="43" fill="#fff" font-size="14" font-weight="700">ส่งแล้ว</text></g></svg></div>
+  <div class="td-pic s4"><svg viewBox="0 0 360 190" aria-hidden="true"><g><rect x="24" y="60" width="92" height="66" rx="7" fill="#f8fafc" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4"/><text x="70" y="98" text-anchor="middle" font-size="12" font-weight="700" fill="#64748b">ใบประกาศ</text><circle cx="116" cy="60" r="14" fill="#ef4444"/><path d="M111 55l10 10M121 55l-10 10" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g><path d="M130 94h24m-8-8l8 8-8 8" fill="none" stroke="#64748b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="170" y="10" width="164" height="170" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><text x="252" y="32" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">แบบฟอร์มบันทึกความรู้</text><g fill="#fff" stroke="#cbd5e1" stroke-width="1.5"><rect x="184" y="44" width="136" height="24" rx="6"/><rect x="184" y="76" width="136" height="24" rx="6"/><rect x="184" y="108" width="136" height="24" rx="6"/></g><g fill="#60a5fa"><rect class="td-f f1" x="193" y="52" width="86" height="8" rx="4"/><rect class="td-f f2" x="193" y="84" width="112" height="8" rx="4"/><rect class="td-f f3" x="193" y="116" width="98" height="8" rx="4"/></g><g class="td-btn"><rect x="184" y="142" width="136" height="28" rx="8" fill="#2563eb"/><text x="252" y="161" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">บันทึกและสร้าง PDF</text></g><g class="td-ok"><rect x="190" y="72" width="124" height="36" rx="18" fill="#059669"/><path d="M205 90l5 5 9-10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="228" y="95" fill="#fff" font-size="14" font-weight="700">บันทึกแล้ว</text></g></svg></div>
+</template>
 <template id="tpl-how">
   <p class="hw-rule"><b>ข้าราชการทุกคนต้องกำหนดทักษะที่จะพัฒนาอย่างน้อย 3 ทักษะ</b><span>ประกอบด้วย ทักษะดิจิทัล 1 ทักษะ และทักษะที่ต้องการพัฒนาอย่างน้อย 2 ทักษะ</span></p>
   <ol class="hw-grid">
@@ -1759,10 +1790,14 @@
       list.appendChild(row);
     });
     card.appendChild(list); box.appendChild(card);
-    var sb = el('button', 'btn sm me-todo'); sb.type = 'button'; sb.appendChild(icon('i-list')); txt(sb, 'สิ่งที่ต้องดำเนินการต่อ');
+    var sb = el('button', 'btn sm danger me-todo'); sb.type = 'button'; sb.appendChild(icon('i-list')); txt(sb, 'สิ่งที่ต้องดำเนินการต่อ');
     sb.addEventListener('click', function () {
-      var wrap = el('div', 'me-steps todo-pop'); wrap.appendChild($('celebrate').querySelector('.cb-steps').cloneNode(true));
-      openPop({ icon: 'i-list', title: 'สิ่งที่ต้องดำเนินการต่อ', sub: 'หลังบันทึกแผน IDP แล้ว', body: wrap, cls: 'wide' });
+      var wrap = el('ol', 'hw-grid td-steps'), pics = $('tpl-todo').content.children;
+      Array.prototype.forEach.call($('celebrate').querySelectorAll('.cb-steps > li'), function (src, i) {
+        var li = el('li'); if (pics[i]) li.appendChild(pics[i].cloneNode(true));
+        var t = el('div', 'hw-t'); t.appendChild(el('span', 'hl-n', String(i + 1))); t.appendChild(src.querySelector('div').cloneNode(true)); li.appendChild(t); wrap.appendChild(li);
+      });
+      openPop({ icon: 'i-list', title: 'สิ่งที่ต้องดำเนินการต่อ', sub: 'ขั้นตอนหลังบันทึกแผน IDP', body: wrap, tone: 'alert', cls: 'todo-m' });
     });
     h.appendChild(sb);
   }

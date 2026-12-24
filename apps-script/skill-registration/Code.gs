@@ -390,9 +390,10 @@ const RECOMMEND = [
 ];
 function markBest_(list) {
   const own = byLevel_(list.filter(isOcsc_)), keys = RECOMMEND.map(courseKey_);
-  const best = own.length < 2 ? own[0] : own.filter(function (c) { return keys.indexOf(courseKey_(c.name)) >= 0; })[0] || own[0];
+  const best = list.filter(function (c) { return c.fda; })[0] || (own.length < 2 ? own[0] : own.filter(function (c) { return keys.indexOf(courseKey_(c.name)) >= 0; })[0] || own[0]);
   return byLevel_(list.map(function (c) { return Object.assign({}, c, { best: c === best }); }));
 }
+function isFda_(c) { return /อย\.|คณะกรรมการอาหารและยา/.test(String((c && c.provider) || '')); }
 function recRank_(c) { return c.best ? 0 : isOcsc_(c) ? 1 : 2; }
 function byLevel_(list) {
   return list.map(function (c, i) { return { c: c, i: i }; })
@@ -591,7 +592,7 @@ function skillGroups_() {
 function skillCourses_() {
   const out = {}, byKey = {}, courses = getCourses();
   courses.forEach(function (s) { s.categories.forEach(function (c) { byKey[s.tab + '|' + c.name] = c.courses; }); });
-  const pick = function (c) { return { name: c.name, link: c.link || '', provider: c.provider || '', duration: c.duration || '', cert: c.cert || '', level: c.level || '', best: !!c.best }; };
+  const pick = function (c) { return { name: c.name, link: c.link || '', provider: c.provider || '', duration: c.duration || '', cert: c.cert || '', level: c.level || '', best: !!c.best, fda: !!c.fda }; };
   const mand = courses.filter(function (s) { return s.mandatory; })[0];
   out[skillLabel_(CONFIG.MANDATORY_TAB)] = mand ? [].concat.apply([], mand.categories.map(function (c) { return c.courses.map(function (x) { const o = pick(x); o.cat = c.name; return o; }); })) : [];
   skillGroupDefs_().forEach(function (g) {
@@ -664,14 +665,15 @@ function getTrained_(staff) {
     const v = sh.getDataRange().getDisplayValues(), h = v[0].map(function (x) { return String(x).trim(); });
     const ci = function (re, d) { const i = h.findIndex(function (x) { return re.test(x); }); return i >= 0 ? i : d; };
     const cN = ci(/ชื่อ/, 1), cC = ci(/หลักสูตร/, 5), cA = ci(/หน่วยงาน|ผู้จัด/, 7);
-    const sys = {};
+    const sys = {}, fda = {}; // sys = หลักสูตร ก.พ. · fda = หลักสูตรดิจิทัลที่ อย. จัดในปีนี้
     const all = skillCourses_();
-    Object.keys(all).forEach(function (k) { (all[k] || []).forEach(function (c) { if (isOcsc_(c)) sys[courseKey_(c.name)] = c.name; }); });
+    Object.keys(all).forEach(function (k) { (all[k] || []).forEach(function (c) { if (isOcsc_(c)) sys[courseKey_(c.name)] = c.name; else if (c.fda) fda[courseKey_(c.name)] = c.name; }); });
     const byName = {};
     staff.forEach(function (p) { byName[normName_(p.name)] = p.name; });
     v.slice(1).forEach(function (r) {
-      if (!/สำนักงาน\s*ก\.พ\.(?!ร)/.test(String(r[cA] || ''))) return;
-      const who = byName[normName_(r[cN])], cn = sys[courseKey_(r[cC])];
+      const by = { provider: r[cA] }, src = isOcsc_(by) ? sys : isFda_(by) ? fda : null;
+      if (!src) return;
+      const who = byName[normName_(r[cN])], cn = src[courseKey_(r[cC])];
       if (!who || !cn) return;
       (out[who] = out[who] || []); if (out[who].indexOf(cn) < 0) out[who].push(cn);
     });
@@ -764,7 +766,7 @@ function getCourses() {
     if (total) out.push({ tab: tab, label: label, mandatory: !!mandatory, total: total, categories: categories });
   }
   const mand = byTab[CONFIG.MANDATORY_TAB];
-  if (mand) pack(mand.tab, skillLabel_(mand.tab), true, mand.categories.map(function (c) { return { name: c.name, courses: markBest_(c.courses) }; }));
+  if (mand) pack(mand.tab, skillLabel_(mand.tab), true, withFdaDigital_(mand.categories).map(function (c) { return { name: c.name, courses: markBest_(c.courses) }; }));
   const groups = [], used = {};
   skillGroupDefs_().forEach(function (g) {
     const cats = [];
@@ -795,6 +797,27 @@ function getCourses() {
   groups.forEach(function (x) { pack(x.g.tab, x.g.label, false, x.cats); });
   const other = byTab[CONFIG.OTHER_TAB];
   if (other || orphans.length) pack(CONFIG.OTHER_TAB, skillLabel_(CONFIG.OTHER_TAB), false, (other ? other.categories : []).concat(orphans));
+  return out;
+}
+
+/* หลักสูตรทักษะดิจิทัลที่ อย. จัดอบรมในปีงบประมาณนี้ (แนะนำเป็นอันดับแรกของแต่ละด้าน)
+ * cat = หมวดหมู่ในแท็บ "เทคโนโลยี" · เมื่อได้ลิงก์หรือระยะเวลาแล้ว ให้ใส่ใน link / duration */
+const FDA_PROVIDER = 'สำนักงานคณะกรรมการอาหารและยา (อย.)';
+const FDA_CERT = 'บันทึกประวัติลง DPIS';
+const FDA_ABOUT = 'หลักสูตรที่ อย. จัดอบรมในปีงบประมาณ พ.ศ. ' + CONFIG.FISCAL_YEAR + '\nบันทึกประวัติลง DPIS ไม่ต้องทำแบบฟอร์ม\nกลุ่มพัฒนาระบบจะรวบรวมรายชื่อผู้ผ่านการอบรมจากศูนย์ข้อมูลและสารสนเทศ';
+const FDA_DIGITAL = [
+  { cat: 'AI', name: 'GenAI', link: '', duration: '' },
+  { cat: 'Cyber Security', name: 'Cyber Security Awareness (e-Learning)', link: '', duration: '' },
+  { cat: 'PDPA', name: 'Data Governance', link: '', duration: '' },
+];
+function withFdaDigital_(categories) {
+  const out = categories.map(function (c) { return { name: c.name, courses: c.courses.slice() }; });
+  FDA_DIGITAL.forEach(function (x) {
+    let cat = out.filter(function (c) { return c.name === x.cat; })[0];
+    if (!cat) { cat = { name: x.cat, courses: [] }; out.push(cat); }
+    if (cat.courses.some(function (c) { return isFda_(c) && courseKey_(c.name) === courseKey_(x.name); })) return;
+    cat.courses.unshift({ name: x.name, level: '', provider: FDA_PROVIDER, duration: x.duration, cert: FDA_CERT, end: '', access: '', rec: true, link: x.link, about: FDA_ABOUT, fda: true });
+  });
   return out;
 }
 
@@ -1096,7 +1119,7 @@ function syncFollow_() {
       }
       push([p.name, p.position, p.group], cells, o ? o[FOLLOW_COL.time - 1] : '', CONFIG.FISCAL_YEAR);
       const pct = followPct_(skills);
-      people.push({ name: p.name, position: p.position, group: p.group, registered: !!r, need: !!(r && r.need), percent: pct, status: pct === 100 ? 'pass' : 'fail', pass: pct === 100,
+      people.push({ name: p.name, position: p.position, role: p.role, group: p.group, registered: !!r, need: !!(r && r.need), percent: pct, status: pct === 100 ? 'pass' : 'fail', pass: pct === 100,
         drive: driveFor_(drive, p.name), skills: skills });
     });
     // คนที่ไม่อยู่ในรายชื่อแล้ว เก็บไว้ท้ายตาราง
@@ -1144,7 +1167,7 @@ function getFollowup(pin) {
   if (!admin) {
     // ผู้ใช้ทั่วไป: ดูกราฟและรายชื่อได้ (อ่านอย่างเดียว) รวมลิงก์ไดรฟ์รายบุคคล · ไม่ส่งลิงก์ชีท
     return { admin: false, statusLabels: STATUS, fiscalYear: CONFIG.FISCAL_YEAR,
-      people: people.map(function (p) { return { name: p.name, position: p.position, group: p.group, registered: p.registered, need: p.need, percent: p.percent, status: p.status, pass: p.pass, drive: p.drive, skills: p.skills }; }),
+      people: people.map(function (p) { return { name: p.name, position: p.position, role: p.role, group: p.group, registered: p.registered, need: p.need, percent: p.percent, status: p.status, pass: p.pass, drive: p.drive, skills: p.skills }; }),
       updated: Utilities.formatDate(new Date(), 'Asia/Bangkok', 'd/M/yyyy HH:mm') };
   }
   return { admin: true, people: people, statusLabels: STATUS, fiscalYear: CONFIG.FISCAL_YEAR, driveSheetUrl: 'https://docs.google.com/spreadsheets/d/' + CONFIG.DRIVE_SHEET_ID + '/edit#gid=' + CONFIG.DRIVE_SHEET_GID,

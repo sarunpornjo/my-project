@@ -272,6 +272,7 @@
   @media (max-width: 820px) { .card .dash-controls > .ctrl-group { flex: 1 1 100%; max-width: none; } .card .dash-controls select { width: 100%; max-width: none; } .ab-btn.none { display: none; } } .ab-btn:hover { text-decoration: underline; }
   .btn.off { background: #e2e8f0; color: #64748b; box-shadow: none; cursor: not-allowed; pointer-events: none; }
   .course.done { background: #f1f5f9; border-color: #cbd5e1; box-shadow: none; cursor: not-allowed; } .course.done:hover { transform: none; border-color: #cbd5e1; box-shadow: none; } .course.done .t, .course.done .meta, .course.done .meta svg.i, .course.done .ab-btn { color: #94a3b8; } .course.done .pill { background: #e2e8f0; color: #64748b; border-color: #cbd5e1; } .course.done .ab-btn { pointer-events: none; } .course.done .rec-popup, .course.done .rec-popup::after { background: #64748b; box-shadow: none; }
+  @media (min-width: 1000px) and (max-height: 700px) { .cp .cp-grid { margin-bottom: -20px; } .cp .cp-grid .cp-card { row-gap: 4px; } .card.stp-p { padding-bottom: 6px !important; } }
   .ab-b p { margin: 0; white-space: pre-line; line-height: 1.75; } .pop-m.ab-m { max-width: 640px; } .ab-m #pop-foot .btn { width: auto; } .pill.ok { background: #dcfce7; color: #166534; }
   .course:hover { border-color: var(--line-strong); box-shadow: var(--shadow); }
   .course.civil-rec { border-color: #fbbf24; background: linear-gradient(180deg,#fffdf5 0%,#fff 36%); box-shadow: 0 6px 22px -10px rgba(217,119,6,.25); }
@@ -371,13 +372,14 @@
   table.ans-table tr:last-child td { border-bottom: 0; }
   @media (min-width: 821px) { /* ทุกกลุ่มใช้ความกว้างคอลัมน์ชุดเดียวกัน */
     table.ans-table { table-layout: fixed; min-width: 860px; } table.ans-table td { vertical-align: middle; }
-    .ans-table th:nth-child(1) { width: 50px; } .ans-table th:nth-child(2) { width: 25%; } .ans-table th:nth-child(3) { width: 128px; } .ans-table th:nth-child(5) { width: 118px; } .ans-table th:nth-child(6) { width: 142px; }
+    .ans-table th:nth-child(1) { width: 50px; } .ans-table th:nth-child(2) { width: 25%; } .ans-table th:nth-child(3) { width: 128px; } .ans-table th:nth-child(5) { width: 124px; } .ans-table th:nth-child(6) { width: 146px; }
   }
   table.ans-table tbody tr:hover { background: #f8fbff; }
   .td-num { width: 48px; color: var(--muted); font-weight: 600; text-align: center; }
   .td-name b { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 1.05rem; color: #0f172a; }
   .td-name small { display: block; font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
-  .td-time { font-size: .8rem; color: var(--muted); white-space: nowrap; }
+  .td-time { font-size: .8rem; color: var(--muted); } .td-time span { display: inline-block; white-space: nowrap; margin-right: 5px; }
+  @media (min-width: 1500px) { .ans-table th:nth-child(5) { width: 200px; } }
   .status { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; font-weight: 600; font-size: 0.8rem; padding: 4px 11px; border-radius: 99px; white-space: nowrap; }
   .status.ok { background: var(--green-soft); color: var(--green); border: 1px solid var(--green-border); }
   .status.no { background: var(--rose-soft); color: var(--rose); border: 1px solid var(--rose-border); }
@@ -562,7 +564,7 @@
   @media (max-width: 1080px) { .f-table .f-tr { grid-template-columns: 1fr; } .fo-kpis { grid-template-columns: 1fr; } .f-th { display: none; } .f-dcell { justify-content: flex-start; } }
   .f-ctrl { display: grid; grid-template-columns: 2fr 1.3fr 1.3fr 1.3fr auto; gap: 10px; align-items: center; margin-bottom: 8px; }
   .f-count { margin: 6px 0 10px; }
-  .f-list { display: flex; flex-direction: column; gap: 8px; }
+  .f-list { display: flex; flex-direction: column; gap: 8px; } .f-list .group-sec-head { margin: 14px 0 2px; } .f-list .group-sec-head:first-child { margin-top: 10px; } .f-list .f-who { position: relative; padding-left: 26px; } .f-who > b > .f-no { position: absolute; left: 0; top: 3px; font-size: .86rem; font-weight: 600; color: var(--muted); }
   .f-row { display: grid; grid-template-columns: minmax(200px, 1fr) 2.4fr auto; gap: 14px; align-items: center; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; }
   #page-register.on-pick [data-admin] { display: none; }
   .nm-btn { padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: #93c5fd; text-underline-offset: 3px; } .nm-btn:hover { color: var(--primary); }
@@ -2181,7 +2183,7 @@
       if (isDone) { var dp = el('span', 'cp-done'); dp.appendChild(icon('i-lock')); txt(dp, 'อบรมแล้ว · เลือกซ้ำไม่ได้'); r.appendChild(dp); }
       if (rec) { var rp = el('span', 'cp-rec'); rp.appendChild(icon('i-star')); txt(rp, recText(c)); r.appendChild(rp); }
       r.appendChild(el('b', 'cp-name', c.name));
-      if (c.provider) { var pv = el('span', 'cp-prov'); pv.appendChild(icon('i-building')); pv.appendChild(el('span', null, c.provider)); r.appendChild(pv); }
+      if (c.provider) { var pv = el('span', 'cp-prov'); pv.appendChild(icon('i-building')); pv.appendChild(el('span', null, c.provider.replace('สำนักงานคณะกรรมการอาหารและยา (อย.)', 'อย.'))); r.appendChild(pv); }
       var pills = el('div', 'pills');
       function p(cls, ic, t) { var s = el('span', 'pill ' + cls); s.appendChild(icon(ic)); txt(s, t); pills.appendChild(s); }
       if (c.duration && c.duration !== '-') p('dur', 'i-clock', c.duration);
@@ -3211,7 +3213,7 @@
         tdName.appendChild(el('small', null, posLine(p))); tr.appendChild(tdName);
         var tdSt = el('td', 'td-st'), st = el('span', 'status ' + (p.done ? 'ok' : 'no')); st.appendChild(icon(p.done ? 'i-check' : 'i-x')); txt(st, p.done ? 'ตอบแล้ว' : 'ยังไม่ตอบ'); tdSt.appendChild(st); tr.appendChild(tdSt);
         var tdSk = el('td', 'td-sk'); tdSk.appendChild(renderSkillTags(p.skills, p.done, p.need)); tr.appendChild(tdSk);
-        tr.appendChild(el('td', 'td-time', p.time || '—'));
+        var tdT = el('td', 'td-time'); String(p.time || '—').split(' ').forEach(function (x) { tdT.appendChild(el('span', null, x)); txt(tdT, ' '); }); tr.appendChild(tdT);
         var tdA = el('td', 'td-act'), eb = smallBtn('i-pencil', p.done ? 'แก้ไขทักษะ' : 'เลือกทักษะ', 'pick-btn'); eb.title = (p.done ? 'แก้ไข' : 'เลือก') + 'ทักษะแทน ' + p.name; eb.addEventListener('click', function () { viewPerson(p.name); openEditor(); }); tdA.appendChild(eb);
         if (p.done) { var rb = smallBtn('i-refresh', 'ล้างผล', 'reset-btn'); rb.title = 'ล้างผลการเลือกของ ' + p.name + ' เพื่อให้เลือกใหม่'; rb.addEventListener('click', function () { askReset(p); }); tdA.appendChild(rb); }
         tr.appendChild(tdA); tbody.appendChild(tr);
@@ -3288,7 +3290,7 @@
     if (!state.init) { clearTimeout(renderFollow._t); renderFollow._t = setTimeout(renderFollow, 150); return; }
     var d = state.follow, body = $('follow-body'), keepY = window.scrollY, admin = !!d.admin; clear(body);
     $('follow-updated').textContent = 'ปีงบประมาณ พ.ศ. ' + (d.fiscalYear || '2570') + ' · อัปเดตล่าสุด ' + d.updated + (admin ? ' · โหมดผู้ดูแลระบบ' : '');
-    var people = d.people, all, N = people.length, order = [], gm, sm, so, most, top = el('div'), rows = {};
+    var people = d.people, all, N = people.length, order = [], gm, sm, so, most, top = el('div'), rows = {}, gRatio = {};
     var base = [state.init.mandatory.label, state.init.locked.label];
     body.appendChild(top);
     function pct(n) { return N ? Math.round(n / N * 100) : 0; }
@@ -3361,7 +3363,7 @@
     /** อัปเดตเฉพาะแถวของคนนั้นและตัวเลขด้านบน: ไม่วาดรายชื่อใหม่ ตำแหน่งหน้าจอและตัวกรองคงเดิม */
     state.fPaint = function (p) {
       var y = window.scrollY, old = rows[p.name], act = old && old.contains(document.activeElement) ? Array.prototype.indexOf.call(old.querySelectorAll('button,select,a'), document.activeElement) : -1;
-      drawTop();
+      drawTop(); drawRatio();
       if (old && old.isConnected) { var nw = rowOf(p); old.replaceWith(nw); if (act >= 0) { var f = nw.querySelectorAll('button,select,a')[act]; if (f) f.focus({ preventScroll: true }); } }
       window.scrollTo({ top: y, behavior: 'instant' });
     };
@@ -3383,11 +3385,21 @@
       clear(listBox); rows = {}; var list = people.filter(match);
       cnt.textContent = 'แสดง ' + list.length + ' จาก ' + N + ' คน';
       if (!list.length) { var e = el('div', 'empty'); e.appendChild(icon('i-info')); e.appendChild(el('span', null, 'ไม่พบข้อมูลตามเงื่อนไขที่เลือก')); listBox.appendChild(e); return; }
-      list.forEach(function (p) { listBox.appendChild(rowOf(p)); });
+      // แยกตามกลุ่ม ลำดับเดียวกับหน้าติดตามการเลือกทักษะ (ลำดับจาก Code.gs: getEligibleStaff_)
+      gRatio = {};
+      order.forEach(function (g) {
+        var ps = list.filter(function (p) { return p.group === g; }); if (!ps.length) return;
+        var sh = el('div', 'group-sec-head'); sh.appendChild(icon('i-building')); sh.appendChild(el('h3', null, g)); sh.appendChild(gRatio[g] = el('span')); listBox.appendChild(sh);
+        ps.forEach(function (p, i) { p.no = i + 1; listBox.appendChild(rowOf(p)); });
+      });
+      drawRatio();
+    }
+    function drawRatio() {
+      Object.keys(gRatio).forEach(function (g) { var n = gm[g].pass, t = n + gm[g].fail; gRatio[g].className = 'ratio ' + (n === t ? 'full' : 'part'); gRatio[g].textContent = 'ผ่านแล้ว ' + n + '/' + t + ' คน'; });
     }
     function rowOf(p) {
         var r = rows[p.name] = el('div', 'f-tr f-row st-' + p.status);
-        var who = el('div', 'f-who'), wn = el('b'); wn.appendChild(nameNode(p.name)); var lb = leadBadge(p); if (lb) wn.appendChild(lb); who.appendChild(wn); who.appendChild(el('span', null, posLine(p))); who.appendChild(el('span', null, p.group)); r.appendChild(who);
+        var who = el('div', 'f-who'), wn = el('b'); wn.appendChild(el('span', 'f-no', String(p.no))); wn.appendChild(nameNode(p.name)); var lb = leadBadge(p); if (lb) wn.appendChild(lb); who.appendChild(wn); who.appendChild(el('span', null, posLine(p))); r.appendChild(who);
         var chips = el('div', 'f-chips');
         p.skills.forEach(function (x) {
           var nm = x.skill.indexOf(otherPrefix()) === 0 ? x.skill : splitEn(x.skill)[0], c = el(admin ? 'button' : 'span', 'f-chip fsk ' + (x.pass ? 'g' : 'r'));

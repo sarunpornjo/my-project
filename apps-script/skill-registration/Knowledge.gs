@@ -72,7 +72,10 @@ var FIELDS = [
   {key: 'ชื่อวิทยากร/ผู้เขียน', type: 'text', section: 2, icon: 'Teacher/Default/3D/teacher_3d_default.png', hint: 'ชื่อวิทยากร หรือผู้เขียนเอกสาร/บทความ', ph: 'เช่น ดร.สมหญิง เก่งมาก'},
   {key: 'แหล่งที่ศึกษาข้อมูล/เอกสารที่ใช้ศึกษา', type: 'textarea', section: 2, icon: 'Books/3D/books_3d.png', hint: 'หน่วยงานผู้จัด เว็บไซต์ หรือชื่อเอกสาร', ph: 'เช่น สำนักงาน ก.พ. / https://...'},
   {key: 'สิ่งที่ได้เรียนรู้', type: 'textarea', section: 3, icon: 'Light bulb/3D/light_bulb_3d.png', hint: 'สรุปเนื้อหาสำคัญเป็นข้อ ๆ ได้', ph: '1. ...\n2. ...\n3. ...'},
-  {key: 'การนำความรู้ไปใช้ประโยชน์/ประโยชน์ที่ได้รับ', type: 'textarea', section: 3, icon: 'Rocket/3D/rocket_3d.png', hint: 'จะนำไปใช้กับงานของตนเองหรือหน่วยงานอย่างไร', ph: 'เช่น นำไปปรับขั้นตอนการ...'}
+  {key: 'การนำความรู้ไปใช้ประโยชน์/ประโยชน์ที่ได้รับ', type: 'textarea', section: 3, icon: 'Rocket/3D/rocket_3d.png', hint: 'จะนำไปใช้กับงานของตนเองหรือหน่วยงานอย่างไร', ph: 'เช่น นำไปปรับขั้นตอนการ...'},
+  // พิมพ์ในช่องลงนามท้าย PDF (คำว่า "ตำแหน่ง" ไม่แสดงในเอกสาร)
+  {key: 'ชื่อผู้กำกับดูแล', type: 'text', half: true, section: 4, hint: 'ชื่อ - นามสกุล พิมพ์ในวงเล็บใต้ช่องลงนาม', ph: 'เช่น ชื่อหัวหน้ากลุ่มหรือหัวหน้าภาค'},
+  {key: 'ตำแหน่งผู้กำกับดูแล', type: 'text', half: true, section: 4, hint: 'พิมพ์ใต้ชื่อผู้กำกับดูแล', ph: 'เช่น เภสัชกรชำนาญการพิเศษ'}
 ];
 
 /* ===================== ทะเบียนรายชื่อ ===================== */
@@ -149,6 +152,7 @@ function createPdf(data) {
       body.replaceText('\\{\\{' + escapeRegex(f.key) + '\\}\\}', v);
     });
     body.replaceText('\\{\\{วันที่\\}\\}', thaiDate(Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd')));
+    fillSign_(body, data);
     trimTrailing_(body);
     doc.saveAndClose();
     var blob = copy.getAs(MimeType.PDF);
@@ -161,18 +165,42 @@ function createPdf(data) {
   }
 }
 
+/** ชื่อตำแหน่งเต็มของผู้อบรม เช่น เภสัชกร + ชำนาญการ → เภสัชกรชำนาญการ */
+function fullPos_(pos, level) {
+  pos = String(pos || '').trim(); level = String(level || '').trim();
+  return /^(ชำนาญการพิเศษ|ชำนาญการ|ปฏิบัติการ|อาวุโส|ชำนาญงาน|ปฏิบัติงาน)$/.test(level) && pos.indexOf(level) < 0 ? pos + level : pos;
+}
+/** ช่องลงนามท้ายเอกสาร: เส้นลงนาม → (ชื่อ) → ตำแหน่ง → ผู้อบรม/ผู้กำกับดูแล → วันที่ */
+function fillSign_(body, data) {
+  var tables = body.getTables(), tb = tables[tables.length - 1];
+  if (!tb || tb.getText().indexOf('ผู้กำกับดูแล') < 0) throw new Error('ไม่พบช่องลงนามในเทมเพลตบันทึกความรู้');
+  var DATE = ' ......./......./.......';
+  signCell_(tb.getCell(0, 0), data['ชื่อ-นามสกุล'], fullPos_(data['ตำแหน่ง'], data['ระดับ']), 'ผู้อบรม', 'วันที่อบรม' + DATE);
+  signCell_(tb.getCell(0, 1), data['ชื่อผู้กำกับดูแล'], data['ตำแหน่งผู้กำกับดูแล'], 'ผู้กำกับดูแล', 'วันที่ประเมิน' + DATE);
+}
+function signCell_(cell, name, pos, who, date) {
+  var lines = ['..............................................', '(' + String(name).trim() + ')', String(pos).trim().replace(/^ตำแหน่ง\s*/, '') || '-', who, date];
+  while (cell.getNumChildren() < lines.length) cell.appendParagraph(' ');
+  lines.forEach(function (t, i) {
+    var p = cell.getChild(i).asParagraph();
+    p.setText(t);
+    p.setAlignment(DocumentApp.HorizontalAlignment.CENTER).setSpacingBefore(i ? 0 : 26).setSpacingAfter(0);
+    p.editAsText().setFontFamily('Sarabun').setFontSize(16).setBold(t === who);
+  });
+}
+
 // บันทึก 1 แถวต่อการกดส่ง 1 ครั้ง (ลงชีตก่อนสร้าง PDF ข้อมูลจึงไม่หายแม้สร้าง PDF ไม่สำเร็จ)
 function saveToSheet(data) {
   var lock = LockService.getScriptLock();
   lock.waitLock(20000); // กันสองคนส่งพร้อมกันแล้วเขียนทับแถวเดียวกัน
   try {
     var sh = getSheet_();
-    var row = [new Date()].concat(FIELDS.map(function (f) {
+    var row = { 'วันเวลาที่ส่ง': new Date() };
+    FIELDS.forEach(function (f) {
       var v = String(data[f.key] || '').trim();
-      if (f.type === 'date' && v) return new Date(v + 'T00:00:00');
-      return /^[=+\-@]/.test(v) ? "'" + v : v; // กันข้อความถูกตีความเป็นสูตร
-    }));
-    sh.appendRow(row);
+      row[f.key] = f.type === 'date' && v ? new Date(v + 'T00:00:00') : /^[=+\-@]/.test(v) ? "'" + v : v; // กันข้อความถูกตีความเป็นสูตร
+    });
+    appendByHeader_(sh, row); // อยู่ใน Code.gs: จับคู่ตามหัวคอลัมน์ และเพิ่มคอลัมน์ใหม่ (ผู้กำกับดูแล) ให้ชีทเดิมอัตโนมัติ
   } finally {
     lock.releaseLock();
   }

@@ -28,6 +28,7 @@ const CONFIG = {
   EXCLUDE_POSITION_PREFIX: ['ผู้อำนวยการ'],
   ROLE_KEYWORDS: ['หัวหน้า', 'เขต', 'ผู้ช่วยผู้อำนวยการ'],
   ADMIN_PIN: '', // ใส่รหัสผู้ดูแลเฉพาะในสำเนาที่ติดตั้ง (อย่าเก็บรหัสจริงใน GitHub)
+  ORDER_BEFORE: [['สรัลพร บุญธารา', 'จันทรา จันทร์เพ็ง']], // [คนที่ขึ้นก่อน, คนที่ตามหลัง]
   NO_GROUP_LABEL: 'ผู้บริหาร / ไม่สังกัดกลุ่ม',
   APP_NAME: 'ระบบ IDP กอง คบ.',
   FISCAL_YEAR: '2570', // ปีงบประมาณที่บันทึกข้อมูล (แสดงในระบบและบันทึกลงชีท)
@@ -328,6 +329,11 @@ function getEligibleStaff_() {
     for (let i = 0; i < a._k.length; i++) if (a._k[i] !== b._k[i]) return a._k[i] - b._k[i];
     return a.name.localeCompare(b.name, 'th');
   });
+  // คู่ลำดับที่กำหนดเอง: คนแรกขึ้นก่อนคนที่สองเสมอ (อยู่กลุ่มเดียวกัน)
+  CONFIG.ORDER_BEFORE.forEach(function (x) {
+    const at = function (n) { return out.findIndex(function (p) { return p.name === n; }); }, a = at(x[0]), b = at(x[1]);
+    if (a > b && b >= 0 && out[a].group === out[b].group) out.splice(b, 0, out.splice(a, 1)[0]);
+  });
   out.forEach(function (p, i) { p.rank = i + 1; delete p._k; });
   return out;
 }
@@ -360,8 +366,34 @@ function courseLevelRank_(lv) {
   return 3;
 }
 function isOcsc_(c) { return /สำนักงาน\s*ก\.พ\.(?!ร)/.test(String((c && c.provider) || '')); }
-/** หลักสูตรแนะนำ (0) = ผู้จัดคือสำนักงาน ก.พ. และระดับ Beginner เท่านั้น · อื่นๆ = 1 */
-function recRank_(c) { return isOcsc_(c) && courseLevelRank_(c.level) === 0 ? 0 : 1; }
+/**
+ * หลักสูตรแนะนำ: ทักษะละ 1 หลักสูตร เฉพาะของสำนักงาน ก.พ.
+ * มีของ ก.พ. หลักสูตรเดียว → แนะนำหลักสูตรนั้น · มีหลายหลักสูตร → ใช้ตามรายการ RECOMMEND · ไม่มีของ ก.พ. → ไม่ขึ้นแนะนำ
+ */
+const RECOMMEND = [
+  'ปัญญาประดิษฐ์กับการทำงาน (Working with AI)',
+  'ความมั่นคงปลอดภัยบนอินเทอร์เน็ตและการปฏิบัติตนสำหรับข้าราชการยุคดิจิทัล',
+  'การใช้ Microsoft Excel เพื่อการบริหารข้อมูล',
+  'การคิดเชิงวิพากษ์และการจัดการปัญหา',
+  'การสื่อสารในภาวะวิกฤติ (Crisis Communication)',
+  'การสร้างทีมงานที่มีประสิทธิภาพ',
+  'นโยบายสาธารณะ',
+  'การวางแผนปฏิบัติงานโครงการและการดำเนินการตามแผน',
+  'การตัดสินใจและพัฒนาภาวะผู้นำในตนเอง (Decision Making and Self Leadership)',
+  'การบริหารจัดการในภาวะวิกฤต และการบริหารความขัดแย้งสำหรับนักบริหารรุ่นใหม่ (Crisis & Conflict Management for New Leaders)',
+  'การสอนงาน (Coaching)',
+  'การจัดทำแผนพัฒนารายบุคคล',
+  'ความรู้พื้นฐานการบริหารทรัพยากรบุคคล',
+  'การบัญชีและการจัดการทางการเงิน',
+  'ความรู้เกี่ยวกับการจัดซื้อจัดจ้างและการบริหารพัสดุภาครัฐ (Knowledge of Public Procurement and Supplies Administration)',
+  'การเขียนหนังสือราชการ : เสริมทักษะการเขียนหนังสือราชการ',
+];
+function markBest_(list) {
+  const own = byLevel_(list.filter(isOcsc_)), keys = RECOMMEND.map(courseKey_);
+  const best = own.length < 2 ? own[0] : own.filter(function (c) { return keys.indexOf(courseKey_(c.name)) >= 0; })[0] || own[0];
+  return byLevel_(list.map(function (c) { return Object.assign({}, c, { best: c === best }); }));
+}
+function recRank_(c) { return c.best ? 0 : isOcsc_(c) ? 1 : 2; }
 function byLevel_(list) {
   return list.map(function (c, i) { return { c: c, i: i }; })
     .sort(function (a, b) { return (recRank_(a.c) - recRank_(b.c)) || (courseLevelRank_(a.c.level) - courseLevelRank_(b.c.level)) || (a.i - b.i); })
@@ -559,7 +591,7 @@ function skillGroups_() {
 function skillCourses_() {
   const out = {}, byKey = {}, courses = getCourses();
   courses.forEach(function (s) { s.categories.forEach(function (c) { byKey[s.tab + '|' + c.name] = c.courses; }); });
-  const pick = function (c) { return { name: c.name, link: c.link || '', provider: c.provider || '', duration: c.duration || '', cert: c.cert || '', level: c.level || '' }; };
+  const pick = function (c) { return { name: c.name, link: c.link || '', provider: c.provider || '', duration: c.duration || '', cert: c.cert || '', level: c.level || '', best: !!c.best }; };
   const mand = courses.filter(function (s) { return s.mandatory; })[0];
   out[skillLabel_(CONFIG.MANDATORY_TAB)] = mand ? [].concat.apply([], mand.categories.map(function (c) { return c.courses.map(function (x) { const o = pick(x); o.cat = c.name; return o; }); })) : [];
   skillGroupDefs_().forEach(function (g) {
@@ -732,7 +764,7 @@ function getCourses() {
     if (total) out.push({ tab: tab, label: label, mandatory: !!mandatory, total: total, categories: categories });
   }
   const mand = byTab[CONFIG.MANDATORY_TAB];
-  if (mand) pack(mand.tab, skillLabel_(mand.tab), true, mand.categories);
+  if (mand) pack(mand.tab, skillLabel_(mand.tab), true, mand.categories.map(function (c) { return { name: c.name, courses: markBest_(c.courses) }; }));
   const groups = [], used = {};
   skillGroupDefs_().forEach(function (g) {
     const cats = [];
@@ -745,7 +777,7 @@ function getCourses() {
       if (src) src.categories.forEach(function (c) {
         if (it.srcCats.indexOf(c.name) >= 0) { used[it.srcTab + '|' + c.name] = true; c.courses.forEach(add); }
       });
-      cats.push({ name: it.cat, courses: byLevel_(courses) });
+      cats.push({ name: it.cat, courses: markBest_(courses) });
     });
     groups.push({ g: g, cats: cats });
   });
@@ -781,9 +813,6 @@ const EXTRA_COURSES = {
   ],
   'การกำกับดูแลผลิตภัณฑ์สุขภาพหลังออกสู่ตลาด (Post-Marketing)': [
     { name: 'คลังความรู้ คบส.: การกำกับดูแลผลิตภัณฑ์สุขภาพหลังออกสู่ตลาด (Post-Marketing)', provider: KBS, link: 'https://kbs.fda.moph.go.th/knowleadge-kbs/category/post-marketing', cert: NO_CERT },
-  ],
-  'ความรู้การตรวจราชการและนิเทศงาน (Inspection & Supervision Knowledge)': [
-    { name: 'ความรู้การตรวจราชการและนิเทศงาน (วิดีโอ)', provider: 'มหาวิทยาลัยสุโขทัยธรรมาธิราช', link: 'https://media.stou.ac.th/view_video_10192.php?act=5&vid=26835', cert: NO_CERT },
   ],
 };
 
@@ -1333,7 +1362,7 @@ function ojtWholeBlocks_(id) {
   const at = {
     scoreStart: function (b) { return b.getChildIndex(b.getTables()[0]) - 1; },
     scoreEnd: function (b) { return b.getChildIndex(b.getTables()[0]) + 1; },
-    sign: function (b) { return b.getChildIndex(b.getTables()[1]); },
+    sign: function (b) { return b.getChildIndex(b.getTables().slice(-1)[0]); },
   };
   const pagesBefore = function (where) { // จำนวนหน้าของเนื้อหาก่อนถึงจุดนั้น
     const tmp = DriveApp.getFileById(id).makeCopy('temp-ojt-count');
@@ -1370,6 +1399,28 @@ function setOjtSizes_(part, size) {
     t.setFontSize(labels.indexOf(s) >= 0 ? OJT_SIZE.level : s.indexOf('แบบฟอร์มการประเมินความรู้') === 0 ? OJT_SIZE.title : size);
   }
 }
+/** สรุปการประเมิน: วางในตารางไม่มีเส้น 3 ช่อง (หัวข้อ | ช่องติ๊ก | ข้อความ) ให้กรอบผ่าน/ไม่ผ่านตรงกันเสมอ ไม่ขึ้นกับขนาดตัวหนังสือ */
+function ojtPassTable_(body, pass) {
+  const lineOf = function (k) {
+    let e = body.findText('\\{\\{' + k + '\\}\\}').getElement();
+    while (e.getParent().getType() !== DocumentApp.ElementType.BODY_SECTION) e = e.getParent();
+    return e;
+  };
+  const p = lineOf('PASS'), f = lineOf('FAIL'), IN = 72; // ระยะเยื้องเท่าบรรทัด "คะแนนรวมทุกข้อ"
+  const tx = [['ผ่าน', '  (มากกว่าหรือเท่ากับ ' + OJT_PASS + ' คะแนน)'], ['ไม่ผ่าน', '  (น้อยกว่า ' + OJT_PASS + ' คะแนน)']];
+  const tb = body.insertTable(body.getChildIndex(p), [['สรุปการประเมิน', pass ? '☑' : '☐', tx[0].join('')], ['', pass ? '☐' : '☑', tx[1].join('')]]);
+  tb.setBorderWidth(0);
+  [IN + 117, 25, 255].forEach(function (w, i) { tb.setColumnWidth(i, w); });
+  for (let i = 0; i < 2; i++) for (let j = 0; j < 3; j++) {
+    const cell = tb.getCell(i, j), t = cell.getChild(0).asParagraph();
+    cell.setPaddingTop(1).setPaddingBottom(1).setPaddingLeft(0).setPaddingRight(0).setVerticalAlignment(DocumentApp.VerticalAlignment.CENTER);
+    t.setSpacingBefore(0).setSpacingAfter(0).setLineSpacing(1).setIndentStart(j ? 0 : IN).setIndentFirstLine(j ? 0 : IN);
+    if (!t.getText()) continue;
+    const e = t.editAsText().setFontFamily('Sarabun').setBold(true);
+    if (j === 2) e.setBold(tx[i][0].length, t.getText().length - 1, false);
+  }
+  p.removeFromParent(); f.removeFromParent();
+}
 function fillOjtDoc_(body, d, total, pass) {
   const v = {
     NAME: d['ชื่อ-นามสกุล'], POS: d['ตำแหน่ง'], GROUP: d['กลุ่ม/ฝ่าย'],
@@ -1383,6 +1434,7 @@ function fillOjtDoc_(body, d, total, pass) {
   });
   // ช่องลงนาม: แสดงเฉพาะชื่อตำแหน่ง ไม่มีคำว่า "ตำแหน่ง" นำหน้า
   ['POS2', 'RPOS'].forEach(function (k) { body.replaceText('ตำแหน่ง\\s*\\{\\{' + k + '\\}\\}', '{{' + k + '}}'); });
+  try { ojtPassTable_(body, pass); } catch (e) { console.warn('จัดตารางสรุปการประเมินไม่ได้ ใช้บรรทัดเดิม: ' + e.message); }
   Object.keys(v).forEach(function (k) { body.replaceText('\\{\\{' + k + '\\}\\}', v[k]); });
   setOjtSizes_(body, OJT_SIZE.body);
 }

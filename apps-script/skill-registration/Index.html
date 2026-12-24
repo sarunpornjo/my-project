@@ -25,7 +25,7 @@
     --shadow-lg: 0 14px 36px -8px rgba(15,23,42,.18);
   }
   * { box-sizing: border-box; }
-  html { font-size: 16px; -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  html { font-size: 16px; -webkit-text-size-adjust: 100%; scroll-behavior: smooth; overflow-x: clip; }
   body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Noto Sans Thai', -apple-system, sans-serif; line-height: 1.65; -webkit-font-smoothing: antialiased; }
   button, input, select { font: inherit; color: inherit; }
   :focus-visible { outline: 3px solid rgba(37,99,235,.45); outline-offset: 2px; }
@@ -204,6 +204,7 @@
 
   /* Action Bar */
   .action-bar { position: fixed; left: var(--side); right: 0; bottom: 0; z-index: 20; background: rgba(255,255,255,.96); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--line-strong); padding: 12px 32px; box-shadow: 0 -6px 24px rgba(15,23,42,.08); display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .action-bar .btn { margin-left: auto; }
   .bar-left { display: flex; align-items: center; gap: 12px; min-width: 240px; }
   .bar-status { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0; }
   .bar-status.ok { background: var(--green-soft); color: var(--green); }
@@ -214,12 +215,6 @@
   .dots span { width: 18px; height: 6px; border-radius: 99px; background: var(--line); }
   .dots span.req { background: var(--amber-border); }
   .dots span.on { background: var(--primary); }
-  .sel-pills { flex: 1; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 200px; }
-  .sel-pill { display: inline-flex; align-items: center; gap: 6px; font-size: .82rem; font-weight: 600; padding: 5px 10px; border-radius: 99px; background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-border); }
-  .sel-pill.must { background: var(--rose-soft); color: #be123c; border-color: var(--rose-border); }
-  .sel-pill button { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 0; background: rgba(37,99,235,.15); color: var(--primary); cursor: pointer; padding: 0; }
-  .sel-pill button:hover { background: var(--primary); color: #fff; }
-  .sel-pill button svg.i { width: 11px; height: 11px; stroke-width: 2.8; }
 
   /* Confirm, Done, Gate */
   .pick-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill,minmax(320px,1fr)); gap: 12px; }
@@ -320,8 +315,8 @@
   .legend-btn:hover { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
   .sw { width: 18px; height: 18px; border-radius: 5px; display: grid; place-items: center; color: #fff; }
   .sw svg.i { width: 11px; height: 11px; stroke-width: 2.8; }
-  .sw.ok { background: #10b981; }
-  .sw.no { background: #f43f5e; }
+  .sw.ok { background: #a7e8c0; color: #14532d; }
+  .sw.no { background: #fbc5c9; color: #881337; }
   .gchart { display: grid; gap: 10px; margin-top: 14px; }
   .grow-row { display: grid; grid-template-columns: minmax(190px,320px) minmax(0,1fr) 68px; gap: 14px; align-items: center; padding: 6px 8px; border-radius: 12px; transition: background .15s; }
   .grow-row:hover { background: #f8fafc; }
@@ -331,13 +326,13 @@
   .grow-row .gv-btn:hover { color: var(--primary); }
   .stack { display: flex; gap: 0; height: 30px; border-radius: 8px; overflow: hidden; }
   .stack button { display: flex; align-items: center; justify-content: center; border: 0; padding: 0 6px; cursor: pointer; color: #fff; font-size: .82rem; font-weight: 700; min-width: 0; border-radius: 0; transition: filter .15s; }
-  .stack button:hover { filter: brightness(1.08); }
-  .stack .ok { background: #10b981; }
-  .stack .no { background: #f43f5e; }
+  .stack button:hover { filter: brightness(.96); }
+  .stack .ok { background: #a7e8c0; color: #14532d; }
+  .stack .no { background: #fbc5c9; color: #881337; }
   .pop-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(420px,1fr)); gap: 8px 28px; }
   .hbar { display: grid; grid-template-columns: minmax(180px,270px) minmax(0,1fr) 60px; gap: 12px; align-items: center; padding: 6px 0; font-size: .88rem; }
   .hbar .track { height: 18px; background: var(--surface-subtle); border-radius: 99px; overflow: hidden; }
-  .hbar .fill { height: 100%; background: linear-gradient(90deg,#3b82f6,#2563eb); border-radius: 99px; min-width: 6px; }
+  .hbar .fill { height: 100%; background: #bfdbfe; border-radius: 99px; min-width: 6px; }
   .hbar .gl { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 600; }
   .hbar .gl .ico { width: 32px; height: 32px; border-radius: 9px; }
   .hbar .gl .ico svg.i { width: 16px; height: 16px; }
@@ -368,7 +363,6 @@
   .td-num { width: 48px; color: var(--muted); font-weight: 600; text-align: center; }
   .td-name b { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: .94rem; color: var(--text); }
   .td-name small { display: block; font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
-  .td-group { font-size: .84rem; color: var(--text-2); max-width: 240px; }
   .td-time { font-size: .8rem; color: var(--muted); white-space: nowrap; }
   .status { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; font-weight: 600; font-size: 0.8rem; padding: 4px 11px; border-radius: 99px; white-space: nowrap; }
   .status.ok { background: var(--green-soft); color: var(--green); border: 1px solid var(--green-border); }
@@ -431,14 +425,12 @@
   .sk-wrap.on { grid-column: 1 / -1; border: 1.5px solid var(--primary-border); border-radius: 14px; overflow: hidden; background: #fff; }
   .sk-wrap.on > .sk, .sk-wrap.on > .sk-fixed { border: 0; border-radius: 0; }
   .cp { padding: 10px 14px 14px; display: flex; flex-direction: column; gap: 8px; border-top: 1px dashed var(--line-strong); background: #fcfdff; }
-  .cp-h { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 10px 14px; border-radius: 12px; border: 1.5px solid; }
-  .cp-h b { display: block; font-size: 1rem; }
-  .cp-h small { display: block; font-size: .82rem; font-weight: 500; opacity: .85; }
+  .cp-h { display: flex; align-items: center; gap: 7px; width: fit-content; margin-top: 12px; padding: 4px 12px; border-radius: 99px; border: 1.5px solid; font-size: .88rem; font-weight: 700; }
   .cp-h.need { color: #be123c; background: var(--rose-soft); border-color: #fda4af; }
   .cp-h.ok { color: #047857; background: #ecfdf5; border-color: #6ee7b7; }
-  .cp-h svg.i { width: 22px; height: 22px; flex: none; }
+  .cp-h svg.i { width: 16px; height: 16px; flex: none; }
   .sr { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
-  .cp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; padding-top: 6px; }
+  .cp-grid { --n: 4; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, clamp(176px, calc((100% - (var(--n) - 1) * 14px) / var(--n)), 300px)), 1fr)); gap: 14px; padding-top: 6px; }
   .cp-card { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 16px 16px 14px; border: 1.5px solid var(--line); border-radius: 16px; background: #fff; cursor: pointer; box-shadow: var(--shadow-sm); transition: border-color .15s, box-shadow .15s, background .15s; }
   .cp-card:hover { border-color: var(--line-strong); box-shadow: var(--shadow); }
   .cp-card:focus-within { outline: 3px solid rgba(37,99,235,.25); outline-offset: 2px; }
@@ -446,17 +438,17 @@
   .cp-card.on { border-color: var(--primary); background: #eff6ff; box-shadow: 0 0 0 3px rgba(37,99,235,.15); }
   .cp-card.other { border-style: dashed; background: #fcfcfd; }
   .cp-card.other.on { border-color: #d97706; border-style: solid; background: #fffbeb; box-shadow: 0 0 0 3px rgba(217,119,6,.15); }
-  .cp-rec { position: absolute; top: -13px; left: 14px; display: inline-flex; align-items: center; gap: 5px; background: linear-gradient(135deg,#f59e0b,#d97706); color: #fff; font-size: .8rem; font-weight: 700; padding: 3px 11px; border-radius: 99px; box-shadow: 0 4px 10px rgba(217,119,6,.3); }
+  .cp-rec { position: absolute; top: -13px; left: 10px; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; background: linear-gradient(135deg,#f59e0b,#d97706); color: #fff; font-size: .8rem; font-weight: 700; padding: 3px 11px; border-radius: 99px; box-shadow: 0 4px 10px rgba(217,119,6,.3); }
   .cp-rec svg.i { width: 13px; height: 13px; fill: #fff; }
   .cp-name { font-weight: 700; font-size: 1rem; line-height: 1.45; color: var(--text); }
   .cp-card.rec .cp-name { margin-top: 4px; }
   .cp-prov { display: flex; align-items: flex-start; gap: 7px; font-size: .86rem; color: var(--muted); }
   .cp-prov svg.i { width: 15px; height: 15px; margin-top: 3px; color: var(--primary); flex: none; }
-  .cp-card .pills { margin: 0; }
+  .cp-card .pills { margin: 0; } .cp-grid.many .pills { gap: 4px; } .cp-grid.many .pill { padding: 1px 8px; font-size: .76rem; } .cp-grid.many .pill svg.i { display: none; }
   .cp-oico { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--amber-soft); color: var(--amber); }
   .cp-oico svg.i { width: 18px; height: 18px; }
-  .cp-foot { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .cp-sel { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: .88rem; color: var(--text-2); }
+  .cp-foot { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; }
+  .cp-sel { white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: .88rem; color: var(--text-2); }
   .cp-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--line-strong); background: #fff; flex: none; position: relative; }
   .cp-card.on .cp-sel { color: var(--primary); }
   .cp-card.on .cp-dot { border-color: var(--primary); background: var(--primary); box-shadow: inset 0 0 0 4px #fff; }
@@ -490,14 +482,16 @@
   .oth-f { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: .88rem; color: var(--text-2); }
   @media (max-width: 860px) { .oth-fields { grid-template-columns: 1fr; } }
   .oth-add { grid-column: 1 / -1; justify-self: start; }
-  .sel-pill.warn { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
   .fbar { display: grid; grid-template-columns: minmax(140px, 1.1fr) 2fr auto; align-items: center; gap: 12px; padding: 7px 0; }
   .fb-l b { display: block; font-size: .9rem; font-weight: 600; }
   .fb-l span { font-size: .8rem; color: var(--muted); }
-  .fb-track { display: flex; gap: 0; height: 26px; border-radius: 8px; overflow: hidden; background: #f1f5f9; }
+  .fb-track { display: flex; gap: 0; height: 26px; min-width: 28px; border-radius: 8px; overflow: hidden; }
   .fb-seg { border: 0; color: #fff; font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; min-width: 24px; }
   .fb-seg.g { background: #a7e8c0; color: #14532d; } .fb-seg.r { background: #fbc5c9; color: #881337; } .fb-seg.o { background: #fcd34d; color: #713f12; }
   .fb-n { font-weight: 700; font-size: .88rem; min-width: 48px; text-align: right; }
+  .gs-list { display: grid; } .gs-row { display: grid; grid-template-columns: minmax(190px,300px) minmax(0,1fr); gap: 8px 16px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); } .gs-row:first-child { border-top: 0; } .gs-g { font-size: .92rem; font-weight: 600; }
+  .gs-chips { display: flex; flex-wrap: wrap; gap: 8px; } .gs-chip, .gs-none { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 99px; font: inherit; font-size: .88rem; text-align: left; } .gs-chip { border: 1.5px solid #bfdbfe; background: #eff6ff; color: #1e3a8a; cursor: pointer; } .gs-chip:hover { border-color: var(--primary); } .gs-chip b { white-space: nowrap; } .gs-none { border: 1.5px dashed var(--line-strong); color: var(--muted); }
+  @media (max-width: 760px) { .gs-row { grid-template-columns: 1fr; } }
   .f-legend { display: flex; gap: 16px; margin: 4px 0 8px; font-size: .85rem; color: var(--muted); }
   .f-legend span { display: inline-flex; align-items: center; gap: 6px; }
   .f-legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
@@ -735,7 +729,7 @@
     .grow-row, .hbar { grid-template-columns: 1fr auto; }
     .grow-row > div, .hbar .track { grid-column: 1/-1; grid-row: 2; }
     .action-bar { left: 0; padding: 12px 14px; gap: 10px; }
-    .bar-status, .sel-pills { display: none; }
+    .bar-status { display: none; }
     .action-bar .btn { width: 100%; }
     .step2-wrap { padding-bottom: 140px; }
   }
@@ -812,37 +806,43 @@
   .hw-t { display: flex; gap: 12px; padding: 12px 14px 14px; } .hw-t b { color: var(--text); } .hw-t p { margin: 2px 0 0; font-size: .9rem; color: var(--text-2); line-height: 1.55; }
   .hw-pic { position: relative; height: 138px; padding: 14px 18%; display: flex; flex-direction: column; justify-content: center; gap: 7px; background: #f1f5f9; border-bottom: 1.5px solid var(--line); overflow: hidden; }
   .hw-row { display: flex; align-items: center; gap: 9px; height: 30px; padding: 0 10px; border-radius: 9px; background: #fff; border: 1.5px solid var(--line-strong); font-size: .82rem; font-weight: 700; color: var(--text); flex: none; }
-  .hw-row.red { border-color: #fda4af; background: #fff1f2; color: #be123c; } .hw-row.dim { opacity: .5; }
   .hw-row em { margin-left: auto; font-style: normal; font-size: .8rem; padding: 1px 9px; border-radius: 99px; background: #e11d48; color: #fff; }
   .hw-pic u, .hw-pic s { display: block; height: 7px; border-radius: 9px; background: #cbd5e1; text-decoration: none; }
   .hw-ck { width: 16px; height: 16px; border-radius: 5px; border: 2px solid #94a3b8; flex: none; position: relative; background: #fff; }
   .hw-ck::after { content: ''; position: absolute; left: 3px; top: -1px; width: 4px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
-  .hw-ck.on { background: var(--primary); border-color: var(--primary); } .hw-row.red .hw-ck.on { background: #e11d48; border-color: #e11d48; } .hw-row.ok .hw-ck.on { background: #059669; border-color: #059669; }
+  .hw-ck.on { background: var(--primary); border-color: var(--primary); } .hw-row.ok .hw-ck.on { background: #059669; border-color: #059669; }
   .hw-cur { position: absolute; width: 24px; height: 24px; fill: #0f172a; stroke: #fff; stroke-width: 1.5; left: 78%; top: 82%; }
   .hw-cards { display: flex; gap: 10px; } .hw-card { flex: 1; height: 84px; padding: 11px 9px; border-radius: 10px; background: #fff; border: 2px solid var(--line-strong); display: flex; flex-direction: column; gap: 7px; }
   .hw-card u:nth-child(2) { width: 65%; } .hw-card s { width: 14px; height: 14px; border-radius: 50%; margin-top: auto; background: #fff; border: 2px solid #94a3b8; }
   .hw-send { align-self: flex-end; padding: 5px 13px; border-radius: 9px; background: var(--primary); color: #fff; font-size: .8rem; font-weight: 700; } .hw-pic.p4 { gap: 5px; padding-top: 8px; padding-bottom: 8px; } .p4 .hw-row { height: 24px; }
   .hw-done { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 9px; background: rgba(236,253,245,.96); color: #047857; font-weight: 700; font-size: 1.05rem; opacity: 0; }
   .hw-done i { width: 26px; height: 26px; border-radius: 50%; background: #059669; position: relative; } .hw-done i::after { content: ''; position: absolute; left: 9px; top: 4px; width: 5px; height: 11px; border: solid #fff; border-width: 0 3px 3px 0; transform: rotate(45deg); }
-  .p1 .hw-row.red { animation: hwPulse 2.5s ease-in-out infinite; }
-  .p2 .hw-row.a, .p2 .hw-row.b, .p2 .a .hw-ck, .p2 .b .hw-ck, .hw-card.pick, .hw-card.pick s, .hw-send, .hw-done, .hw-cur { animation-duration: 5s; animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
-  .p2 .hw-row.a { animation-name: hwRowA; } .p2 .hw-row.b { animation-name: hwRowB; } .p2 .a .hw-ck { animation-name: hwCkA; } .p2 .b .hw-ck { animation-name: hwCkB; }
-  .p2 .hw-cur { animation-name: hwCur2; } .p3 .hw-cur { animation-name: hwCur3; } .p4 .hw-cur { animation-name: hwCur4; }
-  .hw-card.pick { animation-name: hwRowA; } .hw-card.pick s { animation-name: hwCkA; } .hw-send { animation-name: hwPress; } .hw-done { animation-name: hwDone; }
-  @keyframes hwPulse { 50% { box-shadow: 0 0 0 6px rgba(225,29,72,.14); } }
+  .p1 .hw-step { animation: hwPulse 2.5s ease-in-out infinite; }
+  .hw-pic.p5, .hw-pic.p6, .hw-pic.p4, .hw-pic.p1 { padding-left: 9%; padding-right: 9%; }
+  .hw-chips { display: flex; gap: 7px; } .hw-chips span, .hw-flow > span { padding: 4px 11px; border-radius: 9px; background: #fff; border: 1.5px solid var(--line-strong); font-size: .8rem; font-weight: 700; color: var(--text); white-space: nowrap; }
+  .p5 .hw-card { height: 66px; padding: 10px; gap: 0; } .p5 .hw-card p { display: flex; align-items: center; gap: 6px; margin: auto 0 0; font-size: .75rem; font-weight: 700; color: var(--text-2); white-space: nowrap; } .p5 .hw-card s { margin: 0; flex: none; }
+  .hw-step { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px; background: #fff; border: 1.5px solid var(--line-strong); } .hw-step span { flex: 1; } .hw-step b, .hw-step small { display: block; font-size: .85rem; line-height: 1.4; } .hw-step small { color: var(--green); font-weight: 700; font-size: .78rem; } .hw-step svg.i { width: 15px; height: 15px; color: var(--rose); }
+  .hw-step > i, .hw-steps i { position: relative; width: 24px; height: 24px; flex: none; border-radius: 50%; background: #059669; } .hw-step > i::after, .hw-steps i::after { content: ''; position: absolute; left: 36%; top: 18%; width: 22%; height: 42%; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .hw-flow { display: grid; grid-template-columns: repeat(3,1fr); gap: 5px 14px; } .hw-flow small { text-align: center; font-size: .78rem; font-weight: 700; color: var(--muted); } .hw-flow > span { position: relative; display: grid; place-items: center; height: 62px; padding: 6px; } .hw-flow > span:not(.c)::after { content: '›'; position: absolute; right: -13px; color: var(--muted); font-size: 1.1rem; } .hw-flow u { width: 80%; } .hw-flow s { width: 14px; height: 14px; border: 2px solid #94a3b8; background: #fff; }
+  .hw-steps { display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; } .hw-steps span { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 4px; border-radius: 9px; background: #fff; border: 1.5px solid var(--line-strong); font-size: .78rem; font-weight: 700; } .hw-steps i { width: 17px; height: 17px; }
+  .hw-bar { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; padding: 8px 10px; border-radius: 9px; background: #fff; border: 1.5px solid var(--line-strong); } .hw-bar b { font-size: .8rem; color: #047857; } .hw-send { align-self: auto; white-space: nowrap; }
+  .p5 .a, .p5 .b, .p5 .b s, .p6 .a, .p6 .b, .p6 .c, .p6 .c s, .hw-send, .hw-done, .hw-cur { animation-duration: 5s; animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
+  .p5 .a, .p6 .a { animation-name: hwRowA; } .p5 .b, .p6 .b { animation-name: hwRowB; } .p5 .b s { animation-name: hwCkB; } .p6 .c { animation-name: hwRowC; } .p6 .c s { animation-name: hwCkC; }
+  .p5 .hw-cur { animation-name: hwCur5; } .p6 .hw-cur { animation-name: hwCur6; } .p4 .hw-cur { animation-name: hwCur4; } .hw-send { animation-name: hwPress; } .hw-done { animation-name: hwDone; }
+  @keyframes hwPulse { 50% { box-shadow: 0 0 0 6px rgba(5,150,105,.14); } }
   @keyframes hwRowA { 0%,24% { border-color: var(--line-strong); background: #fff; } 28%,94% { border-color: var(--primary); background: #eff6ff; } }
   @keyframes hwRowB { 0%,52% { border-color: var(--line-strong); background: #fff; } 56%,94% { border-color: var(--primary); background: #eff6ff; } }
-  @keyframes hwCkA { 0%,24% { background: #fff; border-color: #94a3b8; } 28%,94% { background: var(--primary); border-color: var(--primary); } }
+  @keyframes hwRowC { 0%,78% { border-color: var(--line-strong); background: #fff; } 82%,96% { border-color: var(--primary); background: #eff6ff; } } @keyframes hwCkC { 0%,78% { background: #fff; border-color: #94a3b8; } 82%,96% { background: var(--primary); border-color: var(--primary); } }
   @keyframes hwCkB { 0%,52% { background: #fff; border-color: #94a3b8; } 56%,94% { background: var(--primary); border-color: var(--primary); } }
-  @keyframes hwCur2 { 0% { left: 78%; top: 84%; } 20%,34% { left: 22%; top: 49%; } 48%,64% { left: 22%; top: 76%; } 100% { left: 78%; top: 84%; } }
-  @keyframes hwCur3 { 0% { left: 84%; top: 84%; } 20%,70% { left: 50%; top: 62%; } 100% { left: 84%; top: 84%; } }
+  @keyframes hwCur5 { 0% { left: 84%; top: 84%; } 20%,34% { left: 13%; top: 26%; } 48%,70% { left: 55%; top: 74%; } 100% { left: 84%; top: 84%; } }
+  @keyframes hwCur6 { 0% { left: 90%; top: 86%; } 20%,34% { left: 22%; top: 64%; } 48%,60% { left: 50%; top: 64%; } 76%,92% { left: 80%; top: 70%; } 100% { left: 90%; top: 86%; } }
   @keyframes hwCur4 { 0% { left: 40%; top: 40%; } 28%,100% { left: 72%; top: 82%; } }
   @keyframes hwPress { 0%,30%,42%,100% { transform: none; } 36% { transform: scale(.9); } }
   @keyframes hwDone { 0%,44% { opacity: 0; } 52%,94% { opacity: 1; } 100% { opacity: 0; } }
   @media (max-width: 700px) { .hw-grid { grid-template-columns: 1fr; } }
   @media (prefers-reduced-motion: reduce) {
     .hw-pic * { animation: none !important; } .hw-cur { display: none; }
-    .p2 .a, .p2 .b, .hw-card.pick { border-color: var(--primary); background: #eff6ff; } .p2 .a .hw-ck, .p2 .b .hw-ck, .hw-card.pick s { background: var(--primary); border-color: var(--primary); }
+    .p5 .a, .p5 .b, .p6 .a, .p6 .b, .p6 .c { border-color: var(--primary); background: #eff6ff; } .p5 .b s, .p6 .c s { background: var(--primary); border-color: var(--primary); }
   }
   /* แจ้งเตือนรายการที่ยังไม่ได้เลือก */
   .btn.notyet { background: #94a3b8; border-color: #94a3b8; box-shadow: none; } .btn.notyet:hover { background: #64748b; border-color: #64748b; }
@@ -936,7 +936,7 @@
     table.ans-table, .ans-table tbody { display: block; } .ans-table thead, .ans-table .td-num { display: none; }
     .ans-table tr { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 6px 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); } .ans-table tr:last-child { border-bottom: 0; }
     table.ans-table td { display: block; padding: 0; border: 0; } .ans-table .td-st { grid-column: 2; grid-row: 1; } .ans-table .td-name { grid-column: 1; grid-row: 1; }
-    .ans-table .td-group, .ans-table .td-sk, .ans-table .td-time, .ans-table .td-act { grid-column: 1 / -1; } .ans-table .td-time { font-size: .8rem; color: var(--muted); }
+    .ans-table .td-sk, .ans-table .td-time, .ans-table .td-act { grid-column: 1 / -1; } .ans-table .td-time { font-size: .8rem; color: var(--muted); }
   }
   @media (max-width: 560px) {
     .brand { display: none; } .side nav { overflow: visible; gap: 2px; }
@@ -987,8 +987,8 @@
   .stp-l { color: var(--rose); display: grid; } .stp-l svg.i { width: 16px; height: 16px; }
   .stp-p { overflow: hidden; } .stp-p .cp { border-top: 0; padding: 0; background: none; }
   .stp-h { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; } .stp-h .grow { flex: 1; min-width: 0; } .stp-h h2, .br-h h2 { margin: 0; font-size: 1.15rem; } .stp-h .hint { margin: 2px 0 0; }
-  .slide-r { animation: slR .28s var(--ease); } .slide-l { animation: slL .28s var(--ease); }
-  @keyframes slR { from { opacity: 0; transform: translateX(48px); } } @keyframes slL { from { opacity: 0; transform: translateX(-48px); } }
+  .slide-r, .slide-l { animation: stIn .18s ease-out; }
+  @keyframes stIn { from { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .slide-r, .slide-l { animation: none; } }
   .cat-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
   .cat-b { display: flex; align-items: center; gap: 12px; min-height: 84px; padding: 12px 14px; border: 1.5px solid #cbd5e1; border-radius: 16px; background: #fff; font: inherit; color: var(--text); text-align: left; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
@@ -1019,10 +1019,9 @@
   @media (min-width: 1200px) { .rn-top span { white-space: nowrap; } }
   .crs-head { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; } .crs-head h1 { font-size: 1.45rem; line-height: 1.35; } .crs-head .sub { margin: 2px 0 0; } .crs-head .grow { min-width: 0; }
   .crs .filter-bar { margin-bottom: 14px; }
-  .crs-sec { margin-bottom: 16px; padding: 0 16px 16px; overflow: hidden; border: 1.5px solid var(--line-strong); border-radius: 16px; background: #f8fafc; } .crs-sec .cat-title { margin: 0 -16px 20px; padding: 12px 16px; background: linear-gradient(90deg,#1d4ed8,#3b82f6); color: #fff; font-size: 1.1rem; } .crs-sec .cat-title svg.i { color: #fff; flex: none; } .crs-sec .cat-title .cnt { margin-left: auto; flex: none; border: 0; background: #fff; color: #1e3a8a; white-space: nowrap; }
+  .crs-sec { margin-bottom: 16px; padding: 0 16px 16px; overflow: hidden; border: 1.5px solid var(--line-strong); border-radius: 16px; background: #f8fafc; } .crs-sec .cat-title { margin: 0 -16px 20px; padding: 12px 16px; background: #ccfbf1; border-bottom: 1.5px solid #99f6e4; color: #134e4a; font-size: 1.1rem; } .crs-sec .cat-title svg.i { color: #0f766e; flex: none; } .crs-sec .cat-title .cnt { margin-left: auto; flex: none; border: 0; background: #fff; color: #134e4a; white-space: nowrap; }
   .crs .courses { margin-bottom: 0; }
   .dash-list, #follow-list { scroll-margin-top: 14px; }
-  .dash-now { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; margin-bottom: 14px; padding: 10px 14px; border-radius: 12px; background: #eff6ff; border: 1px solid var(--primary-border); color: var(--text-2); } .dash-now .grow { flex: 1; min-width: 200px; } .dash-now b { color: #1e3a8a; }
   button.fill { border: 0; padding: 0; cursor: pointer; }
   .reset-btn { color: #be123c; border-color: var(--rose-border); white-space: nowrap; } .reset-btn:hover { background: var(--rose-soft); } .td-act.none { color: var(--muted); }
   .rs-who { margin: 0 0 10px; } .rs-who b { display: block; font-size: 1.1rem; } .rs-who span { color: var(--muted); } .rs-list { margin: 14px 0 0; padding-left: 20px; line-height: 1.7; color: var(--text-2); }
@@ -1030,9 +1029,14 @@
   @media (max-width: 560px) { .td-act.none { display: none !important; } }
   /* จอเตี้ย (เช่น โน้ตบุ๊ก): ย่อระยะห่างเพื่อให้หน้าที่ข้อมูลไม่มากอยู่ในหน้าเดียว */
   @media (min-width: 1000px) and (max-height: 780px) {
-    .main { padding: 16px 32px 20px; } .page-head { margin-bottom: 12px; } .step2-wrap { padding-bottom: 76px; } .in-card { padding: 18px 20px; } .in-h { margin-bottom: 12px; } .in-it { padding: 12px 14px; gap: 6px; }
+    .step2-wrap { padding-bottom: 46px; } .main:has(#st-2:not(.hidden)) { padding: 10px 32px 0; min-height: 0; } .action-bar { padding-top: 6px; padding-bottom: 6px; } .action-bar .btn { min-height: 42px; } .bar-status { width: 32px; height: 32px; }
+    #page-register.ph-named > .page-head { margin-bottom: 8px; } #page-register.ph-named #me-h1 { font-size: 1.35rem; line-height: 1.3; } #page-register.ph-named #ph-sub { margin-top: 0; }
+    .stp { margin-bottom: 10px; } .stp-b { padding: 6px 12px; } .stp-p { padding: 14px 18px; } .stp-h { margin-bottom: 8px; } .br-h { padding-bottom: 8px; margin-bottom: 8px; }
+    .cp-q { padding: 0 0 8px; } .cp-q { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; } .cp-q > b { font-size: .98rem; } .cp-q > .cp-m { display: none; } .cp-q .cp-chips { display: contents; } .cp-grid.two { grid-template-columns: repeat(4,minmax(0,1fr)); } .cp-grid.two .cp-foot { padding-top: 3px; } .cp-grid.two .cp-card { gap: 3px; padding: 8px 12px 6px; } .cp-chip { padding: 6px 14px; font-size: .92rem; }
+    .cp-grid { gap: 10px; padding-top: 4px; } .cp-card { gap: 5px; padding: 12px 12px 8px; } .cp-card .cp-name { font-size: .92rem; line-height: 1.4; } .cp-foot { padding-top: 6px; flex-wrap: wrap; gap: 2px 8px; font-size: .84rem; } .cp-card .cp-oico { display: none; } .stp-p { position: relative; } .cp-h { position: absolute; top: 20px; right: 18px; margin: 0; } .stp-p:has(> .stp-h) .cp-h { right: 134px; }
+    .main { padding: 16px 32px 20px; } .page-head { margin-bottom: 12px; } .in-card { padding: 18px 20px; } .in-h { margin-bottom: 12px; } .in-it { padding: 12px 14px; gap: 6px; }
     .in-sh { margin: 14px 0 8px; } .in-steps { grid-template-columns: auto auto auto; justify-content: space-between; font-size: .92rem; } .btn.in-go { margin-top: 14px; min-height: 48px; }
-    .cat-grid { gap: 8px; grid-template-columns: repeat(4,minmax(0,1fr)); } .cat-b { min-height: 64px; padding: 8px 12px; } .skill-tile { padding: 12px 14px; } .tiles-skill { gap: 10px; grid-template-columns: repeat(4,minmax(0,1fr)); margin-bottom: 0; }
+    .cat-grid { gap: 8px; grid-template-columns: repeat(4,minmax(0,1fr)); } .cat-b { min-height: 54px; padding: 5px 12px; font-size: .92rem; } .skill-tile { padding: 12px 14px; } .tiles-skill { gap: 10px; grid-template-columns: repeat(4,minmax(0,1fr)); margin-bottom: 0; }
   }
   #pop-back:not(.hidden) ~ #pop-ico { display: none; }
   @media (max-width: 560px) { .smp-m #pop-sub { display: none; } .smp-m .pop-h h2 { font-size: 1.05rem; } .smp-m .ph-back { width: 42px; height: 42px; } }
@@ -1132,12 +1136,12 @@
     <span><b>ระบบ IDP กอง คบ.</b><small>ปีงบประมาณ พ.ศ. 2570</small></span>
   </div>
   <nav aria-label="เมนูหลัก">
-    <button type="button" data-page="register"><svg class="i"><use href="#i-user"/></svg><span data-short="ข้อมูลฉัน">ข้อมูลของฉัน</span></button>
+    <button type="button" data-page="register" data-nav-person><svg class="i"><use href="#i-user"/></svg><span data-short="ข้อมูลฉัน">ข้อมูลของฉัน</span></button>
     <button type="button" data-page="courses"><svg class="i"><use href="#i-book"/></svg><span data-short="หลักสูตร">หลักสูตรออนไลน์ทั้งหมด</span></button>
     <button type="button" data-page="forms"><svg class="i"><use href="#i-file"/></svg><span data-short="แบบฟอร์ม">แบบฟอร์ม</span></button>
     <button type="button" data-page="follow"><svg class="i"><use href="#i-list"/></svg><span data-short="ผล IDP">ติดตามผล IDP ปี 70</span></button>
-    <div class="nav-sec">สำหรับผู้ดูแลระบบ</div>
-    <button type="button" data-page="dashboard"><svg class="i"><use href="#i-chart"/></svg><span data-short="ผู้ดูแล">ติดตามการเลือกทักษะ</span><svg class="i lk" data-lock><use href="#i-lock"/></svg></button>
+    <div class="nav-sec" data-nav-admin>สำหรับผู้ดูแลระบบ</div>
+    <button type="button" data-page="dashboard" data-nav-admin><svg class="i"><use href="#i-chart"/></svg><span data-short="ผู้ดูแล">ติดตามการเลือกทักษะ</span><svg class="i lk" data-lock><use href="#i-lock"/></svg></button>
   </nav>
   <div class="spacer"></div>
   <div class="me hidden" id="me-box"></div>
@@ -1173,7 +1177,6 @@
       <div id="skill-list"></div>
       <div class="action-bar" id="action-bar">
         <div class="bar-left"><span class="bar-status" id="bar-status"></span><div class="counter" id="counter"></div></div>
-        <div class="sel-pills" id="selected-pills"></div>
         <button type="button" class="btn" id="btn-next" disabled>ตรวจสอบและยืนยัน<svg class="i"><use href="#i-arrow"/></svg></button>
       </div>
     </div>
@@ -1337,38 +1340,35 @@
   <p class="hw-rule"><b>ข้าราชการทุกคนต้องอบรม 3 ทักษะ</b><span>ทักษะดิจิทัล (บังคับ) + ทักษะการโน้มน้าว (บังคับ) + ทักษะที่เลือกเพิ่มเติม 1 ทักษะ</span></p>
   <ol class="hw-grid">
     <li>
-      <div class="hw-pic p3" aria-hidden="true">
-        <div class="hw-cards"><div class="hw-card"><u></u><u></u><s></s></div><div class="hw-card pick"><u></u><u></u><s></s></div><div class="hw-card"><u></u><u></u><s></s></div></div>
+      <div class="hw-pic p5" aria-hidden="true">
+        <div class="hw-chips"><span class="a">AI</span><span>PDPA</span><span>Cyber Security</span></div>
+        <div class="hw-cards"><div class="hw-card"><u></u><p><s></s>เลือกหลักสูตรนี้</p></div><div class="hw-card b"><u></u><p><s></s>เลือกหลักสูตรนี้</p></div></div>
         <svg class="hw-cur" viewBox="0 0 24 24"><path d="M5 2l14 11-6.5 1 3.8 6.9-2.8 1.5-3.7-7L5 20z"/></svg>
       </div>
-      <div class="hw-t"><span class="hl-n">1</span><div><b>ทักษะดิจิทัล (ทักษะบังคับ)</b><p>เลือกด้านที่สนใจ แล้วเลือก 1 หลักสูตร</p></div></div>
+      <div class="hw-t"><span class="hl-n">1</span><div><b>ทักษะดิจิทัล (ทักษะบังคับ)</b><p>เลือกด้านที่สนใจ แล้วเลือก 1 หลักสูตร จากนั้นกด "ถัดไป" หากต้องการเอาออกให้กดซ้ำ</p></div></div>
     </li>
     <li>
       <div class="hw-pic p1" aria-hidden="true">
-        <div class="hw-row red"><i class="hw-ck on"></i><span>ทักษะการโน้มน้าว</span><em>บังคับ</em></div>
-        <div class="hw-row ok"><i class="hw-ck on"></i><span>ระบบเลือกหลักสูตรให้แล้ว</span></div>
+        <div class="hw-step"><i></i><span><b>ทักษะการโน้มน้าว</b><small>ระบบเลือกให้แล้ว</small></span><svg class="i"><use href="#i-lock"/></svg></div>
+        <div class="hw-row ok"><i class="hw-ck on"></i><span>ระบบเลือกหลักสูตรให้ท่านแล้ว</span></div>
       </div>
-      <div class="hw-t"><span class="hl-n">2</span><div><b>ทักษะการโน้มน้าว (ทักษะบังคับ)</b><p>ระบบกำหนดหลักสูตรให้แล้ว ท่านไม่ต้องเลือก</p></div></div>
+      <div class="hw-t"><span class="hl-n">2</span><div><b>ทักษะการโน้มน้าว (ทักษะบังคับ)</b><p>ระบบกำหนดหลักสูตรให้แล้ว ไม่ต้องเลือก กด "ถัดไป" ได้เลย</p></div></div>
     </li>
     <li>
-      <div class="hw-pic p2" aria-hidden="true">
-        <div class="hw-row"><i class="hw-ck"></i><span>หมวดหมู่ทักษะ</span></div>
-        <div class="hw-row a"><i class="hw-ck"></i><span>หมวดที่ต้องการ</span></div>
-        <div class="hw-row b"><i class="hw-ck"></i><span>หลักสูตรที่ต้องการ</span></div>
+      <div class="hw-pic p6" aria-hidden="true">
+        <div class="hw-flow"><small>หมวดหมู่</small><small>ทักษะ</small><small>หลักสูตร</small><span class="a">การสื่อสาร</span><span class="b">การนำเสนอ</span><span class="c"><u></u><s></s></span></div>
         <svg class="hw-cur" viewBox="0 0 24 24"><path d="M5 2l14 11-6.5 1 3.8 6.9-2.8 1.5-3.7-7L5 20z"/></svg>
       </div>
-      <div class="hw-t"><span class="hl-n">3</span><div><b>เลือกทักษะเพิ่มเติม 1 ทักษะ</b><p>กดเลือกหมวดหมู่ แล้วเลือกทักษะและหลักสูตร สามารถกดกลับไปเลือกหมวดหมู่อื่นได้ กรณีไม่มีทักษะที่ต้องการ โปรดเลือก "ทักษะอื่นๆ"</p></div></div>
+      <div class="hw-t"><span class="hl-n">3</span><div><b>เลือกทักษะเพิ่มเติม 1 ทักษะ</b><p>เลือกหมวดหมู่ ทักษะ และหลักสูตรตามลำดับ หากไม่มีทักษะที่ต้องการ โปรดเลือก "ทักษะอื่นๆ"</p></div></div>
     </li>
     <li>
       <div class="hw-pic p4" aria-hidden="true">
-        <div class="hw-row ok"><i class="hw-ck on"></i><u style="width:60%"></u></div>
-        <div class="hw-row ok"><i class="hw-ck on"></i><u style="width:48%"></u></div>
-        <div class="hw-row ok"><i class="hw-ck on"></i><u style="width:54%"></u></div>
-        <div class="hw-send"><span>ยืนยันและส่ง</span></div>
+        <div class="hw-steps"><span><i></i>ดิจิทัล</span><span><i></i>โน้มน้าว</span><span><i></i>เพิ่มเติม</span></div>
+        <div class="hw-bar"><b>ครบ 3 ทักษะแล้ว</b><div class="hw-send">ตรวจสอบและยืนยัน</div></div>
         <svg class="hw-cur" viewBox="0 0 24 24"><path d="M5 2l14 11-6.5 1 3.8 6.9-2.8 1.5-3.7-7L5 20z"/></svg>
         <div class="hw-done"><i></i>บันทึกข้อมูลเรียบร้อยแล้ว</div>
       </div>
-      <div class="hw-t"><span class="hl-n">4</span><div><b>ตรวจสอบและยืนยันข้อมูล</b><p>กดปุ่ม "ตรวจสอบและยืนยัน" เพื่อส่งแผน <span class="hl-dl"></span></p></div></div>
+      <div class="hw-t"><span class="hl-n">4</span><div><b>ตรวจสอบและยืนยันข้อมูล</b><p>กดปุ่ม "ตรวจสอบและยืนยัน" มุมขวาล่าง เพื่อส่งแผน <span class="hl-dl"></span></p></div></div>
     </li>
   </ol>
 </template>
@@ -1394,7 +1394,7 @@
     init: null, courses: null, dash: null, follow: null, person: null, selected: [], others: [], courseSel: {}, courseOther: {}, pin: '',
     fQuery: '', fGroup: '', fStatus: 'all', fSkill: '',
     openGroups: {}, fRev: 0, courseCat: '', me: '', admin: false, idx: null,
-    dashMode: 'group', dashStatus: 'all', dashGroup: '', dashQuery: '',
+    dashStatus: 'all', dashGroup: '', dashQuery: '',
   };
   var SKILL_ICON = {
     'เทคโนโลยี': 'i-monitor', 'การคิดวิเคราะห์': 'i-bulb', 'การสื่อสาร': 'i-chat', 'งาน คบส.': 'i-shield',
@@ -1450,9 +1450,7 @@
     if (parts.indexOf('หัวหน้ากลุ่ม') >= 0) return el('span', 'lead-tag', String(p.group || '').indexOf('ภาค') >= 0 ? 'หัวหน้าภาค' : 'หัวหน้ากลุ่ม');
     return null;
   }
-  // ===== ข้อความรายชื่อแบบย่อ (สำหรับคัดลอกไปไลน์) =====
-  function firstName(n) { return String(n || '').trim().split(/\s+/)[0]; }
-  function surnameInitial(n) { var s = String(n || '').trim().split(/\s+/)[1] || ''; s = s.replace(/^[เแโใไ]/, ''); return s ? s.charAt(0) + '.' : ''; }
+  // ===== ข้อความรายชื่อ (สำหรับคัดลอกไปไลน์) =====
   function execAbbr(p) {
     var t = (p.position || '') + ' ' + (p.role || '');
     if (t.indexOf('ผู้เชี่ยวชาญ') >= 0) return 'ผชช.';
@@ -1460,22 +1458,14 @@
     if (t.indexOf('ผู้ช่วยผู้อำนวยการ') >= 0) return 'ผช.ผอ.';
     return '';
   }
-  function shortNameOf(p, allNames) {
-    var f = firstName(p.name), dup = allNames.filter(function (n) { return firstName(n) === f; }).length > 1;
-    return f + (dup ? ' ' + surnameInitial(p.name) : '');
-  }
-  function shortListText(header, people, mark) {
-    var all = (state.init && state.init.staff ? state.init.staff : people).map(function (x) { return x.name; });
+  /** กลุ่มละ 1 บรรทัด รายชื่อเรียงต่อกันแนวนอน ชื่อ - สกุลเต็ม */
+  function nameListText(header, people) {
     var lines = [header], order = [], by = {};
     people.forEach(function (p) { var g = p.group || ''; if (!by[g]) { by[g] = []; order.push(g); } by[g].push(p); });
     order.forEach(function (g) {
       var isExec = g.indexOf('ผู้บริหาร') >= 0;
-      lines.push('');
-      if (!isExec) lines.push(g);
-      by[g].forEach(function (p, i) {
-        var ab = isExec ? execAbbr(p) : '';
-        lines.push((i + 1) + '. ' + (ab ? ab + ' ' : '') + shortNameOf(p, all) + (mark && p.done ? ' ✓' : ''));
-      });
+      lines.push(''); if (!isExec) lines.push(g);
+      lines.push(by[g].map(function (p, i) { var ab = isExec ? execAbbr(p) : ''; return (i + 1) + '. ' + (ab ? ab + ' ' : '') + p.name; }).join('  '));
     });
     return lines.join('\n');
   }
@@ -1519,6 +1509,7 @@
   function setMe(n) { state.me = n; store(n); refreshMe(); }
   function setAdmin(on, links, pin) {
     state.admin = !!on; state.adminLinks = on ? (links || state.adminLinks || null) : null;
+    if (on) { state.me = ''; state.person = null; store(''); } // ผู้ดูแลระบบไม่ผูกกับบุคลากรคนใด
     if (pin != null) state.pin = pin; if (!on) { state.pin = ''; state.dash = null; state.follow = null; }
     try {
       if (on) sessionStorage.setItem(ADMIN_STORE, '1'); else sessionStorage.removeItem(ADMIN_STORE);
@@ -1543,13 +1534,16 @@
   }
   function refreshMe() {
     renderAdminLinks(); $('rep-btn').classList.toggle('hidden', !state.admin);
+    // แยกสิทธิ์: ผู้ดูแลไม่มีหน้า "ข้อมูลของฉัน" · ผู้ที่เข้าใช้ในชื่อตนเองไม่มีเมนูผู้ดูแล
+    document.querySelectorAll('[data-nav-person]').forEach(function (n) { n.classList.toggle('hidden', state.admin); });
+    document.querySelectorAll('[data-nav-admin]').forEach(function (n) { n.classList.toggle('hidden', !state.admin && !!state.me); });
     document.querySelectorAll('[data-lock]').forEach(function (l) { l.classList.toggle('hidden', unlocked()); });
     var box = $('me-box'); clear(box); box.classList.remove('admin-box');
     if (state.admin) {
       box.classList.remove('hidden'); box.classList.add('admin-box');
       txt(box, 'ผู้ดูแลระบบ'); box.appendChild(el('b', null, 'โหมดผู้ดูแล (Admin)'));
       var a = el('button', null, 'ออกจากโหมดผู้ดูแล'); a.type = 'button';
-      a.addEventListener('click', function () { setAdmin(false); go(currentPage); }); box.appendChild(a);
+      a.addEventListener('click', function () { setAdmin(false); go('register'); }); box.appendChild(a);
     } else if (state.me) {
       box.classList.remove('hidden'); txt(box, 'ใช้งานในชื่อ'); box.appendChild(el('b', null, state.me));
       var b = el('button', null, 'ออกจากระบบ'); b.type = 'button';
@@ -1559,6 +1553,7 @@
 
   var currentPage = 'register';
   function go(page) {
+    if (page === 'register' && state.admin) page = 'dashboard';
     currentPage = page;
     ['register', 'courses', 'dashboard', 'forms', 'knowledge', 'ojt', 'follow'].forEach(function (p) { $('page-' + p).classList.toggle('hidden', p !== page); });
     document.querySelectorAll('.side nav button').forEach(function (b) {
@@ -1707,7 +1702,7 @@
       data.plans = data.plans || {}; data.skillCourses = data.skillCourses || {}; data.needUpdate = data.needUpdate || {}; data.oldPlan = data.oldPlan || [];
       var s = stored(); if (s && data.staff.some(function (p) { return p.name === s; })) state.me = s; else state.me = '';
       try {
-        if (sessionStorage.getItem(ADMIN_STORE) === '1') { state.admin = true; state.pin = sessionStorage.getItem(ADMIN_STORE + '_pin') || ''; }
+        if (sessionStorage.getItem(ADMIN_STORE) === '1') { state.admin = true; state.me = ''; state.pin = sessionStorage.getItem(ADMIN_STORE + '_pin') || ''; }
         var sl = sessionStorage.getItem(ADMIN_STORE + '_links'); if (state.admin && sl) state.adminLinks = JSON.parse(sl);
       } catch (e) { }
       refreshMe(); go(currentPage); loadForms();
@@ -1956,7 +1951,7 @@
         var hit = r && !r.error && r.skills.filter(function (k) { return k.skill === x.skill; })[0]; clear(x.node);
         x.node.className = 'me-res' + (hit ? (hit.pass ? ' g' : ' r') : '');
         if (hit) { x.node.appendChild(icon(hit.pass ? 'i-check' : 'i-clock')); txt(x.node, hit.pass ? 'ผ่านแล้ว' : 'ยังไม่ผ่าน'); }
-        else txt(x.node, r ? 'ยังไม่มีข้อมูลผล' : 'กำลังโหลดผล…');
+        x.node.classList.toggle('hidden', !hit); // ระหว่างรอผลจากชีท: ยังไม่แสดงป้าย
       });
       if (!r || r.error) return;
       var n = r.skills.filter(function (k) { return k.pass; }).length, sm = el('div', 'me-sum' + (r.pass ? ' g' : '')), si = el('span', 'ms-i'), sw = el('div', 'grow'), tr = el('div', 'ms-t'), bar = el('i');
@@ -2023,7 +2018,7 @@
   var REC_TEXT = 'แนะนำ · หลักสูตร สำนักงาน ก.พ.';
   // onPick(label): เรียกเมื่อเลือกหลักสูตร (ใช้กับทักษะที่ 3 เพื่อแทนที่ทักษะเดิม) · onDrop(label): เรียกเมื่อกดซ้ำเพื่อเอาออก
   function coursePicker(label, onPick, onDrop) {
-    var box = el('div', 'cp'), list = coursesFor(label).slice(), grp = 'cp_' + Math.random().toString(36).slice(2), sname = splitEn(label)[0];
+    var box = el('div', 'cp'), list = coursesFor(label).slice(), grp = 'cp_' + Math.random().toString(36).slice(2);
     var sel = state.courseSel[label] || (state.courseSel[label] = []);
     if (sel.length > 1) sel.splice(1);
     var done = trainedOf(state.person && state.person.name);
@@ -2032,8 +2027,7 @@
     var hd = el('div', 'cp-h'); // แถบสถานะ อยู่ใต้รายการหลักสูตรตลอด หน้าจึงไม่ขยับเมื่อกดเลือก
     function head() {
       clear(hd); var ok = hasCourse(label); hd.className = 'cp-h ' + (ok ? 'ok' : 'need'); hd.appendChild(icon(ok ? 'i-check' : 'i-alert'));
-      var w = el('span', 'grow'); w.appendChild(el('b', null, ok ? 'เลือกหลักสูตร' + sname + 'เรียบร้อยแล้ว' : 'ยังไม่ได้เลือกหลักสูตร' + sname));
-      w.appendChild(el('small', null, ok ? 'กดหลักสูตรเดิมอีกครั้งเพื่อเอาออก หรือเลือกหลักสูตรอื่นเพื่อเปลี่ยน' : 'โปรดเลือก 1 หลักสูตร')); hd.appendChild(w);
+      hd.appendChild(el('span', null, ok ? 'เลือกหลักสูตรแล้ว · กดซ้ำเพื่อเอาออก' : 'โปรดเลือก 1 หลักสูตร'));
     }
     head();
     var cards = [], cats = [], isMand = label === state.init.mandatory.label;
@@ -2060,6 +2054,8 @@
     var grid = el('div', 'cp-grid'); box.appendChild(grid);
     function filt() {
       cards.forEach(function (x) { if (x.cat !== undefined) x.r.classList.toggle('hidden', useCat && x.cat !== catSel); });
+      var shown = cards.filter(function (x) { return !x.r.classList.contains('hidden'); }).length;
+      grid.style.setProperty('--n', shown); grid.classList.toggle('many', shown > 4); grid.classList.toggle('two', shown > 5); // จัดการ์ดให้อยู่แถวเดียวเท่าที่จอกว้างพอ
       grid.classList.toggle('hidden', useCat && !catSel); inp.classList.toggle('hidden', !ocb.checked || (useCat && !catSel));
     }
     function sync() {
@@ -2074,7 +2070,7 @@
       var isDone = done.indexOf(c.name) >= 0, on = !isDone && sel[0] === c.name, rec = !recRank(c) && !isDone, r = el('label', 'cp-card' + (on ? ' on' : '') + (rec ? ' rec' : '') + (isDone ? ' done' : ''));
       var rb = el('input', 'sr'); rb.type = 'radio'; rb.name = grp; rb.checked = on; rb.disabled = isDone; r.appendChild(rb);
       if (isDone) { var dp = el('span', 'cp-done'); dp.appendChild(icon('i-lock')); txt(dp, 'อบรมแล้ว · เลือกซ้ำไม่ได้'); r.appendChild(dp); }
-      if (rec) { var rp = el('span', 'cp-rec'); rp.appendChild(icon('i-star')); txt(rp, REC_TEXT); r.appendChild(rp); }
+      if (rec) { var rp = el('span', 'cp-rec'); rp.appendChild(icon('i-star')); txt(rp, 'แนะนำ · สำนักงาน ก.พ.'); r.appendChild(rp); }
       r.appendChild(el('b', 'cp-name', c.name));
       if (c.provider) { var pv = el('span', 'cp-prov'); pv.appendChild(icon('i-building')); pv.appendChild(el('span', null, c.provider)); r.appendChild(pv); }
       var pills = el('div', 'pills');
@@ -2205,7 +2201,7 @@
         if (br.skill === it.label) { br.skill = ''; b.classList.remove('on'); if (thirdKey() === it.label) dropThird(); draw(); updateBar(); return; } // กดซ้ำ = เอาออก
         br.skill = it.label; btns.forEach(function (x) { x.b.classList.toggle('on', x.k === it.label); }); draw(true); }); btns.push({ b: b, k: it.label }); chips.appendChild(b);
     });
-    q.appendChild(chips); pn.appendChild(q); pn.appendChild(slot);
+    q.appendChild(chips); if (g.items.length > 1) pn.appendChild(q); pn.appendChild(slot); // หมวดที่มีทักษะเดียว: แสดงหลักสูตรทันที
     function draw(an) {
       clear(slot); if (!br.skill) return;
       var w = el('div', an ? 'slide-r' : ''); w.appendChild(coursePicker(br.skill, pickThird, dropPicked)); slot.appendChild(w);
@@ -2254,13 +2250,6 @@
     // ปุ่มเดียวด้านล่าง: ขั้นที่ 1-2 = ถัดไป, ขั้นที่ 3 = ตรวจสอบและยืนยัน (กดได้เสมอ ถ้ายังไม่ครบจะแจ้งว่าขาดอะไร)
     var nb = $('btn-next'), last = state.step === 3; nb.disabled = false; nb.firstChild.textContent = last ? 'ตรวจสอบและยืนยัน' : 'ถัดไป';
     nb.classList.toggle('notyet', last ? !ready : state.step === 1 && !hasCourse(mand));
-    var sp = $('selected-pills'); clear(sp);
-    [mand, state.init.locked.label].forEach(function (k) { var pl = el('span', 'sel-pill must' + (hasCourse(k) ? '' : ' warn')); pl.appendChild(icon('i-lock')); txt(pl, splitEn(k)[0]); sp.appendChild(pl); });
-    if (thirdName()) {
-      var pill = el('span', 'sel-pill' + (thirdOk() ? '' : ' warn')); txt(pill, thirdName());
-      var rm = el('button'); rm.type = 'button'; rm.title = 'นำออก'; rm.setAttribute('aria-label', 'นำทักษะที่เลือกออก'); rm.appendChild(icon('i-x'));
-      rm.addEventListener('click', function () { dropThird(); state.browse = null; renderSkills(); updateBar(); }); pill.appendChild(rm); sp.appendChild(pill);
-    }
   }
 
   function skillItem(l) { if (l.indexOf(otherPrefix()) === 0) return { label: l, tab: 'อื่นๆ' }; var s = skillIndex()[l]; return { label: l, tab: s ? s.tab : 'อื่นๆ', mandatory: s && s.mandatory }; }
@@ -2887,8 +2876,8 @@
     }
     var gap = 0, doneLen = total ? C * done / total : 0;
     if (total === 0) arc('#e2e8f0', C, 0, 'ยังไม่มีข้อมูล', 'all');
-    if (done) arc('#10b981', doneLen - gap, 0, 'ตอบแล้ว ' + done + ' คน', 'done');
-    if (total - done) arc('#f43f5e', C - doneLen - gap, doneLen, 'ยังไม่ตอบ ' + (total - done) + ' คน', 'todo');
+    if (done) arc('#a7e8c0', doneLen - gap, 0, 'ตอบแล้ว ' + done + ' คน', 'done');
+    if (total - done) arc('#fbc5c9', C - doneLen - gap, doneLen, 'ยังไม่ตอบ ' + (total - done) + ' คน', 'todo');
     wrap.appendChild(svg);
     var center = el('div', 'center'), inner = el('div');
     inner.appendChild(el('b', null, (total ? Math.round(done * 100 / total) : 0) + '%'));
@@ -2910,10 +2899,7 @@
   function renderDashboard() {
     var d = state.dash, body = $('dash-body'); clear(body);
     var up = $('dash-updated'); clear(up); txt(up, 'อัปเดตล่าสุด ' + d.updated + ' น. · เฉพาะข้าราชการที่ยังปฏิบัติงานอยู่');
-    var pct = d.total ? Math.round(d.done * 100 / d.total) : 0, allPeople = [];
-    d.groups.forEach(function (g) {
-      sortPeople(g.people).forEach(function (p) { allPeople.push({ name: p.name, position: p.position, role: p.role, rank: p.rank, group: p.group || g.group, done: p.done, time: p.time, need: p.need, skills: p.skills || [] }); });
-    });
+    var pct = d.total ? Math.round(d.done * 100 / d.total) : 0;
 
     var kpis = el('div', 'kpis fade');
     kpis.appendChild(kpi('i-users', '#eff6ff', '#2563eb', d.total, 'ข้าราชการทั้งหมด (คน)', function () { pickList('all', ''); }));
@@ -2965,10 +2951,10 @@
     cpBtn.addEventListener('click', function () {
       var todo = [];
       d.groups.forEach(function (g) { sortPeople(g.people).forEach(function (p) { if (!p.done) todo.push({ name: p.name, position: p.position, role: p.role, group: p.group || g.group, done: false }); }); });
-      copyText(shortListText('รายชื่อผู้ที่ยังไม่ได้เลือกทักษะ IDP (' + todo.length + ' คน)', todo, false));
+      copyText(nameListText('รายชื่อผู้ที่ยังไม่ได้เลือกทักษะ IDP (' + todo.length + ' คน)', todo));
     });
-    var refBtn = smallBtn('i-refresh', 'รีเฟรช'); refBtn.addEventListener('click', function () { state.dash = null; showDashboard(); });
-    actRow.appendChild(cpBtn); actRow.appendChild(refBtn); pHead.appendChild(actRow); panel.appendChild(pHead);
+    var clrBtn = smallBtn('i-refresh', 'ล้างตัวกรอง'); clrBtn.id = 'dash-clear'; clrBtn.addEventListener('click', function () { state.dashStatus = 'all'; state.dashGroup = ''; state.dashQuery = ''; gSel.value = ''; sInp.value = ''; syncBtns(); renderTable(); });
+    actRow.appendChild(cpBtn); actRow.appendChild(clrBtn); pHead.appendChild(actRow); panel.appendChild(pHead);
 
     var ctrls = el('div', 'dash-controls'), sw = el('div', 'select-wrap ctrl-search'); sw.appendChild(icon('i-search', 'lead-i'));
     var sInp = el('input'); sInp.type = 'search'; sInp.value = state.dashQuery; sInp.placeholder = 'ค้นหาชื่อ ตำแหน่ง กลุ่ม หรือชื่อทักษะ...';
@@ -2986,13 +2972,7 @@
     });
     ctrls.appendChild(stGroup); panel.appendChild(ctrls);
 
-    var subBar = el('div', 'dash-controls'), lbl = el('span', 'hint', 'รูปแบบการเรียง:'); lbl.style.fontWeight = '600'; lbl.style.color = 'var(--text-2)'; subBar.appendChild(lbl);
-    [{ k: 'group', ic: 'i-building', label: 'เรียงตามกลุ่ม / ฝ่าย' }, { k: 'name', ic: 'i-users', label: 'เรียงตามรายชื่อ (ก–ฮ)' }].forEach(function (m) {
-      var b = el('button', 'f-pill'); b.type = 'button'; b.dataset.mode = m.k; b.appendChild(icon(m.ic)); txt(b, m.label);
-      b.addEventListener('click', function () { state.dashMode = m.k; syncBtns(); renderTable(); }); subBar.appendChild(b);
-    });
-    panel.appendChild(subBar);
-    var now = el('div', 'dash-now'); panel.appendChild(now); var content = el('div'); panel.appendChild(content); body.appendChild(panel);
+    var content = el('div'); panel.appendChild(content); body.appendChild(panel);
 
     // กดกราฟ → ตั้งตัวกรองของรายชื่อด้านล่าง แล้วเลื่อนลงไป
     function pickList(status, group, query) {
@@ -3002,7 +2982,6 @@
     }
     function syncBtns() {
       stGroup.querySelectorAll('.f-pill').forEach(function (b) { b.setAttribute('aria-pressed', state.dashStatus === b.dataset.st ? 'true' : 'false'); });
-      subBar.querySelectorAll('.f-pill').forEach(function (b) { b.setAttribute('aria-pressed', state.dashMode === b.dataset.mode ? 'true' : 'false'); });
     }
     function matchPerson(p, gName) {
       if (state.dashGroup && gName !== state.dashGroup) return false;
@@ -3012,10 +2991,9 @@
       var inSkill = (p.skills || []).some(function (s) { return s.toLowerCase().indexOf(q) >= 0; });
       return p.name.toLowerCase().indexOf(q) >= 0 || p.position.toLowerCase().indexOf(q) >= 0 || gName.toLowerCase().indexOf(q) >= 0 || inSkill;
     }
-    function buildTable(people, showGroupCol) {
+    function buildTable(people) {
       var wrap = el('div', 'table-wrap'), tbl = el('table', 'ans-table'), thead = el('thead'), hr = el('tr');
       hr.appendChild(el('th', 'td-num', '#')); hr.appendChild(el('th', null, 'ชื่อ - สกุล / ตำแหน่ง'));
-      if (showGroupCol) hr.appendChild(el('th', null, 'กลุ่ม / ฝ่าย'));
       hr.appendChild(el('th', null, 'สถานะ')); hr.appendChild(el('th', null, 'ทักษะที่เลือกพัฒนา')); hr.appendChild(el('th', null, 'อัปเดตล่าสุด')); hr.appendChild(el('th', null, 'จัดการ'));
       thead.appendChild(hr); tbl.appendChild(thead);
       var tbody = el('tbody');
@@ -3024,7 +3002,6 @@
         var tdName = el('td', 'td-name'), bName = el('b'); bName.appendChild(el('span', null, p.name));
         var lb = leadBadge(p); if (lb) bName.appendChild(lb); tdName.appendChild(bName);
         tdName.appendChild(el('small', null, p.position + (p.role ? ' · ' + p.role : ''))); tr.appendChild(tdName);
-        if (showGroupCol) tr.appendChild(el('td', 'td-group', p.group));
         var tdSt = el('td', 'td-st'), st = el('span', 'status ' + (p.done ? 'ok' : 'no')); st.appendChild(icon(p.done ? 'i-check' : 'i-x')); txt(st, p.done ? 'ตอบแล้ว' : 'ยังไม่ตอบ'); tdSt.appendChild(st); tr.appendChild(tdSt);
         var tdSk = el('td', 'td-sk'); tdSk.appendChild(renderSkillTags(p.skills, p.done, p.need)); tr.appendChild(tdSk);
         tr.appendChild(el('td', 'td-time', p.time || '—'));
@@ -3034,34 +3011,18 @@
       });
       tbl.appendChild(tbody); wrap.appendChild(tbl); return wrap;
     }
-    function drawNow() {
-      var list = allPeople.filter(function (p) { return matchPerson(p, p.group); }), q = state.dashQuery.trim(), on = state.dashStatus !== 'all' || state.dashGroup || q;
-      var what = { all: 'ทุกสถานะ', todo: 'ยังไม่ตอบ', done: 'ตอบแล้ว' }[state.dashStatus] + ' · ' + (state.dashGroup || 'ทุกกลุ่ม / ฝ่าย') + (q ? ' · "' + splitEn(q)[0] + '"' : '');
-      clear(now); var t = el('span', 'grow'); txt(t, 'กำลังแสดง: '); t.appendChild(el('b', null, what)); txt(t, ' (' + list.length + ' คน)'); now.appendChild(t);
-      if (list.length) {
-        var cp = smallBtn('i-copy', 'คัดลอกรายชื่อชุดนี้');
-        cp.addEventListener('click', function () { copyText(shortListText(what + ' (' + list.length + ' คน)' + (state.dashStatus === 'all' ? ' ✓ = ตอบแล้ว' : ''), list, state.dashStatus === 'all')); }); now.appendChild(cp);
-      }
-      if (on) { var cl = smallBtn('i-x', 'ล้างตัวกรอง'); cl.addEventListener('click', function () { state.dashStatus = 'all'; state.dashGroup = ''; state.dashQuery = ''; gSel.value = ''; sInp.value = ''; syncBtns(); renderTable(); }); now.appendChild(cl); }
-    }
     function renderTable() {
-      drawNow(); clear(content);
-      if (state.dashMode === 'group') {
-        var box = el('div', 'fade'), shown = 0;
-        d.groups.forEach(function (g) {
-          var people = sortPeople(g.people.filter(function (p) { return matchPerson(p, g.group); })); if (!people.length) return;
-          shown++; var sec = el('div', 'group-section'), sh = el('div', 'group-sec-head');
-          sh.appendChild(icon('i-building')); sh.appendChild(el('h3', null, g.group));
-          var ra = el('span', 'ratio ' + (g.done === g.total ? 'full' : 'part')); txt(ra, 'ตอบแล้ว ' + g.done + '/' + g.total + ' คน'); sh.appendChild(ra);
-          sec.appendChild(sh); sec.appendChild(buildTable(people, false)); box.appendChild(sec);
-        });
-        if (!shown) { var em = el('div', 'empty'); em.appendChild(icon('i-info')); em.appendChild(el('span', null, 'ไม่พบข้อมูลตามเงื่อนไขที่เลือก')); content.appendChild(em); }
-        else content.appendChild(box);
-      } else {
-        var list = allPeople.filter(function (p) { return matchPerson(p, p.group); }).slice().sort(function (a, b) { return (a.rank || 999) - (b.rank || 999); });
-        if (!list.length) { var em2 = el('div', 'empty'); em2.appendChild(icon('i-info')); em2.appendChild(el('span', null, 'ไม่พบข้อมูลตามเงื่อนไขที่เลือก')); content.appendChild(em2); }
-        else { var w2 = el('div', 'fade'); w2.appendChild(buildTable(list, true)); content.appendChild(w2); }
-      }
+      clear(content); clrBtn.disabled = state.dashStatus === 'all' && !state.dashGroup && !state.dashQuery.trim();
+      var box = el('div', 'fade'), shown = 0;
+      d.groups.forEach(function (g) {
+        var people = sortPeople(g.people.filter(function (p) { return matchPerson(p, g.group); })); if (!people.length) return;
+        shown++; var sec = el('div', 'group-section'), sh = el('div', 'group-sec-head');
+        sh.appendChild(icon('i-building')); sh.appendChild(el('h3', null, g.group));
+        var ra = el('span', 'ratio ' + (g.done === g.total ? 'full' : 'part')); txt(ra, 'ตอบแล้ว ' + g.done + '/' + g.total + ' คน'); sh.appendChild(ra);
+        sec.appendChild(sh); sec.appendChild(buildTable(people)); box.appendChild(sec);
+      });
+      if (!shown) { var em = el('div', 'empty'); em.appendChild(icon('i-info')); em.appendChild(el('span', null, 'ไม่พบข้อมูลตามเงื่อนไขที่เลือก')); content.appendChild(em); }
+      else content.appendChild(box);
     }
     syncBtns(); renderTable();
   }
@@ -3082,14 +3043,15 @@
   function fPct(p) { return Math.round(p.skills.filter(function (x) { return x.pass; }).length / fTotal(p) * 100); }
   function fRecalc(p) { p.percent = fPct(p); p.pass = p.percent === 100; p.status = p.pass ? 'pass' : 'fail'; }
   function fstLabel(k) { var d = state.follow && state.follow.statusLabels; return (d && d[k]) || FST.filter(function (x) { return x[0] === k; })[0][1]; }
-  function stackBar(label, cnt, onPick) {
+  /** แท่งยาวตามจำนวนคน เทียบกับแท่งที่มากที่สุด (max) */
+  function stackBar(label, cnt, max, onPick) {
     var r = el('div', 'fbar'), lb = el('div', 'fb-l'); lb.appendChild(el('b', null, label)); r.appendChild(lb);
-    var tot = cnt.pass + cnt.fail, tr = el('div', 'fb-track');
+    var tot = cnt.pass + cnt.fail, cell = el('div'), tr = el('div', 'fb-track'); tr.style.width = (tot / (max || 1) * 100) + '%';
     FST.forEach(function (x) {
       var n = cnt[x[0]]; if (!n) return; var seg = el('button', 'fb-seg ' + x[2], String(n)); seg.type = 'button'; seg.style.width = (n / (tot || 1) * 100) + '%';
       attachTip(seg, label + ' · ' + fstLabel(x[0]) + ' ' + n + ' คน'); if (onPick) seg.addEventListener('click', function () { onPick(x[0]); }); tr.appendChild(seg);
     });
-    r.appendChild(tr); r.appendChild(el('span', 'fb-n', cnt.pass + '/' + tot)); return r;
+    cell.appendChild(tr); r.appendChild(cell); r.appendChild(el('span', 'fb-n', cnt.pass + '/' + tot)); return r;
   }
   function zero() { return { pass: 0, fail: 0 }; }
   function fDonut(cnt) {
@@ -3119,7 +3081,7 @@
     if (!state.init) { clearTimeout(renderFollow._t); renderFollow._t = setTimeout(renderFollow, 150); return; }
     var d = state.follow, body = $('follow-body'), keepY = window.scrollY, admin = !!d.admin; clear(body);
     $('follow-updated').textContent = 'ปีงบประมาณ พ.ศ. ' + (d.fiscalYear || '2570') + ' · อัปเดตล่าสุด ' + d.updated + (admin ? ' · โหมดผู้ดูแลระบบ' : '');
-    var people = d.people, all, N = people.length, order = [], gm, sm, so, top = el('div'), rows = {};
+    var people = d.people, all, N = people.length, order = [], gm, sm, so, most, top = el('div'), rows = {};
     var base = [state.init.mandatory.label, state.init.locked.label];
     body.appendChild(top);
     function pct(n) { return N ? Math.round(n / N * 100) : 0; }
@@ -3132,6 +3094,7 @@
       base.forEach(function (mk) { sm[mk] = zero(); people.forEach(function (p) { sm[mk][skSt(p, mk)]++; }); });
       people.forEach(function (p) { p.skills.forEach(function (x) { var key = fSkillKey(x.skill); if (base.indexOf(key) >= 0) return; if (!sm[key]) { sm[key] = zero(); so.push(key); } sm[key][x.pass ? 'pass' : 'fail']++; }); });
       function tot(c) { return c.pass + c.fail; }
+      most = function (m) { return Math.max.apply(null, Object.keys(m).map(function (k) { return tot(m[k]); }).concat([1])); };
       so.sort(function (a, b) { return tot(sm[b]) - tot(sm[a]); }); so = base.concat(so);
     }
     /** ภาพรวมและกราฟด้านบน: วาดใหม่ได้เองโดยไม่กระทบรายชื่อด้านล่าง */
@@ -3148,16 +3111,36 @@
       var grid = el('div', 'dash-grid f-half');
       var gc = el('div', 'card'); gc.appendChild(cardHead('i-building', 'ผลการอบรมรายกลุ่ม', admin ? 'คลิกแท่งเพื่อดูรายชื่อ' : 'จำนวนคนในแต่ละกลุ่ม แยกตามผลการอบรม'));
       gc.appendChild(legendRow());
-      order.forEach(function (g) { gc.appendChild(stackBar(g, gm[g], function (st) { state.fGroup = g; state.fStatus = st; state.fSkill = ''; drawList(); scrollList(); })); });
+      order.forEach(function (g) { gc.appendChild(stackBar(g, gm[g], most(gm), function (st) { state.fGroup = g; state.fStatus = st; state.fSkill = ''; drawList(); scrollList(); })); });
       grid.appendChild(gc);
       var sc = el('div', 'card'); sc.appendChild(cardHead('i-star', 'ผลการอบรมรายทักษะ', 'ทักษะดิจิทัลและทักษะการโน้มน้าวนับข้าราชการทุกคน ทักษะอื่นนับคนที่เลือก' + (admin ? ' · คลิกแท่งเพื่อดูรายชื่อ' : '')));
       sc.appendChild(legendRow());
-      so.forEach(function (key) { sc.appendChild(stackBar(splitEn(key)[0], sm[key], function (st) { state.fSkill = key; state.fStatus = st; state.fGroup = ''; drawList(); scrollList(); })); });
-      grid.appendChild(sc); top.appendChild(grid);
+      so.forEach(function (key) { sc.appendChild(stackBar(splitEn(key)[0], sm[key], most(sm), function (st) { state.fSkill = key; state.fStatus = st; state.fGroup = ''; drawList(); scrollList(); })); });
+      grid.appendChild(sc); top.appendChild(grid); top.appendChild(groupSkills());
+    }
+    /** แต่ละกลุ่มเลือกทักษะเพิ่มเติมอะไรบ้าง กี่คน */
+    function groupSkills() {
+      var c = el('div', 'card'), tb = el('div', 'gs-list'); c.id = 'group-skills';
+      c.appendChild(cardHead('i-layers', 'ทักษะเพิ่มเติมที่แต่ละกลุ่มเลือก', 'ไม่รวมทักษะดิจิทัลและทักษะการโน้มน้าวซึ่งทุกคนต้องอบรม · กดที่ทักษะเพื่อดูรายชื่อ'));
+      order.forEach(function (g) {
+        var cnt = {}, none = 0, row = el('div', 'gs-row'), chips = el('div', 'gs-chips');
+        people.forEach(function (p) {
+          if (p.group !== g) return; var mine = {};
+          p.skills.forEach(function (x) { var k = fSkillKey(x.skill); if (base.indexOf(k) < 0) mine[k] = 1; });
+          Object.keys(mine).forEach(function (k) { cnt[k] = (cnt[k] || 0) + 1; }); if (!Object.keys(mine).length) none++;
+        });
+        Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; }).forEach(function (k) {
+          var b = el('button', 'gs-chip'); b.type = 'button'; b.appendChild(el('span', null, splitEn(k)[0])); b.appendChild(el('b', null, cnt[k] + ' คน'));
+          b.addEventListener('click', function () { state.fGroup = g; state.fSkill = k; state.fStatus = 'all'; drawList(); scrollList(); }); chips.appendChild(b);
+        });
+        if (none) chips.appendChild(el('span', 'gs-none', 'ยังไม่เลือก ' + none + ' คน'));
+        row.appendChild(el('b', 'gs-g', g)); row.appendChild(chips); tb.appendChild(row);
+      });
+      c.appendChild(tb); return c;
     }
     drawTop(); top.classList.add('fade');
     var lc = el('div', 'card fade'); lc.id = 'follow-list'; lc.appendChild(cardHead('i-users', 'รายชื่อรายบุคคล', admin ? 'กดที่ทักษะเพื่อเปลี่ยนผล (แดง = ไม่ผ่าน, เขียว = ผ่าน) หรือเลือกจากช่องผลการอบรมเพื่อเปลี่ยนทุกทักษะพร้อมกัน · ผ่านครบ 3 ทักษะ ระบบจะปรับสถานะเป็น "ผ่าน" ให้อัตโนมัติ' : 'ทักษะสีแดง = ไม่ผ่าน, สีเขียว = ผ่าน · กดไอคอนไดรฟ์เพื่อดูหลักฐาน · เปลี่ยนผลการอบรมได้เฉพาะผู้ดูแลระบบ'));
-    if (!admin) { var nt = el('div', 'f-adm'); nt.appendChild(icon('i-lock')); nt.appendChild(el('span', 'grow', 'ผู้ดูแลระบบ: เข้าสู่ระบบเพื่อเปลี่ยนผลการอบรม')); var ab = el('button', 'btn light sm'); ab.type = 'button'; ab.appendChild(icon('i-shield')); txt(ab, 'เข้าสู่ระบบผู้ดูแล'); ab.addEventListener('click', function () { renderAdminGate($('follow-gate')); $('follow-gate').scrollIntoView({ behavior: 'smooth' }); }); nt.appendChild(ab); lc.appendChild(nt); }
+    if (!admin && !state.me) { var nt = el('div', 'f-adm'); nt.appendChild(icon('i-lock')); nt.appendChild(el('span', 'grow', 'ผู้ดูแลระบบ: เข้าสู่ระบบเพื่อเปลี่ยนผลการอบรม')); var ab = el('button', 'btn light sm'); ab.type = 'button'; ab.appendChild(icon('i-shield')); txt(ab, 'เข้าสู่ระบบผู้ดูแล'); ab.addEventListener('click', function () { renderAdminGate($('follow-gate')); $('follow-gate').scrollIntoView({ behavior: 'smooth' }); }); nt.appendChild(ab); lc.appendChild(nt); }
     var ctr = el('div', 'f-ctrl'), sw = el('div', 'select-wrap'); sw.appendChild(icon('i-search', 'lead-i'));
     var q = el('input'); q.type = 'search'; q.placeholder = 'พิมพ์ชื่อเพื่อค้นหา...'; q.value = state.fQuery; sw.appendChild(q); ctr.appendChild(sw);
     function sel(opts, val, on, ic) { var w = el('div', 'select-wrap'), s2 = el('select', 'ctrl'); w.appendChild(icon(ic, 'lead-i')); w.appendChild(icon('i-down', 'chev-i')); opts.forEach(function (o) { var op = el('option', null, o[1]); op.value = o[0]; s2.appendChild(op); }); s2.value = val; s2.addEventListener('change', function () { on(s2.value); }); w.appendChild(s2); return { w: w, s: s2 }; }

@@ -1030,6 +1030,13 @@
   .crs-sec { margin-bottom: 16px; padding: 0 16px 16px; overflow: hidden; border: 1.5px solid var(--line-strong); border-radius: 16px; background: #f8fafc; } .crs-sec .cat-title { margin: 0 -16px 20px; padding: 12px 16px; background: #ccfbf1; border-bottom: 1.5px solid #99f6e4; color: #134e4a; font-size: 1.1rem; } .crs-sec .cat-title svg.i { color: #0f766e; flex: none; } .crs-sec .cat-title .cnt { margin-left: auto; flex: none; border: 0; background: #fff; color: #134e4a; white-space: nowrap; }
   .crs .courses { margin-bottom: 0; }
   .dash-list, #follow-list { scroll-margin-top: 14px; }
+  .nav-n { margin-left: auto; min-width: 22px; padding: 1px 7px; border-radius: 99px; background: #e11d48; color: #fff; font-size: .78rem; font-weight: 700; text-align: center; } .side nav button { position: relative; }
+  .act-card { margin-bottom: 16px; } .act-card .card-head { flex-wrap: wrap; margin-bottom: 10px; } .act-live { display: inline-flex; align-items: center; gap: 7px; } .act-live::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: #22c55e; } .act-live.off::before { background: #f59e0b; }
+  .act-r { display: grid; grid-template-columns: minmax(0,1.5fr) 124px minmax(0,1fr) 190px; gap: 4px 14px; align-items: center; padding: 9px 12px; border-top: 1px solid var(--line); } .act-r.new { background: #fffbeb; border-radius: 10px; border-top-color: transparent; }
+  .act-r small { display: block; color: var(--muted); } .act-t { text-align: right; font-weight: 600; font-size: .9rem; } .act-t small { font-weight: 400; } .act-k { justify-self: start; padding: 3px 11px; border-radius: 99px; font-size: .84rem; font-weight: 600; white-space: nowrap; background: #dcfce7; color: #166534; } .act-k.e { background: #dbeafe; color: #1e40af; } .act-k.a { background: #fef3c7; color: #92400e; }
+  .act-card .act-ok { margin-left: auto; }
+  .act-new { margin-left: 8px; padding: 1px 8px; border-radius: 99px; background: #e11d48; color: #fff; font-size: .74rem; font-weight: 700; } .act-s { font-size: .9rem; } .act-more { margin: 10px auto 0; display: flex; } .pop-m.act-m { max-width: 860px; } .still .fade { animation: none; }
+  @media (max-width: 820px) { .nav-n { position: absolute; top: 2px; right: 2px; min-width: 18px; padding: 0 5px; font-size: 11px; } .act-r { grid-template-columns: minmax(0,1fr) auto; } .act-r .act-s { grid-column: 1; } .act-card .card-head .btn, .act-card .card-head .act-ok { width: 100%; justify-content: center; } }
   .td-act > * + * { margin-top: 6px; } .pick-btn { white-space: nowrap; } @media (max-width: 820px) { .td-act { gap: 8px; } table.ans-table td.td-act { display: flex; } .td-act > * + * { margin-top: 0; } }
   .reset-btn { color: #be123c; border-color: var(--rose-border); white-space: nowrap; } .reset-btn:hover { background: var(--rose-soft); }
   .rs-who { margin: 0 0 10px; } .rs-who b { display: block; font-size: 1.1rem; } .rs-who span { color: var(--muted); } .rs-list { margin: 14px 0 0; padding-left: 20px; line-height: 1.7; color: var(--text-2); }
@@ -1106,7 +1113,7 @@
     <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
-    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9M10 20a2.2 2.2 0 0 0 4 0"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
     <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
@@ -1148,7 +1155,7 @@
     <button type="button" data-page="forms"><svg class="i"><use href="#i-file"/></svg><span data-short="แบบฟอร์ม">แบบฟอร์ม</span></button>
     <button type="button" data-page="follow"><svg class="i"><use href="#i-list"/></svg><span data-short="ผล IDP">ติดตามผล IDP ปี 70</span></button>
     <div class="nav-sec" data-nav-admin>สำหรับผู้ดูแลระบบ</div>
-    <button type="button" data-page="dashboard" data-nav-admin><svg class="i"><use href="#i-chart"/></svg><span data-short="ผู้ดูแล">ติดตามการเลือกทักษะ</span><svg class="i lk" data-lock><use href="#i-lock"/></svg></button>
+    <button type="button" data-page="dashboard" data-nav-admin><svg class="i"><use href="#i-chart"/></svg><span data-short="ผู้ดูแล">ติดตามการเลือกทักษะ</span><b class="nav-n hidden" id="act-n"></b><svg class="i lk" data-lock><use href="#i-lock"/></svg></button>
   </nav>
   <div class="spacer"></div>
   <div class="me hidden" id="me-box"></div>
@@ -1211,6 +1218,7 @@
     </div>
     <div class="admin-links hidden" data-admin="dashboard"></div>
     <div id="dash-gate"></div>
+    <div id="act-box" class="hidden" aria-live="polite"></div>
     <div id="dash-body" class="hidden"></div>
   </section>
   <section id="page-follow" class="hidden">
@@ -1523,7 +1531,7 @@
       if (on) sessionStorage.setItem(ADMIN_STORE + '_pin', state.pin || ''); else sessionStorage.removeItem(ADMIN_STORE + '_pin');
       if (state.adminLinks) sessionStorage.setItem(ADMIN_STORE + '_links', JSON.stringify(state.adminLinks)); else sessionStorage.removeItem(ADMIN_STORE + '_links');
     } catch (e) { }
-    refreshMe();
+    refreshMe(); actStart();
   }
   function renderAdminLinks() {
     document.querySelectorAll('[data-admin]').forEach(function (box) {
@@ -1711,7 +1719,7 @@
         if (sessionStorage.getItem(ADMIN_STORE) === '1') { state.admin = true; state.me = ''; state.pin = sessionStorage.getItem(ADMIN_STORE + '_pin') || ''; }
         var sl = sessionStorage.getItem(ADMIN_STORE + '_links'); if (state.admin && sl) state.adminLinks = JSON.parse(sl);
       } catch (e) { }
-      refreshMe(); go(currentPage); loadForms();
+      refreshMe(); go(currentPage); loadForms(); if (state.admin) actStart();
     }, function (e) { clear($('login-box')); showError($('init-msg'), e); });
   }
 
@@ -2867,9 +2875,70 @@
   }
 
   // ===== หน้า 3: แดชบอร์ด =====
+  // ===== แจ้งเตือนผู้ดูแล: ใครส่งข้อมูลมาแล้วบ้าง เมื่อไหร่ (ตรวจรายการใหม่ทุก 15 วินาที เฉพาะตอนเปิดหน้าจออยู่) =====
+  var ACT_MS = 15000, ACT_SEEN = 'idp_act_seen_v1';
+  function actStart() { clearTimeout(state.actTimer); state.actTimer = 0; if (state.admin) actPoll(); else { state.act = null; drawAct(); } }
+  function actNext() { clearTimeout(state.actTimer); state.actTimer = state.admin ? setTimeout(actPoll, ACT_MS) : 0; }
+  function actPoll() {
+    if (!state.admin || state.actBusy) return;
+    if (document.hidden) { actNext(); return; }
+    state.actBusy = true;
+    call('getActivity', [state.pin], function (d) {
+      state.actBusy = false; if (!state.admin) return;
+      var old = state.act, seen = null; state.act = d; state.actOff = false; state.actAt = new Date();
+      try { seen = localStorage.getItem(ACT_SEEN); } catch (e) { }
+      if (state.actSeen == null) state.actSeen = seen == null ? d.last : Number(seen);
+      if (state.actSeen > d.last) state.actSeen = d.last;
+      if (old == null || seen == null) actSave();
+      if (old && d.last !== old.last) {
+        var fresh = d.items.filter(function (x) { return x.row > old.last && !x.admin; });
+        if (fresh.length) toast(fresh.length === 1 ? fresh[0].name + (fresh[0].edit ? ' แก้ไขแผนแล้ว' : ' ส่งข้อมูลแล้ว') : 'มีผู้ส่งข้อมูลใหม่ ' + fresh.length + ' รายการ', 'i-bell');
+        state.plansAt = 0; if (currentPage === 'dashboard') dashSilent(); else state.dash = null;
+      }
+      drawAct(); actNext();
+    }, function (e) { state.actBusy = false; if (/ผู้ดูแลระบบเท่านั้น/.test(e && e.message || '')) return; state.actOff = true; drawAct(); actNext(); });
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && state.admin) { clearTimeout(state.actTimer); actPoll(); } });
+  function actSave() { try { localStorage.setItem(ACT_SEEN, String(state.actSeen)); } catch (e) { } }
+  function actNew() { return state.act ? state.act.items.filter(function (x) { return x.row > state.actSeen && !x.admin; }) : []; }
+  /** โหลดตารางใหม่โดยคงตำแหน่งหน้าจอและช่องค้นหาไว้ */
+  function dashSilent() {
+    call('getDashboard', [state.pin], function (d) {
+      state.dash = d; if (currentPage !== 'dashboard' || !state.admin) return;
+      var a = document.activeElement, typing = a && a.type === 'search' && $('dash-body').contains(a), y = window.scrollY;
+      $('dash-body').classList.add('still'); renderDashboard(); window.scrollTo({ top: y, behavior: 'instant' });
+      if (typing) { var q = $('dash-body').querySelector('input[type=search]'); q.focus({ preventScroll: true }); q.setSelectionRange(q.value.length, q.value.length); }
+    }, function () { });
+  }
+  /** 'd/M/yyyy HH:mm:ss' → ['วันนี้ 13:45 น.', '5 นาทีที่แล้ว'] */
+  function actTime(t) {
+    var m = String(t).match(/^(\d+)\/(\d+)\/(\d{4})\D+(\d+):(\d+)(?::(\d+))?/); if (!m) return [t, ''];
+    var y = +m[3] > 2400 ? m[3] - 543 : +m[3], d = new Date(y, m[2] - 1, +m[1], +m[4], +m[5], +(m[6] || 0)), now = new Date(), min = Math.floor((now - d) / 60000), hm = ('0' + m[4]).slice(-2) + ':' + m[5] + ' น.';
+    var day = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(y, m[2] - 1, +m[1])) / 86400000);
+    var ago = min < 0 ? '' : min < 1 ? 'เมื่อสักครู่' : min < 60 ? min + ' นาทีที่แล้ว' : min < 1440 ? Math.floor(min / 60) + ' ชั่วโมงที่แล้ว' : Math.floor(min / 1440) + ' วันที่แล้ว';
+    return [(day === 0 ? 'วันนี้' : day === 1 ? 'เมื่อวาน' : +m[1] + ' ' + ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'][m[2] - 1] + ' ' + String(y + 543).slice(-2)) + ' ' + hm, ago];
+  }
+  function actRow(x) {
+    var isNew = x.row > state.actSeen && !x.admin, r = el('div', 'act-r' + (isNew ? ' new' : '')), n = el('div'), b = el('b'), t = actTime(x.time), tm = el('div', 'act-t', t[0]);
+    b.appendChild(staffOf(x.name) ? nameNode(x.name) : el('span', null, x.name)); if (isNew) b.appendChild(el('span', 'act-new', 'ใหม่')); n.appendChild(b); n.appendChild(el('small', null, x.group)); r.appendChild(n);
+    r.appendChild(el('span', 'act-k' + (x.admin ? ' a' : x.edit ? ' e' : ''), x.admin ? 'แอดมินเลือกแทน' : x.edit ? 'แก้ไขแผน' : 'ส่งครั้งแรก'));
+    r.appendChild(el('span', 'act-s', x.skills.map(function (k) { return splitEn(k)[0]; }).join(', '))); if (t[1]) tm.appendChild(el('small', null, t[1])); r.appendChild(tm); return r;
+  }
+  function drawAct() {
+    var n = actNew().length, bd = $('act-n'), box = $('act-box'); bd.textContent = n > 29 ? '29+' : String(n); bd.classList.toggle('hidden', !n); bd.setAttribute('aria-label', 'ส่งใหม่ ' + n + ' รายการ');
+    clear(box); box.classList.toggle('hidden', !state.act || !state.init); if (!state.act || !state.init) return;
+    var c = el('div', 'card act-card'), h = cardHead('i-bell', 'การส่งข้อมูลล่าสุด', ' '), hint = h.querySelector('.hint'), it = state.act.items;
+    hint.className = 'hint act-live' + (state.actOff ? ' off' : ''); hint.textContent = state.actOff ? 'เชื่อมต่อไม่ได้ชั่วคราว ระบบกำลังลองใหม่' : 'อัปเดตอัตโนมัติ · ตรวจล่าสุด ' + [state.actAt.getHours(), state.actAt.getMinutes(), state.actAt.getSeconds()].map(function (v) { return ('0' + v).slice(-2); }).join(':') + ' น.';
+    h.lastChild.classList.add('grow');
+    if (n) { var ok = smallBtn('i-check', 'รับทราบแล้ว (' + n + ')', 'act-ok'); ok.addEventListener('click', function () { state.actSeen = state.act.last; actSave(); drawAct(); }); h.appendChild(ok); }
+    c.appendChild(h); it.slice(0, 5).forEach(function (x) { c.appendChild(actRow(x)); });
+    if (!it.length) { var e = el('div', 'empty'); e.appendChild(icon('i-bell')); e.appendChild(el('span', null, 'ยังไม่มีผู้ส่งข้อมูล เมื่อมีผู้ส่ง รายชื่อจะขึ้นที่นี่ทันที')); c.appendChild(e); }
+    if (it.length > 5) { var mb = smallBtn('i-list', 'ดูรายการทั้งหมด (' + it.length + ')', 'act-more'); mb.addEventListener('click', function () { var b = el('div'); state.act.items.forEach(function (x) { var r = actRow(x), nb = r.querySelector('.nm-btn'); if (nb) nb.addEventListener('click', closePop); b.appendChild(r); }); openPop({ icon: 'i-bell', title: 'การส่งข้อมูลล่าสุด', sub: 'แสดง 30 รายการล่าสุด ใหม่สุดอยู่บน', body: b, cls: 'act-m' }); }); c.appendChild(mb); }
+    box.appendChild(c);
+  }
   function showDashboard() {
-    if (!state.admin) { $('dash-body').classList.add('hidden'); renderAdminGate($('dash-gate')); return; }
-    clear($('dash-gate')); $('dash-body').classList.remove('hidden');
+    drawAct(); if (!state.admin) { $('dash-body').classList.add('hidden'); renderAdminGate($('dash-gate')); return; }
+    clear($('dash-gate')); $('dash-body').classList.remove('hidden', 'still');
     if (state.dash) renderDashboard(); else loading($('dash-body'), 'กำลังโหลดข้อมูลแดชบอร์ด…');
     call('getDashboard', [state.pin], function (d) { state.dash = d; renderDashboard(); if (state.dashY) { window.scrollTo({ top: state.dashY, behavior: 'instant' }); state.dashY = 0; } }, function (e) { adminFail(e, $('dash-body')); });
   }

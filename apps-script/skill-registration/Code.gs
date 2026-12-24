@@ -824,6 +824,28 @@ function getDashboard(pin) {
   return { total: total, done: done, groups: list, popular: popular, updated: Utilities.formatDate(new Date(), 'Asia/Bangkok', 'd/M/yyyy HH:mm') };
 }
 
+/**
+ * แจ้งเตือนผู้ดูแล: รายการส่งแผนล่าสุดจากชีทประวัติ (ใหม่สุดก่อน) หน้าเว็บเรียกซ้ำเป็นระยะ จึงอ่านจากแคชเป็นหลัก
+ * แคชถูกล้างทุกครั้งที่มีคนส่งแผน (writePlan_)
+ */
+function getActivity(pin) {
+  if (!verifyAdmin(pin)) throw new Error('หน้านี้สำหรับผู้ดูแลระบบเท่านั้น');
+  const cache = CacheService.getScriptCache(), hit = cache.get('act_v1');
+  if (hit) return JSON.parse(hit);
+  const sh = getBackupSheet_(), last = sh.getLastRow(), from = Math.max(2, last - 149), items = [];
+  const must = [skillLabel_(CONFIG.MANDATORY_TAB), CONFIG.LOCKED_SKILL].map(thaiOf_);
+  const rows = last >= from ? sh.getRange(from, 1, last - from + 1, BACKUP_HEADERS.length).getDisplayValues() : [];
+  for (let i = rows.length - 1; i >= 0 && items.length < 30; i--) {
+    const v = rows[i], src = v[15];
+    if (!v[1] || v[16] !== CONFIG.FISCAL_YEAR || src.indexOf('แอดมินล้าง') === 0) continue;
+    items.push({ row: from + i, time: v[0], name: v[1], group: v[3], edit: src.indexOf('แก้ไข') === 0, admin: src.indexOf('แอดมินเลือก') >= 0,
+      skills: [4, 6, 8, 10, 12].map(function (k) { return v[k]; }).filter(function (x) { return x && must.indexOf(thaiOf_(x)) < 0; }) });
+  }
+  const out = { last: last, items: items };
+  try { cache.put('act_v1', JSON.stringify(out), 300); } catch (err) { Logger.log('เก็บแคชไม่ได้: %s', err); }
+  return out;
+}
+
 function editOpen_() {
   if (!CONFIG.EDIT_DEADLINE) return true;
   return new Date().getTime() <= new Date(CONFIG.EDIT_DEADLINE + 'T23:59:59+07:00').getTime();
@@ -959,6 +981,7 @@ function writePlan_(person, items, source, byAdmin) {
       type = 'ลงทะเบียนใหม่';
     }
     getBackupSheet_().appendRow([now, person.name, person.position, person.group].concat(pairs, [skills.length, type + ' · ' + source, CONFIG.FISCAL_YEAR]));
+    SpreadsheetApp.flush(); CacheService.getScriptCache().remove('act_v1'); // ให้หน้าผู้ดูแลเห็นรายการใหม่ทันที
     try { hideUnusedSkills_(sh, 11, 4, sh.getLastRow() - 1); const bk = getBackupSheet_(); hideUnusedSkills_(bk, 11, 4, bk.getLastRow() - 1); } catch (err) { Logger.log('ซ่อนคอลัมน์ไม่ได้: %s', err); }
   } finally {
     lock.releaseLock();
@@ -1192,7 +1215,7 @@ function setup() {
   Logger.log('ไฟล์ Backup (ลงทะเบียนทักษะ + ประวัติการส่ง): %s', backupSS_().getUrl());
 }
 
-function clearCache() { CacheService.getScriptCache().removeAll(['courses_v6', 'locked_v1', 'roster_v1']); }
+function clearCache() { CacheService.getScriptCache().removeAll(['courses_v6', 'locked_v1', 'roster_v1', 'act_v1']); }
 
 
 /* ===== แบบฟอร์มประเมินความรู้ OJT & CC · คำตอบเก็บในไฟล์ Backup แท็บ OJT_SHEET ===== */

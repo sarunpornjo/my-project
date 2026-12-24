@@ -1162,6 +1162,17 @@ function driveFor_(map, name) {
 /** ลิงก์ไดรฟ์ของคนที่เข้าสู่ระบบ (หน้า "ข้อมูลของฉัน") */
 function getMyDrive(name) { return { name: name, url: driveFor_(getDriveLinks_(), eligiblePerson_(name).name) }; }
 
+/** ผลการอบรมรายทักษะของคนที่เข้าสู่ระบบ (หน้า "ข้อมูลของฉัน") · อ่านอย่างเดียว ผลผูกกับทักษะ + หลักสูตรเหมือน syncFollow_ */
+function getMyResult(name) {
+  const person = eligiblePerson_(name), reg = getRegistrations_()[person.name], sh = getFollowSheet_(), last = sh.getLastRow(), prev = {};
+  const row = last > 1 ? sh.getRange(2, 1, last - 1, FOLLOW_HEADERS.length).getDisplayValues().filter(function (r) { return String(r[0]).trim() === person.name; })[0] : null;
+  if (row) for (let i = 0; i < FOLLOW_MAX; i++) if (row[3 + i * 3]) prev[row[3 + i * 3] + '|' + row[4 + i * 3]] = statusKey_(row[5 + i * 3]) === 'pass';
+  const skills = (reg ? reg.plan : withLocked_([], lockedCourse_())).slice(0, FOLLOW_MAX).map(function (it) {
+    return { skill: it.skill, pass: !!prev[thaiOf_(it.skill) + '|' + (it.courses || []).map(function (c) { return c.name; }).join(', ')] };
+  });
+  return { name: person.name, skills: skills, total: Math.max(CONFIG.MIN_SKILLS, skills.length), pass: followPct_(skills) === 100 };
+}
+
 function setup() {
   const hrd = hrdSS_();
   Logger.log('ไฟล์ฐานข้อมูล: %s', hrd.getName());
@@ -1341,6 +1352,8 @@ function fillOjtDoc_(body, d, total, pass) {
   OJT_FIELDS.filter(function (f) { return f.type === 'score'; }).forEach(function (f, i) {
     OJT_LEVELS.forEach(function (l) { v['ABC'[i] + l[0]] = Number(d[f.key]) === l[0] ? '✓' : ' '; });
   });
+  // ช่องลงนาม: แสดงเฉพาะชื่อตำแหน่ง ไม่มีคำว่า "ตำแหน่ง" นำหน้า
+  ['POS2', 'RPOS'].forEach(function (k) { body.replaceText('ตำแหน่ง\\s*\\{\\{' + k + '\\}\\}', '{{' + k + '}}'); });
   Object.keys(v).forEach(function (k) { body.replaceText('\\{\\{' + k + '\\}\\}', v[k]); });
   setOjtSizes_(body, OJT_SIZE.body);
 }
@@ -1403,7 +1416,7 @@ function buildOjtDoc_(body, d, total, pass) {
   (d['ข้อคิดเห็น/ข้อเสนอแนะของผู้ประเมิน'] || '-').split('\n').forEach(function (t) { para(t || ' ', { indent: 16 }); });
   para(' ');
   // ช่องลงนาม: ผู้ถูกประเมิน | ผู้ประเมิน
-  const sign = function (who, name, pos, tail) { return ['ลงชื่อ ' + LINE + ' ' + tail, '( ' + name + ' )', 'ตำแหน่ง ' + pos, '........../........../..........', who].join('\n'); };
+  const sign = function (who, name, pos, tail) { return ['ลงชื่อ ' + LINE + ' ' + tail, '( ' + name + ' )', pos, '........../........../..........', who].join('\n'); };
   const st = body.appendTable([[sign('ผู้ถูกประเมิน', d['ชื่อ-นามสกุล'], d['ตำแหน่ง'], 'รับทราบ'), sign('ผู้ประเมิน', d['ชื่อผู้ประเมิน'], d['ตำแหน่งผู้ประเมิน'], '')]]);
   st.setBorderWidth(0);
   [0, 1].forEach(function (c) { st.setColumnWidth(c, 243); cellStyle(st, 0, c, { align: HA.CENTER, after: 3 }); st.getCell(0, c).setVerticalAlignment(VA.TOP); });

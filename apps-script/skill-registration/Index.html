@@ -119,6 +119,7 @@
   .avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: .95rem; color: var(--primary); background: var(--primary-soft); flex-shrink: 0; }
   .n-btn .grow { flex: 1; min-width: 0; }
   .n-btn .n { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-weight: 600; color: var(--text); font-size: .96rem; line-height: 1.35; }
+  .n-btn .n > span:first-child { white-space: nowrap; }
   .n-btn .p { display: block; font-size: .8rem; color: var(--muted); line-height: 1.35; margin-top: 2px; }
   .n-btn .done-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 0.8rem; font-weight: 600; color: var(--green); background: var(--green-soft); border: 1px solid var(--green-border); padding: 3px 10px; border-radius: 99px; white-space: nowrap; }
   .n-btn .done-tag svg.i { width: 12px; height: 12px; stroke-width: 2.6; }
@@ -330,7 +331,10 @@
   .stack .ok { background: #a7e8c0; color: #14532d; }
   .stack .no { background: #fbc5c9; color: #881337; }
   .pop-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(420px,1fr)); gap: 8px 28px; }
-  .hbar { display: grid; grid-template-columns: minmax(180px,270px) minmax(0,1fr) 60px; gap: 12px; align-items: center; padding: 6px 0; font-size: .88rem; }
+  button.hbar { width: 100%; border: 0; border-radius: 12px; background: none; font: inherit; text-align: left; cursor: pointer; } button.hbar:hover { background: #f8fafc; } .hbar .track, .hbar .fill { display: block; }
+  .pop-m.sp-m { max-width: 760px; } .sp-g + .sp-g { margin-top: 16px; } .sp-g h3 { display: flex; justify-content: space-between; margin: 0 0 8px; padding: 7px 12px; border-radius: 10px; background: #f1f5f9; font-size: .95rem; } .sp-g h3 span { font-weight: 500; color: var(--muted); white-space: nowrap; }
+  .sp-names { display: grid; grid-template-columns: repeat(auto-fill,minmax(210px,1fr)); gap: 8px; } .sp-n { padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; font: inherit; color: var(--text); text-align: left; cursor: pointer; } .sp-n:hover { border-color: var(--primary); } .sp-n b { display: block; font-weight: 600; white-space: nowrap; } .sp-n small { color: var(--muted); }
+  .hbar { display: grid; grid-template-columns: minmax(180px,270px) minmax(0,1fr) 60px; gap: 12px; align-items: center; padding: 6px 8px; font-size: .88rem; }
   .hbar .track { height: 18px; background: var(--surface-subtle); border-radius: 99px; overflow: hidden; }
   .hbar .fill { height: 100%; background: #bfdbfe; border-radius: 99px; min-width: 6px; }
   .hbar .gl { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 600; }
@@ -550,7 +554,7 @@
   .f-list { display: flex; flex-direction: column; gap: 8px; }
   .f-row { display: grid; grid-template-columns: minmax(200px, 1fr) 2.4fr auto; gap: 14px; align-items: center; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; }
   .nm-btn { padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: #93c5fd; text-underline-offset: 3px; } .nm-btn:hover { color: var(--primary); }
-  #v-people .group-section { margin-top: 18px; }
+  #v-people .group-section { margin-top: 18px; } #v-people .n-grid { grid-template-columns: repeat(auto-fill,minmax(min(100%,300px),1fr)); }
   .me-ok.no { color: #fecaca !important; }
   .f-who b { display: block; } .f-who span { font-size: .82rem; color: var(--muted); }
   .f-chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -620,9 +624,7 @@
   .me-rh:hover { background: #f8fafc; }
   .me-res { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 5px 12px; border-radius: 99px; border: 1.5px solid var(--line); color: var(--muted); font-size: .86rem; font-weight: 700; white-space: nowrap; } .me-res svg.i { width: 15px; height: 15px; }
   .me-res.g { color: #14532d; border-color: #86dba6; background: #dcfce7; } .me-res.r { color: #881337; border-color: #f8a5ac; background: #ffe4e6; }
-  .me-sum { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; padding: 14px 18px; border-radius: 16px; background: #fff1f2; border: 1.5px solid #fbc5c9; color: #881337; } .me-sum.g { background: #f0fdf4; border-color: #86dba6; color: #14532d; }
-  .me-sum .grow { flex: 1; min-width: 0; } .me-sum b { display: block; font-size: 1.08rem; } .me-sum span { font-size: .92rem; } .ms-i { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 12px; background: #fff; }
-  .ms-t { height: 8px; margin-top: 8px; border-radius: 99px; background: #fff; overflow: hidden; } .ms-t i { display: block; height: 100%; border-radius: 99px; background: #86dba6; }
+  .me-sum { display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border-radius: 99px; background: #fff1f2; border: 1.5px solid #fbc5c9; color: #881337; font-size: .9rem; font-weight: 700; white-space: nowrap; } .me-sum.g { background: #dcfce7; border-color: #86dba6; color: #14532d; } .me-sum svg.i { width: 16px; height: 16px; }
   .me-rt { flex: 1 1 auto; min-width: 0; }
   .me-rt b { display: block; font-size: 1.02rem; }
   .me-sub { display: block; font-size: .86rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -967,7 +969,7 @@
     .f-table .f-tr.f-row { grid-template-columns: minmax(0,1fr) auto; gap: 8px 12px; } .f-table .f-tr.f-row > * { grid-column: 1 / -1; min-width: 0; }
     .f-table .f-tr.f-row > .f-who, .f-table .f-tr.f-row > :first-child { grid-column: 1; } .f-table .f-tr.f-row > .f-dcell { grid-column: 2; grid-row: 1; }
   }
-  .me-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+  .me-btns { align-items: center; display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
   /* ===== หน้าคำชี้แจง 3 ทักษะ ===== */
   .in-h { margin: 0 0 16px; font-size: 1.3rem; color: #1e3a8a; } .in-sh { margin: 22px 0 10px; font-size: 1.05rem; }
   .in-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
@@ -1023,7 +1025,6 @@
   .crs-sec { margin-bottom: 16px; padding: 0 16px 16px; overflow: hidden; border: 1.5px solid var(--line-strong); border-radius: 16px; background: #f8fafc; } .crs-sec .cat-title { margin: 0 -16px 20px; padding: 12px 16px; background: #ccfbf1; border-bottom: 1.5px solid #99f6e4; color: #134e4a; font-size: 1.1rem; } .crs-sec .cat-title svg.i { color: #0f766e; flex: none; } .crs-sec .cat-title .cnt { margin-left: auto; flex: none; border: 0; background: #fff; color: #134e4a; white-space: nowrap; }
   .crs .courses { margin-bottom: 0; }
   .dash-list, #follow-list { scroll-margin-top: 14px; }
-  button.fill { border: 0; padding: 0; cursor: pointer; }
   .reset-btn { color: #be123c; border-color: var(--rose-border); white-space: nowrap; } .reset-btn:hover { background: var(--rose-soft); } .td-act.none { color: var(--muted); }
   .rs-who { margin: 0 0 10px; } .rs-who b { display: block; font-size: 1.1rem; } .rs-who span { color: var(--muted); } .rs-list { margin: 14px 0 0; padding-left: 20px; line-height: 1.7; color: var(--text-2); }
   .rs-yes { background: #dc2626; } .rs-yes:hover:not(:disabled) { background: #b91c1c; }
@@ -1425,7 +1426,6 @@
   function shade(hex, k) { var n = parseInt(hex.slice(1), 16), f = function (v) { return Math.round(v * (1 - k)); }; return '#' + ((1 << 24) + (f(n >> 16) << 16) + (f((n >> 8) & 255) << 8) + f(n & 255)).toString(16).slice(1); }
   function toneFor(tab, m) { if (m) return MANDATORY_TONE; if (SKILL_TONE[tab]) return SKILL_TONE[tab]; var i = Object.keys(SKILL_ICON).indexOf(tab); return TONES[(i < 0 ? tab.length : i) % TONES.length]; }
   function skillIcon(tab, m) { var t = toneFor(tab, m), d = el('span', 'ico'); d.style.background = t[0]; d.style.color = t[1]; d.appendChild(icon(SKILL_ICON[tab] || 'i-sparkle')); return d; }
-  function initials(name) { return name.trim().replace(/^[เแโใไ]/, '').charAt(0); }
   function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
   function txt(n, s) { n.appendChild(document.createTextNode(s)); return n; }
 
@@ -1598,7 +1598,7 @@
     var current = '';
 
     function personBtn(p, sub, tag) {
-      var b = el('button', 'n-btn'); b.type = 'button'; b.appendChild(el('span', 'avatar', initials(p.name)));
+      var b = el('button', 'n-btn'); b.type = 'button';
       var mid = el('span', 'grow'), nm = el('span', 'n'); nm.appendChild(el('span', null, p.name));
       var lb = leadBadge(p); if (lb) nm.appendChild(lb);
       mid.appendChild(nm); if (sub) mid.appendChild(el('span', 'p', sub)); b.appendChild(mid);
@@ -1751,7 +1751,7 @@
     if (p.role) { var rp = el('span', 'role-pill'); rp.appendChild(icon(p.role.indexOf('เขต') >= 0 && p.role.indexOf('หัวหน้า') < 0 ? 'i-pin' : 'i-star')); txt(rp, p.role); sub.appendChild(rp); }
   }
   function personCard(p, sub) {
-    var b = el('button', 'n-btn'); b.type = 'button'; b.appendChild(el('span', 'avatar', initials(p.name)));
+    var b = el('button', 'n-btn'); b.type = 'button';
     var mid = el('span', 'grow'), nm = el('span', 'n'); nm.appendChild(el('span', null, p.name));
     var lb = leadBadge(p); if (lb) nm.appendChild(lb);
     mid.appendChild(nm); if (sub) mid.appendChild(el('span', 'p', sub)); b.appendChild(mid); return b;
@@ -1958,7 +1958,7 @@
       var ln = el('div', 'error'); ln.appendChild(icon('i-lock')); ln.appendChild(el('span', null, 'หมดเวลาแก้ไขแล้ว หากต้องการแก้ไข กรุณาติดต่อทีม HRD')); act.appendChild(ln);
     }
     hero.appendChild(act); box.appendChild(hero);
-    var sumBox = el('div'), slots = []; sumBox.setAttribute('aria-live', 'polite'); box.appendChild(sumBox);
+    var sumBox = el('div', 'me-sumbox'), slots = []; sumBox.setAttribute('aria-live', 'polite');
     // แผนที่บันทึกก่อนเปลี่ยนหลักเกณฑ์: แจ้งให้ปรับเป็น 3 ทักษะ (ข้อมูลเดิมยังอยู่)
     if (state.init.needUpdate[p.name]) {
       var nu = el('div', 'need-up'); nu.appendChild(icon('i-alert')); var nw = el('div', 'grow'); nw.appendChild(el('b', null, view ? 'แผนนี้ยังไม่ได้ปรับตามหลักเกณฑ์ใหม่' : 'โปรดปรับแผนของท่านให้ตรงตามหลักเกณฑ์ใหม่'));
@@ -1998,7 +1998,7 @@
     card.appendChild(list); box.appendChild(card);
     var sb = el('button', 'btn sm danger me-todo'); sb.type = 'button'; sb.appendChild(icon('i-alert')); txt(sb, 'สิ่งที่ต้องดำเนินการต่อ');
     sb.addEventListener('click', showNext);
-    if (!view) { var hb2 = el('div', 'me-btns'); hb2.appendChild(sb); h.appendChild(hb2); }
+    var hb2 = el('div', 'me-btns'); hb2.appendChild(sumBox); if (!view) hb2.appendChild(sb); h.appendChild(hb2);
     // ผ่าน / ยังไม่ผ่าน ของแต่ละทักษะ และภาพรวม
     state.meDraw = function () {
       var r = (state.myRes || {})[p.name]; clear(sumBox);
@@ -2009,11 +2009,8 @@
         x.node.classList.toggle('hidden', !hit); // ระหว่างรอผลจากชีท: ยังไม่แสดงป้าย
       });
       if (!r || r.error) return;
-      var n = r.skills.filter(function (k) { return k.pass; }).length, sm = el('div', 'me-sum' + (r.pass ? ' g' : '')), si = el('span', 'ms-i'), sw = el('div', 'grow'), tr = el('div', 'ms-t'), bar = el('i');
-      si.appendChild(icon(r.pass ? 'i-award' : 'i-chart')); sm.appendChild(si);
-      sw.appendChild(el('b', null, r.pass ? (view ? '' : 'ยินดีด้วย! ท่าน') + 'ผ่านครบตามแผน IDP ปี 2570 แล้ว' : 'ผลการอบรม IDP: ยังไม่ผ่าน'));
-      sw.appendChild(el('span', null, 'ผ่านแล้ว ' + n + ' จาก ' + r.total + ' ทักษะ' + (r.pass ? '' : ' · เมื่อผ่านครบทุกทักษะ ผลรวมจะเปลี่ยนเป็น "ผ่าน"')));
-      bar.style.width = Math.round(n / r.total * 100) + '%'; tr.appendChild(bar); sw.appendChild(tr); sm.appendChild(sw); sumBox.appendChild(sm);
+      var n = r.skills.filter(function (k) { return k.pass; }).length, sm = el('span', 'me-sum' + (r.pass ? ' g' : ''));
+      sm.appendChild(icon(r.pass ? 'i-award' : 'i-clock')); txt(sm, (r.pass ? 'ผ่านครบแล้ว ' : 'ผ่านแล้ว ') + n + '/' + r.total + ' ทักษะ'); sumBox.appendChild(sm);
       if (r.pass && !view) cheerMe(p.name);
     };
     state.meDraw();
@@ -2949,6 +2946,22 @@
     document.body.removeChild(ta);
   }
 
+  /** ป็อปอัพรายชื่อผู้ที่มีทักษะนั้น แยกตามกลุ่ม · กดชื่อเพื่อดูข้อมูลรายบุคคล */
+  function showSkillPeople(k) {
+    var b = el('div', 'sp-list'), total = 0, other = k === state.init.otherLabel;
+    state.dash.groups.forEach(function (g) {
+      var ps = sortPeople(g.people).filter(function (p) { return p.skills.some(function (x) { return x === k || (other && x.indexOf(otherPrefix()) === 0); }); }); if (!ps.length) return; total += ps.length;
+      var sec = el('div', 'sp-g'), h = el('h3', null, g.group); h.appendChild(el('span', null, ps.length + ' คน')); sec.appendChild(h);
+      var ul = el('div', 'sp-names');
+      ps.forEach(function (p) {
+        var c = el('button', 'sp-n'); c.type = 'button'; c.appendChild(el('b', null, p.name));
+        if (other) c.appendChild(el('small', null, p.skills.filter(function (x) { return x.indexOf(otherPrefix()) === 0; }).map(function (x) { return x.slice(otherPrefix().length).trim(); }).join(', ')));
+        c.addEventListener('click', function () { closePop(); viewPerson(p.name); }); ul.appendChild(c);
+      });
+      sec.appendChild(ul); b.appendChild(sec);
+    });
+    openPop({ icon: 'i-users', title: splitEn(k)[0], sub: total + ' คน · กดที่ชื่อเพื่อดูข้อมูลรายบุคคล', body: b, cls: 'sp-m' });
+  }
   function renderDashboard() {
     var d = state.dash, body = $('dash-body'); clear(body);
     var up = $('dash-updated'); clear(up); txt(up, 'อัปเดตล่าสุด ' + d.updated + ' น. · เฉพาะข้าราชการที่ยังปฏิบัติงานอยู่');
@@ -2985,13 +2998,13 @@
     c2.appendChild(gc); grid.appendChild(c2); body.appendChild(grid);
 
     if (d.popular && d.popular.length) {
-      var pc = el('div', 'card fade'); pc.appendChild(cardHead('i-star', 'ทักษะยอดนิยมที่มีผู้เลือก', 'จัดอันดับตามจำนวนบุคลากรที่เลือกพัฒนา · กดที่แท่งเพื่อดูรายชื่อด้านล่าง'));
+      var pc = el('div', 'card fade'); pc.appendChild(cardHead('i-star', 'ทักษะยอดนิยมที่มีผู้เลือก', 'จัดอันดับตามจำนวนบุคลากรที่เลือกพัฒนา · กดที่ทักษะเพื่อดูว่ามีใครบ้าง'));
       var maxC = Math.max(1, d.popular[0].count), idx = state.init ? skillIndex() : {}, pgrid = el('div', 'pop-grid');
       d.popular.forEach(function (p) {
-        var r = el('div', 'hbar'), gl = el('span', 'gl'), si = idx[p.skill];
+        var r = el('button', 'hbar'), gl = el('span', 'gl'), si = idx[p.skill]; r.type = 'button'; r.setAttribute('aria-haspopup', 'dialog'); r.addEventListener('click', function () { showSkillPeople(p.skill); });
         var tn = state.init ? skillTone(p.skill) : TONES[0], sic = skillIcon(si ? si.tab : 'อื่นๆ'); sic.style.background = tn[0]; sic.style.color = tn[1]; gl.appendChild(sic); gl.appendChild(el('span', null, splitEn(p.skill)[0])); r.appendChild(gl);
-        var tr = el('div', 'track'), f = el('button', 'fill'); f.type = 'button'; f.setAttribute('aria-label', 'ดูรายชื่อผู้ที่มี' + p.skill); f.addEventListener('click', function () { pickList('all', '', p.skill); }); f.style.width = (p.count / maxC * 100) + '%'; f.style.background = tn[1] + '55'; tr.appendChild(f); r.appendChild(tr);
-        attachTip(f, p.skill + ': ' + p.count + ' คน' + (p.mandatory ? ' (ทักษะบังคับ ข้าราชการทุกคน)' : '')); r.appendChild(el('b', null, p.count + ' คน')); pgrid.appendChild(r);
+        var tr = el('span', 'track'), f = el('span', 'fill'); f.style.width = (p.count / maxC * 100) + '%'; f.style.background = tn[1] + '55'; tr.appendChild(f); r.appendChild(tr);
+        r.appendChild(el('b', null, p.count + ' คน')); pgrid.appendChild(r);
       });
       pc.appendChild(pgrid); body.appendChild(pc);
     }

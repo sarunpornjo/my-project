@@ -839,7 +839,13 @@ function editDeadlineText_() {
  * บันทึกแผน IDP ที่เลือกเอง
  * plan = { items: [{ skill, courses: [ชื่อหลักสูตร], other: 'หลักสูตรอื่นๆ ที่พิมพ์เอง' }], others: ['ทักษะ/หลักสูตรอื่นๆ ที่พิมพ์เอง'] }
  */
-function submitPlan(name, plan) {
+function submitPlan(name, plan) { return savePlan_(name, plan, false); }
+/** ผู้ดูแลระบบเลือกหรือแก้ไขทักษะแทนบุคลากร (ทำได้แม้เลยกำหนดแก้ไข และบันทึกในประวัติว่าแอดมินเป็นผู้เลือก) */
+function submitPlanFor(pin, name, plan) {
+  if (!verifyAdmin(pin)) throw new Error('หน้านี้สำหรับผู้ดูแลระบบเท่านั้น');
+  return savePlan_(name, plan, true);
+}
+function savePlan_(name, plan, byAdmin) {
   const person = eligiblePerson_(name);
   plan = plan || {};
   const valid = validSkillLabels_(), mandatory = skillLabel_(CONFIG.MANDATORY_TAB), sc = skillCourses_();
@@ -877,7 +883,7 @@ function submitPlan(name, plan) {
   const all = withLocked_(items, lockedCourse_());
   if (all.length < CONFIG.MIN_SKILLS) throw new Error('กรุณาเลือกทักษะเพิ่มเติม 1 ทักษะ (รวมทักษะบังคับเป็น ' + CONFIG.MIN_SKILLS + ' ทักษะ)');
   if (all.length > CONFIG.MAX_SKILLS) throw new Error('เลือกทักษะเพิ่มเติมได้ 1 ทักษะ (รวมทักษะบังคับไม่เกิน ' + CONFIG.MAX_SKILLS + ' ทักษะ)');
-  return writePlan_(person, all, 'เลือกทักษะ (ดิจิทัล + โน้มน้าว + 1 ทักษะ)');
+  return writePlan_(person, all, byAdmin ? 'แอดมินเลือกทักษะแทน' : 'เลือกทักษะ (ดิจิทัล + โน้มน้าว + 1 ทักษะ)', byAdmin);
 }
 
 /**
@@ -933,7 +939,7 @@ function planText_(items) {
   }).join('\n');
 }
 
-function writePlan_(person, items, source) {
+function writePlan_(person, items, source, byAdmin) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   let type;
@@ -942,7 +948,7 @@ function writePlan_(person, items, source) {
     const skills = items.map(function (it) { return it.skill; });
     const pairs = skillCoursePairs_(items), json = JSON.stringify(items);
     const sh = getRegSheet_(), existing = getRegistrations_()[person.name];
-    if (existing && !editOpen_()) throw new Error('หมดเวลาแก้ไขแล้ว (แก้ไขได้ถึงวันที่ ' + editDeadlineText_() + ') หากต้องการแก้ไข กรุณาติดต่อทีม HRD');
+    if (existing && !byAdmin && !editOpen_()) throw new Error('หมดเวลาแก้ไขแล้ว (แก้ไขได้ถึงวันที่ ' + editDeadlineText_() + ') หากต้องการแก้ไข กรุณาติดต่อทีม HRD');
     const W = REG_HEADERS.length;
     if (existing) {
       const firstTime = sh.getRange(existing.row, 1).getDisplayValue();

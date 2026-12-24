@@ -373,7 +373,7 @@ function isOcsc_(c) { return /สำนักงาน\s*ก\.พ\.(?!ร)/.test
 const RECOMMEND = [
   'ปัญญาประดิษฐ์กับการทำงาน (Working with AI)',
   'ความมั่นคงปลอดภัยบนอินเทอร์เน็ตและการปฏิบัติตนสำหรับข้าราชการยุคดิจิทัล',
-  'การใช้ Microsoft Excel เพื่อการบริหารข้อมูล',
+  'Data Analytics',
   'การคิดเชิงวิพากษ์และการจัดการปัญหา',
   'การสื่อสารในภาวะวิกฤติ (Crisis Communication)',
   'การสร้างทีมงานที่มีประสิทธิภาพ',
@@ -777,7 +777,7 @@ function getCourses() {
       if (src) src.categories.forEach(function (c) {
         if (it.srcCats.indexOf(c.name) >= 0) { used[it.srcTab + '|' + c.name] = true; c.courses.forEach(add); }
       });
-      cats.push({ name: it.cat, courses: markBest_(courses) });
+      cats.push({ name: it.cat, courses: it.label === CONFIG.LOCKED_SKILL ? courses.map(function (c) { return Object.assign({}, c, { must: true }); }) : markBest_(courses) }); // must = อย. กำหนดให้ทุกคนต้องมี
     });
     groups.push({ g: g, cats: cats });
   });
@@ -864,9 +864,11 @@ function getActivity(pin) {
   const sh = getBackupSheet_(), last = sh.getLastRow(), from = Math.max(2, last - 149), items = [];
   const must = [skillLabel_(CONFIG.MANDATORY_TAB), CONFIG.LOCKED_SKILL].map(thaiOf_);
   const rows = last >= from ? sh.getRange(from, 1, last - from + 1, BACKUP_HEADERS.length).getDisplayValues() : [];
+  const reg = getRegistrations_(), cleared = {}; // ข้อมูลที่ถูกล้างแล้วไม่แสดงในหน้าเว็บ (ยังอยู่ในชีทประวัติ)
   for (let i = rows.length - 1; i >= 0 && items.length < 30; i--) {
     const v = rows[i], src = v[15];
-    if (!v[1] || v[16] !== CONFIG.FISCAL_YEAR || src.indexOf('แอดมินล้าง') === 0) continue;
+    if (src.indexOf('แอดมินล้าง') === 0) cleared[v[1]] = true;
+    if (!reg[v[1]] || cleared[v[1]] || v[16] !== CONFIG.FISCAL_YEAR) continue;
     items.push({ row: from + i, time: v[0], name: v[1], group: v[3], edit: src.indexOf('แก้ไข') === 0, admin: src.indexOf('แอดมินเลือก') >= 0,
       skills: [4, 6, 8, 10, 12].map(function (k) { return v[k]; }).filter(function (x) { return x && must.indexOf(thaiOf_(x)) < 0; }) });
   }
@@ -970,7 +972,7 @@ function resetPlan(pin, name) {
       fs.getRange(k, FOLLOW_COL.time).setValue('');
     }
     mine.reverse().forEach(function (x) { sh.deleteRow(x.row); });
-    SpreadsheetApp.flush();
+    SpreadsheetApp.flush(); CacheService.getScriptCache().remove('act_v1');
   } finally {
     lock.releaseLock();
   }

@@ -367,7 +367,7 @@ function courseLevelRank_(lv) {
 }
 function isOcsc_(c) { return /สำนักงาน\s*ก\.พ\.(?!ร)/.test(String((c && c.provider) || '')); }
 /**
- * หลักสูตรแนะนำ: ทักษะละ 1 หลักสูตร เฉพาะของสำนักงาน ก.พ.
+ * หลักสูตรแนะนำ: ใช้ตามรายการ RECOMMEND (ทักษะหนึ่งใส่ได้มากกว่า 1 หลักสูตร)
  * มีของ ก.พ. หลักสูตรเดียว → แนะนำหลักสูตรนั้น · มีหลายหลักสูตร → ใช้ตามรายการ RECOMMEND · ไม่มีของ ก.พ. → ไม่ขึ้นแนะนำ
  */
 const RECOMMEND = [
@@ -375,7 +375,7 @@ const RECOMMEND = [
   'ความมั่นคงปลอดภัยบนอินเทอร์เน็ตและการปฏิบัติตนสำหรับข้าราชการยุคดิจิทัล',
   'Data Analytics',
   'การคิดเชิงวิพากษ์และการจัดการปัญหา',
-  'การสื่อสารในภาวะวิกฤติ (Crisis Communication)',
+  'การสื่อสารที่มีประสิทธิภาพ',
   'การสร้างทีมงานที่มีประสิทธิภาพ',
   'นโยบายสาธารณะ',
   'การวางแผนปฏิบัติงานโครงการและการดำเนินการตามแผน',
@@ -386,12 +386,16 @@ const RECOMMEND = [
   'ความรู้พื้นฐานการบริหารทรัพยากรบุคคล',
   'การบัญชีและการจัดการทางการเงิน',
   'ความรู้เกี่ยวกับการจัดซื้อจัดจ้างและการบริหารพัสดุภาครัฐ (Knowledge of Public Procurement and Supplies Administration)',
-  'การเขียนหนังสือราชการ : เสริมทักษะการเขียนหนังสือราชการ',
+  'หลักสูตรการเขียนหนังสือราชการ 1 - 3 บทเรียน', // ของ อย. (ทักษะนี้แนะนำ 2 หลักสูตร)
+  'ศิลปะในการเขียนและแก้ร่างหนังสือติดต่อราชการ',
 ];
+function recIndex_(c) { return RECOMMEND.map(courseKey_).indexOf(courseKey_(c.name)); }
 function markBest_(list) {
-  const own = byLevel_(list.filter(isOcsc_)), keys = RECOMMEND.map(courseKey_);
-  const best = list.filter(function (c) { return c.fda; })[0] || (own.length < 2 ? own[0] : own.filter(function (c) { return keys.indexOf(courseKey_(c.name)) >= 0; })[0] || own[0]);
-  return byLevel_(list.map(function (c) { return Object.assign({}, c, { best: c === best }); }));
+  const fda = list.filter(function (c) { return c.fda; }), own = byLevel_(list.filter(isOcsc_));
+  const named = list.filter(function (c) { return recIndex_(c) >= 0; }).sort(function (a, b) { return recIndex_(a) - recIndex_(b); });
+  const best = fda.length ? fda : named.length ? named : own.slice(0, 1);
+  const rest = list.filter(function (c) { return best.indexOf(c) < 0; });
+  return best.map(function (c) { return Object.assign({}, c, { best: true }); }).concat(byLevel_(rest.map(function (c) { return Object.assign({}, c, { best: false }); })));
 }
 function isFda_(c) { return /อย\.|คณะกรรมการอาหารและยา/.test(String((c && c.provider) || '')); }
 function recRank_(c) { return c.best ? 0 : isOcsc_(c) ? 1 : 2; }

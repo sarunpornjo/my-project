@@ -376,7 +376,7 @@
   table.ans-table tr:last-child td { border-bottom: 0; }
   @media (min-width: 821px) { /* ทุกกลุ่มใช้ความกว้างคอลัมน์ชุดเดียวกัน */
     table.ans-table { table-layout: fixed; min-width: 1020px; } table.ans-table td { vertical-align: middle; }
-    .ans-table th:nth-child(1) { width: 50px; } .ans-table th:nth-child(2) { width: 18%; } .ans-table th:nth-child(3) { width: 128px; } .ans-table th:nth-child(5) { width: 24%; } .ans-table th:nth-child(6) { width: 120px; } .ans-table th:nth-child(7) { width: 104px; } .ans-table th:nth-child(8) { width: 146px; }
+    .ans-table th:nth-child(1) { width: 50px; } .ans-table th:nth-child(2) { width: 15%; } .ans-table th:nth-child(3) { width: 128px; } .ans-table th:nth-child(5) { width: 20%; } .ans-table th:nth-child(6) { width: 168px; } .ans-table th:nth-child(7) { width: 104px; } .ans-table th:nth-child(8) { width: 146px; }
   }
   table.ans-table tbody tr:hover { background: #f8fbff; }
   .td-num { width: 48px; color: var(--muted); font-weight: 600; text-align: center; }
@@ -548,12 +548,12 @@
   .f-ctrl .select-wrap input, .f-ctrl .select-wrap select, .f-ctrl .f-clear { height: 48px; min-height: 48px; margin: 0; }
   .f-ctrl .f-clear { padding: 0 16px; }
   .f-table { display: flex; flex-direction: column; gap: 8px; }
-  .f-table .f-tr { display: grid; grid-template-columns: minmax(220px, 1.2fr) minmax(0, 1.7fr) 130px 120px 50px 136px; gap: 14px; align-items: center; }
+  .f-table .f-tr { display: grid; grid-template-columns: minmax(220px, 1.2fr) minmax(0, 1.6fr) 146px 116px 50px 136px; gap: 14px; align-items: center; }
   .f-th { padding: 8px 14px; border-radius: 10px; background: #f1f5f9; font-weight: 700; font-size: .86rem; color: var(--text-2); }
   .f-th > div:nth-child(3), .f-th > div:nth-child(5) { text-align: center; }
-  .f-nc { display: flex; flex-direction: column; align-items: center; gap: 4px; } .f-nc > b { font-size: 1.2rem; line-height: 1.2; } .f-ncl { display: none; } .f-cb { white-space: nowrap; }
+  .f-nc { display: flex; flex-direction: column; align-items: center; gap: 4px; } .nc-t { display: flex; gap: 8px; white-space: nowrap; font-size: .86rem; color: var(--text-2); } .nc-t b { font-size: 1.1rem; color: var(--text); } .nc-t.zero, .nc-t.zero b { color: var(--muted); } .f-ncl { display: none; } .f-cb { white-space: nowrap; }
   @media (max-width: 1320px) { .f-nc { flex-direction: row; gap: 10px; flex-wrap: wrap; } .f-ncl { display: inline; color: var(--text-2); font-size: .88rem; } }
-  .pc { display: grid; gap: 14px; } .pc section { display: grid; gap: 8px; } .pc-h { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; } .pc-no { margin: 0; color: #92400e; font-weight: 600; } table.ans-table .td-cn { text-align: center; } td.td-cn { font-weight: 700; font-size: 1.05rem; }
+  .pc { display: grid; gap: 14px; } .pc section { display: grid; gap: 8px; } .pc-h { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; } .pc-no { margin: 0; color: #92400e; font-weight: 600; } table.ans-table .td-cn { text-align: center; } table.ans-table th.td-cn { white-space: normal; }
   .f-table .f-row { padding: 10px 14px; }
   .f-who span { display: block; }
   .f-dcell { display: flex; justify-content: center; }
@@ -1133,10 +1133,10 @@
   @media (max-width: 400px) { .side nav button span[data-short]::after { font-size: 11px; } }
   /* ตารางสถานะการตอบ: จอกว้างไม่พอ 7 คอลัมน์ → หลักสูตรอยู่ใต้ทักษะ วันที่อยู่ใต้สถานะ */
   @media (max-width: 1759px) { .ans-table td.none { display: none !important; } .td-crs::before { content: 'หลักสูตรที่เลือกเพิ่มเติม'; display: block; margin: 2px 0 4px; font-size: .8rem; font-weight: 700; color: var(--muted); } }
-  @media (max-width: 1160px) { .ans-table td.td-cn { display: none !important; } .td-crs::before { content: 'หลักสูตรที่เลือกเพิ่มเติม ' attr(data-n) ' หลักสูตร'; } }
+  @media (max-width: 1160px) { .ans-table td.td-cn { grid-column: 1 / -1; grid-row: auto; text-align: left; } .td-cn .f-nc { justify-content: flex-start; } }
   @media (min-width: 821px) and (max-width: 1759px) {
     table.ans-table { display: block; min-width: 0; } .ans-table thead, .ans-table tbody { display: block; }
-    .ans-table tr { display: grid; grid-template-columns: 40px minmax(0,1fr) 116px minmax(0,1.6fr) 100px 142px; align-items: center; gap: 6px 10px; padding: 10px 12px; border-bottom: 1px solid var(--line); } .ans-table tbody tr:last-child { border-bottom: 0; }
+    .ans-table tr { display: grid; grid-template-columns: 40px minmax(0,1fr) 116px minmax(0,1.5fr) 142px 142px; align-items: center; gap: 6px 10px; padding: 10px 12px; border-bottom: 1px solid var(--line); } .ans-table tbody tr:last-child { border-bottom: 0; }
     .ans-table thead tr { background: #f8fafc; } table.ans-table th, table.ans-table td { padding: 0; border: 0; width: auto !important; } .ans-table th:nth-child(5), .ans-table th:nth-child(7) { display: none; }
     .ans-table .td-num, .ans-table .td-name, .ans-table .td-act { grid-row: 1 / span 2; } .ans-table th { grid-row: 1 !important; } .ans-table .td-num { grid-column: 1; } .ans-table .td-name { grid-column: 2; } .ans-table .td-cn { grid-column: 5; grid-row: 1 / span 2; } .ans-table .td-act, .ans-table th:nth-child(8) { grid-column: 6; }
     .ans-table .td-st { grid-column: 3; grid-row: 1; } .ans-table .td-time { grid-column: 3; grid-row: 2; align-self: start; font-size: .8rem; color: var(--muted); } .ans-table .td-sk { grid-column: 4; grid-row: 1; } .ans-table .td-crs { grid-column: 4; grid-row: 2; }
@@ -3173,11 +3173,16 @@
     else if (need) wrap.appendChild(el('span', 'ans-wait', 'ต้องปรับแผน'));
     return wrap;
   }
-  /** จำนวนหลักสูตรที่เลือกเพิ่มเติม (ไม่นับหลักสูตรโน้มน้าวที่ระบบกำหนดให้) · list = [[ทักษะ, [หลักสูตร]]] */
-  function moreCount(list) { return list.reduce(function (n, x) { return n + (x[0] === state.init.locked.label ? 0 : (x[1] || []).length); }, 0); }
-  /** หลักสูตรของแต่ละคน (หน้าติดตามผล) พร้อมลิงก์หลักสูตร */
+  /** ช่อง "เลือกเพิ่มเติม": ลงกี่ทักษะ กี่หลักสูตร (ไม่นับทักษะบังคับ 2 ทักษะ) + ปุ่มดูหลักสูตร · p.skills = [{ skill, courses }] */
+  function moreCount(p) { var x = p.skills.filter(function (k) { return !isLocked(k.skill); }); return [x.length, x.reduce(function (n, k) { return n + (k.courses || []).length; }, 0)]; }
+  function countCell(p) {
+    var d = el('div', 'f-nc'), n = moreCount(p), t = el('div', 'nc-t' + (n[0] ? '' : ' zero')), b = smallBtn('i-book', 'ดูหลักสูตร', 'f-cb');
+    d.appendChild(el('span', 'f-ncl', 'เลือกเพิ่มเติม')); [[n[0], 'ทักษะ'], [n[1], 'หลักสูตร']].forEach(function (x) { var s = el('span'); s.appendChild(el('b', null, String(x[0]))); txt(s, ' ' + x[1]); t.appendChild(s); }); d.appendChild(t);
+    b.setAttribute('aria-label', 'ดูหลักสูตรของ ' + p.name); b.addEventListener('click', function () { personCourses(p); }); d.appendChild(b); return d;
+  }
+  /** หลักสูตรของแต่ละคน (หน้าติดตามผลและหน้าผู้ดูแล) พร้อมลิงก์หลักสูตร */
   function personCourses(p) {
-    var b = el('div', 'pc'), n = moreCount(p.skills.map(function (x) { return [x.skill, x.courses]; }));
+    var b = el('div', 'pc'), n = moreCount(p);
     p.skills.forEach(function (x) {
       var isO = x.skill.indexOf(otherPrefix()) === 0, lk = x.skill === state.init.locked.label, g = el('section'), h = el('div', 'pc-h'), all = lk ? [state.init.locked.course] : isO ? [] : coursesFor(x.skill);
       h.appendChild(skillIcon(skillItem(x.skill).tab, isLocked(x.skill))); h.appendChild(el('b', null, isO ? x.skill : shortSk(x.skill))); if (isLocked(x.skill)) h.appendChild(lockTag()); g.appendChild(h);
@@ -3186,7 +3191,7 @@
       b.appendChild(g);
     });
     if (!p.registered) b.appendChild(el('p', 'pc-no', 'ยังไม่เลือกทักษะที่มีความจำเป็นเพิ่มเติม'));
-    openPop({ icon: 'i-book', title: 'หลักสูตรของ ' + p.name, sub: 'หลักสูตรที่เลือกเพิ่มเติม ' + n + ' หลักสูตร', body: b });
+    openPop({ icon: 'i-book', title: 'หลักสูตรของ ' + p.name, sub: 'เลือกเพิ่มเติม ' + n[0] + ' ทักษะ ' + n[1] + ' หลักสูตร', body: b });
   }
   /** หลักสูตรที่เลือกเอง แยกตามทักษะ (ไม่รวมหลักสูตรที่ระบบกำหนดให้) */
   function pickedList(p) {
@@ -3377,7 +3382,7 @@
     function buildTable(people) {
       var wrap = el('div', 'table-wrap'), tbl = el('table', 'ans-table'), thead = el('thead'), hr = el('tr');
       hr.appendChild(el('th', 'td-num', '#')); hr.appendChild(el('th', null, 'ชื่อ - สกุล / ตำแหน่ง'));
-      hr.appendChild(el('th', null, 'สถานะ')); hr.appendChild(el('th', null, 'ทักษะที่เลือกพัฒนา')); hr.appendChild(el('th', null, 'หลักสูตรที่เลือกเพิ่มเติม')); hr.appendChild(el('th', 'td-cn', 'จำนวนหลักสูตร')); hr.appendChild(el('th', null, 'อัปเดตล่าสุด')); hr.appendChild(el('th', null, 'จัดการ'));
+      hr.appendChild(el('th', null, 'สถานะ')); hr.appendChild(el('th', null, 'ทักษะที่เลือกพัฒนา')); hr.appendChild(el('th', null, 'หลักสูตรที่เลือกเพิ่มเติม')); hr.appendChild(el('th', 'td-cn', 'จำนวนที่เลือกเพิ่มเติม')); hr.appendChild(el('th', null, 'อัปเดตล่าสุด')); hr.appendChild(el('th', null, 'จัดการ'));
       thead.appendChild(hr); tbl.appendChild(thead);
       var tbody = el('tbody');
       people.forEach(function (p, i) {
@@ -3388,7 +3393,7 @@
         var tdSt = el('td', 'td-st'), st = el('span', 'status ' + (p.done ? 'ok' : 'no')); st.appendChild(icon(p.done ? 'i-check' : 'i-x')); txt(st, p.done ? 'ตอบแล้ว' : 'ยังไม่ตอบ'); tdSt.appendChild(st); tr.appendChild(tdSt);
         var tdSk = el('td', 'td-sk'); tdSk.appendChild(renderSkillTags(p.skills, p.done, p.need, p.courses)); tr.appendChild(tdSk);
         var tdC = el('td', 'td-crs' + ((p.courses || []).some(function (c, i) { return c.length && p.skills[i] !== state.init.locked.label; }) ? '' : ' none')); tdC.appendChild(pickedList(p)); tr.appendChild(tdC);
-        var mc = moreCount(p.skills.map(function (s, k) { return [s, (p.courses || [])[k]]; })); tdC.setAttribute('data-n', mc); tr.appendChild(el('td', 'td-cn', String(mc)));
+        var tdN = el('td', 'td-cn'); tdN.appendChild(countCell({ name: p.name, registered: p.done, skills: p.skills.map(function (k, j) { return { skill: k, courses: (p.courses || [])[j] || [] }; }) })); tr.appendChild(tdN);
         var tdT = el('td', 'td-time' + (p.time ? '' : ' none')); String(p.time || '—').split(' ').forEach(function (x) { tdT.appendChild(el('span', null, x)); txt(tdT, ' '); }); tr.appendChild(tdT);
         var tdA = el('td', 'td-act'), eb = smallBtn('i-pencil', p.done ? 'แก้ไขทักษะ' : 'เลือกทักษะ', 'pick-btn'); eb.title = (p.done ? 'แก้ไข' : 'เลือก') + 'ทักษะแทน ' + p.name; eb.addEventListener('click', function () { viewPerson(p.name); openEditor(); }); tdA.appendChild(eb);
         if (p.done) { var rb = smallBtn('i-refresh', 'ล้างผล', 'reset-btn'); rb.title = 'ล้างผลการเลือกของ ' + p.name + ' เพื่อให้เลือกใหม่'; rb.addEventListener('click', function () { askReset(p); }); tdA.appendChild(rb); }
@@ -3523,7 +3528,7 @@
     clr.addEventListener('click', function () { state.fQuery = ''; state.fGroup = ''; state.fStatus = 'all'; state.fSkill = ''; q.value = ''; drawList(); }); ctr.appendChild(clr);
     lc.appendChild(ctr); var cnt = el('p', 'hint f-count'); lc.appendChild(cnt);
     var tbl = el('div', 'f-table'), th = el('div', 'f-tr f-th');
-    ['ชื่อ - สกุล', 'ทักษะที่ต้องอบรม', 'จำนวนหลักสูตรที่เลือกเพิ่มเติม', 'ความคืบหน้า', 'ไดรฟ์', 'ผลการอบรม'].forEach(function (t) { th.appendChild(el('div', null, t)); });
+    ['ชื่อ - สกุล', 'ทักษะที่ต้องอบรม', 'จำนวนที่เลือกเพิ่มเติม', 'ความคืบหน้า', 'ไดรฟ์', 'ผลการอบรม'].forEach(function (t) { th.appendChild(el('div', null, t)); });
     tbl.appendChild(th); var listBox = el('div', 'f-list'); tbl.appendChild(listBox); lc.appendChild(tbl); body.appendChild(lc);
     q.addEventListener('input', function () { state.fQuery = q.value; drawList(); });
     function scrollList() { lc.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
@@ -3586,7 +3591,7 @@
         if (!p.registered) chips.appendChild(el('span', 'f-chip f-wait', 'ยังไม่เลือกทักษะที่มีความจำเป็นเพิ่มเติม'));
         else if (p.need) chips.appendChild(el('span', 'f-chip f-wait', 'ต้องปรับแผน'));
         r.appendChild(chips);
-        var nd = el('div', 'f-nc'), nb = smallBtn('i-book', 'ดูหลักสูตร', 'f-cb'); nd.appendChild(el('span', 'f-ncl', 'หลักสูตรที่เลือกเพิ่มเติม')); nd.appendChild(el('b', null, String(moreCount(p.skills.map(function (x) { return [x.skill, x.courses]; }))))); nb.setAttribute('aria-label', 'ดูหลักสูตรของ ' + p.name); nb.addEventListener('click', function () { personCourses(p); }); nd.appendChild(nb); r.appendChild(nd);
+        r.appendChild(countCell(p));
         var done = p.skills.filter(function (x) { return x.pass; }).length, pg = el('div', 'f-prog' + (p.pass ? ' full' : '')), pt = el('div', 'fp-t'), pf = el('i');
         pt.setAttribute('role', 'progressbar'); pt.setAttribute('aria-valuemin', 0); pt.setAttribute('aria-valuemax', 100); pt.setAttribute('aria-valuenow', p.percent); pt.setAttribute('aria-label', 'ความคืบหน้าของ ' + p.name);
         pf.style.width = p.percent + '%'; pt.appendChild(pf); var pl = el('div', 'fp-l'); pl.appendChild(el('b', null, p.percent + '%')); pl.appendChild(el('span', null, 'ผ่าน ' + done + '/' + fTotal(p))); pg.appendChild(pl); pg.appendChild(pt); r.appendChild(pg);

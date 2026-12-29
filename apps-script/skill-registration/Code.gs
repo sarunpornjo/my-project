@@ -25,6 +25,8 @@ const CONFIG = {
   DIGITAL_DEADLINE: '2027-01-08',
   // หลักสูตรจากผู้ให้บริการเหล่านี้ไม่นำมาแสดงในระบบ (ตรวจจากลิงก์และชื่อหลักสูตร)
   EXCLUDE_COURSES: /localmooc|^\s*lmooc\s*\d/i,
+  // หลักสูตรที่ไม่นำมาแสดง ใส่ชื่อให้ตรงกับไฟล์หลักสูตร (ข้อมูลในไฟล์ยังอยู่)
+  HIDE_COURSES: ['สูตรลัพธ์ ปรับบุคลิก ด้วยเทคนิคการนำเสนอ'],
   // วันสุดท้ายที่เลือกทักษะและหลักสูตร (ปี ค.ศ.-เดือน-วัน · นับถึง 23:59 น. ของวันนั้น) · เว้นว่าง = เลือกได้ตลอด
   // ส่งแผนแล้วเจ้าของแผนแก้ไขเองไม่ได้ ผู้ดูแลระบบแก้ให้ได้ตลอด
   PICK_DEADLINE: '2027-01-08',
@@ -441,7 +443,7 @@ function byLevel_(list) {
 
 /** หน้าเว็บอ่านหลักสูตรจากแคช 1 นาที · ตอนกดส่งแผน (MEMO_.saving) ใช้ชุดล่าสุดที่หน้าเว็บอ่านไว้ ไม่ต้องเปิดไฟล์หลักสูตรใหม่ */
 function getCourseData_() {
-  return memo_('courses', function () { return cacheGet_('courses_v10') || (MEMO_.saving && cacheGet_('courses_last')) || readCourseData_(); });
+  return memo_('courses', function () { return cacheGet_('courses_v11') || (MEMO_.saving && cacheGet_('courses_last')) || readCourseData_(); });
 }
 function readCourseData_() {
   const ss = SpreadsheetApp.openById(CONFIG.COURSE_SPREADSHEET_ID);
@@ -461,7 +463,7 @@ function readCourseData_() {
     const groups = {}, order = [], seenCourse = {};
     for (let r = 1; r < values.length; r++) {
       const row = values[r], name = get(row, c.name);
-      if (!name || CONFIG.EXCLUDE_COURSES.test(name) || CONFIG.EXCLUDE_COURSES.test(get(row, c.link))) continue;
+      if (!name || CONFIG.HIDE_COURSES.indexOf(name.replace(/\s+/g, ' ')) >= 0 || CONFIG.EXCLUDE_COURSES.test(name) || CONFIG.EXCLUDE_COURSES.test(get(row, c.link))) continue;
       const key = name + '|' + get(row, c.link);
       if (seenCourse[key]) continue;
       seenCourse[key] = true;
@@ -487,7 +489,7 @@ function readCourseData_() {
     });
   });
   skills.sort(function (a, b) { return (b.mandatory ? 1 : 0) - (a.mandatory ? 1 : 0); });
-  cacheSet_('courses_v10', skills, 60); cacheSet_('courses_last', skills, CACHE_LONG);
+  cacheSet_('courses_v11', skills, 60); cacheSet_('courses_last', skills, CACHE_LONG);
   return skills;
 }
 
@@ -1332,7 +1334,7 @@ function setup() {
   Logger.log('ไฟล์ฐานข้อมูล: %s', hrd.getName());
   getRegSheet_();
   const backup = getBackupSheet_();
-  CacheService.getScriptCache().removeAll(['courses_v10', 'courses_last', 'staff_v1', 'trained_v1', 'locked_v2', 'roster_v1']);
+  CacheService.getScriptCache().removeAll(['courses_v11', 'courses_last', 'staff_v1', 'trained_v1', 'locked_v2', 'roster_v1']);
   syncFollow_();
   if (typeof roster_ === 'function') getOjtSheet_();
   const skills = getCourseData_(), staff = getEligibleStaff_();
@@ -1340,7 +1342,7 @@ function setup() {
   Logger.log('ไฟล์ Backup (ลงทะเบียนทักษะ + ประวัติการส่ง): %s', backupSS_().getUrl());
 }
 
-function clearCache() { CacheService.getScriptCache().removeAll(['courses_v10', 'courses_last', 'staff_v1', 'trained_v1', 'locked_v2', 'roster_v1', 'act_v1']); }
+function clearCache() { CacheService.getScriptCache().removeAll(['courses_v11', 'courses_last', 'staff_v1', 'trained_v1', 'locked_v2', 'roster_v1', 'act_v1']); }
 
 
 /* ===== แบบฟอร์มประเมินความรู้ OJT & CC · คำตอบเก็บในไฟล์ Backup แท็บ OJT_SHEET ===== */

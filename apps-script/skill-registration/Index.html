@@ -387,7 +387,6 @@
   .status.ok { background: var(--green-soft); color: var(--green); border: 1px solid var(--green-border); }
   .status.no { background: var(--rose-soft); color: var(--rose); border: 1px solid var(--rose-border); }
   .ans-n { padding: 0 7px; border-radius: 99px; background: rgba(255,255,255,.85); font-size: .74rem; white-space: nowrap; }
-  @media (min-width: 1000px) and (max-height: 800px) { #help .ask-eg { display: none; } }
   .dg-only { white-space: nowrap; color: #be123c; font-weight: 600; font-size: .88em; } .dg-only.br { display: block; }
   .ans-tags { display: flex; flex-wrap: wrap; gap: 6px; }
   .ans-tag { display: inline-flex; align-items: center; gap: 5px; font-size: .8rem; font-weight: 600; padding: 4px 10px; border-radius: 8px; background: var(--primary-soft); color: #1e40af; border: 1px solid var(--primary-border); }
@@ -2055,7 +2054,7 @@
     return [
       { title: 'ทักษะที่จำเป็นสำหรับตำแหน่ง (ทักษะการสื่อสารโน้มน้าว)', parts: [el('p', 'in-note', 'กอง คบ. ต้องอบรมทักษะการสื่อสารโน้มน้าว ตามคู่มือมาตรฐานความรู้ความสามารถ ทักษะและสมรรถนะที่จำเป็นสำหรับตำแหน่งข้าราชการ อย.'), el('p', 'in-note', 'มีอบรมออนไลน์ที่เว็บไซต์สำนักงาน ก.พ.'), el('p', 'in-note b', 'กลุ่มพัฒนาระบบได้จัดหาหลักสูตรให้แล้ว')] },
       { title: 'ทักษะดิจิทัล', parts: [el('p', 'in-note', 'ศูนย์ IT อย. จัดอบรม ' + dg.courses.length + ' หลักสูตร'), el('p', 'in-note b', 'เลือกอบรมได้อย่างน้อย 1 หลักสูตร ได้แก่'), ol, red] },
-      { title: 'ทักษะที่มีความจำเป็นเพิ่มเติม', parts: [el('p', 'in-note', 'ข้าราชการกอง คบ. ต้องเลือกอย่างน้อย 1 ทักษะ แต่ไม่เกิน ' + maxExtra() + ' ทักษะ'), el('p', 'in-note b', 'รวมทุกทักษะไม่เกิน ' + maxCourses() + ' หลักสูตร'), el('p', 'in-note ask-eg', 'เช่น 2 ทักษะ 3 หลักสูตร หรือ 3 ทักษะ 3 หลักสูตร')] },
+      { title: 'ทักษะที่มีความจำเป็นเพิ่มเติม', parts: [el('p', 'in-note', 'ข้าราชการกอง คบ. ต้องเลือกอย่างน้อย 1 ทักษะ แต่ไม่เกิน ' + maxExtra() + ' ทักษะ'), el('p', 'in-note b', 'รวมทุกทักษะไม่เกิน ' + maxCourses() + ' หลักสูตร')] },
     ];
   }
   /** หลักสูตร อย. ที่ไม่ได้เปิดให้ทุกคน (เช่น เฉพาะคนที่ลงทะเบียนแข่ง) */

@@ -222,7 +222,34 @@ const STATUS = { pass: 'ผ่าน', fail: 'ไม่ผ่าน' };
 /** อ่านค่าสถานะจากชีท (รับคำเดิม "ผ่านตามแผน IDP" ได้ · "ผ่าน IDP บางส่วน" ถือว่ายังไม่ผ่าน) */
 function statusKey_(v) { v = String(v || '').trim(); return v === STATUS.pass || v === 'ผ่านตามแผน IDP' ? 'pass' : 'fail'; }
 
-function hrdSS_() { return SpreadsheetApp.openById(CONFIG.HRD_SPREADSHEET_ID); }
+/* จำค่าที่อ่านแล้วไว้ใช้ซ้ำภายในการเรียก 1 ครั้ง (ค่าหายเองเมื่อจบการเรียก) เพื่อไม่เปิดไฟล์และอ่านชีทซ้ำ */
+let MEMO_ = {};
+function memo_(key, make) {
+  if (!Object.prototype.hasOwnProperty.call(MEMO_, key)) MEMO_[key] = make();
+  return MEMO_[key];
+}
+/* แคชข้อมูลขนาดใหญ่: Apps Script เก็บได้ไม่เกิน 100 KB ต่อช่อง จึงแบ่งเป็นท่อน (อักษรไทย 1 ตัว = 3 ไบต์) */
+const CACHE_PART = 30000, CACHE_LONG = 21600; // 6 ชั่วโมง
+function cacheSet_(key, obj, seconds) {
+  try {
+    const t = JSON.stringify(obj), parts = {}, n = Math.ceil(t.length / CACHE_PART);
+    for (let i = 0; i < n; i++) parts[key + '_' + i] = t.substr(i * CACHE_PART, CACHE_PART);
+    const c = CacheService.getScriptCache();
+    c.putAll(parts, seconds); c.put(key, n + '|' + t.length, seconds);
+  } catch (err) { Logger.log('เก็บแคช %s ไม่ได้: %s', key, err); }
+}
+function cacheGet_(key) {
+  try {
+    const c = CacheService.getScriptCache(), head = c.get(key);
+    if (!head) return null;
+    const n = Number(head.split('|')[0]), keys = [];
+    for (let i = 0; i < n; i++) keys.push(key + '_' + i);
+    const got = c.getAll(keys), t = keys.map(function (k) { return got[k] || ''; }).join('');
+    return t.length === Number(head.split('|')[1]) ? JSON.parse(t) : null; // ท่อนใดหมดอายุก่อน = อ่านใหม่
+  } catch (err) { return null; }
+}
+
+function hrdSS_() { return memo_('hrd', function () { return SpreadsheetApp.openById(CONFIG.HRD_SPREADSHEET_ID); }); }
 
 function doGet(e) {
   const page = (e && e.parameter && e.parameter.page) || 'register';
@@ -340,6 +367,7 @@ function getEligibleStaff_() {
     if (a > b && b >= 0 && out[a].group === out[b].group) out.splice(b, 0, out.splice(a, 1)[0]);
   });
   out.forEach(function (p, i) { p.rank = i + 1; delete p._k; });
+  cacheSet_('staff_v1', out, CACHE_LONG); // ใช้ตอนกดส่งแผน (อัปเดตทุกครั้งที่มีคนเปิดระบบ)
   return out;
 }
 
@@ -410,11 +438,11 @@ function byLevel_(list) {
     .map(function (x) { return x.c; });
 }
 
+/** หน้าเว็บอ่านหลักสูตรจากแคช 1 นาที · ตอนกดส่งแผน (MEMO_.saving) ใช้ชุดล่าสุดที่หน้าเว็บอ่านไว้ ไม่ต้องเปิดไฟล์หลักสูตรใหม่ */
 function getCourseData_() {
-  const cache = CacheService.getScriptCache();
-  const cached = cache.get('courses_v9');
-  if (cached) return JSON.parse(cached);
-
+  return memo_('courses', function () { return cacheGet_('courses_v10') || (MEMO_.saving && cacheGet_('courses_last')) || readCourseData_(); });
+}
+function readCourseData_() {
   const ss = SpreadsheetApp.openById(CONFIG.COURSE_SPREADSHEET_ID);
   const skills = [];
   ss.getSheets().forEach(function (sh) {
@@ -458,12 +486,13 @@ function getCourseData_() {
     });
   });
   skills.sort(function (a, b) { return (b.mandatory ? 1 : 0) - (a.mandatory ? 1 : 0); });
-  try { cache.put('courses_v9', JSON.stringify(skills), 60); } catch (err) { }
+  cacheSet_('courses_v10', skills, 60); cacheSet_('courses_last', skills, CACHE_LONG);
   return skills;
 }
 
 /** ไฟล์ Backup (เก็บทั้งชีทลงทะเบียนทักษะ และประวัติการส่ง) สร้างให้อัตโนมัติถ้ายังไม่มี */
-function backupSS_() {
+function backupSS_() { return memo_('backup', openBackup_); }
+function openBackup_() {
   const props = PropertiesService.getScriptProperties();
   const id = props.getProperty('BACKUP_ID');
   let ss = null;
@@ -518,7 +547,8 @@ function migrateSheet_(sh, kind) {
 }
 
 /** ชีท "ลงทะเบียนทักษะ" อยู่ในไฟล์ Backup */
-function getRegSheet_() {
+function getRegSheet_() { return memo_('reg', openRegSheet_); }
+function openRegSheet_() {
   const ss = backupSS_();
   let sh = ss.getSheetByName(CONFIG.REG_SHEET);
   if (!sh) {
@@ -531,7 +561,8 @@ function getRegSheet_() {
 }
 
 /** ชีท "ประวัติการแก้ไข" (เดิมชื่อ "ประวัติการลงทะเบียน" ระบบเปลี่ยนชื่อให้) */
-function getBackupSheet_() {
+function getBackupSheet_() { return memo_('hist', openBackupSheet_); }
+function openBackupSheet_() {
   const ss = backupSS_();
   let sh = ss.getSheetByName(CONFIG.BACKUP_SHEET);
   if (!sh) { const old = ss.getSheetByName(CONFIG.BACKUP_SHEET_OLD); if (old) { old.setName(CONFIG.BACKUP_SHEET); sh = old; } else sh = ss.insertSheet(CONFIG.BACKUP_SHEET); }
@@ -554,7 +585,7 @@ function getRegistrations_() {
     if (plan) plan.forEach(function (it) { it.skill = alias[it.skill] || it.skill; });
     // แผนที่แสดงในระบบ: โน้มน้าว + ดิจิทัล ขึ้นก่อนเสมอ แล้วตามด้วยทักษะที่เลือกไว้ (ข้อมูลเดิมในชีทไม่ถูกแก้)
     const items = withLocked_(plan || skills.map(function (k) { return { skill: k, courses: [] }; }), locked);
-    map[name] = { skills: items.map(function (it) { return it.skill; }), row: i + 2, time: row[REG_COL.time] || row[0], plan: items, need: planNeedsUpdate_(items), source: row[REG_COL.source] || '' };
+    map[name] = { skills: items.map(function (it) { return it.skill; }), row: i + 2, first: row[0], time: row[REG_COL.time] || row[0], plan: items, need: planNeedsUpdate_(items), source: row[REG_COL.source] || '' };
   });
   return map;
 }
@@ -602,7 +633,8 @@ function skillGroups_() {
 }
 
 /** หลักสูตรของแต่ละทักษะ: { ชื่อทักษะ: [หลักสูตร] } (ทักษะดิจิทัล = ทุกหลักสูตรในหมวดดิจิทัล) */
-function skillCourses_() {
+function skillCourses_() { return memo_('skillCourses', makeSkillCourses_); }
+function makeSkillCourses_() {
   const out = {}, byKey = {}, courses = getCourses();
   courses.forEach(function (s) { s.categories.forEach(function (c) { byKey[s.tab + '|' + c.name] = c.courses; }); });
   const pick = function (c) { return { name: c.name, link: c.link || '', provider: c.provider || '', duration: c.duration || '', cert: c.cert || '', level: c.level || '', best: !!c.best, fda: !!c.fda, note: c.note || '' }; };
@@ -668,6 +700,8 @@ function validSkillLabels_() {
   return out;
 }
 
+/** หลักสูตรที่คนนี้อบรมแล้ว (ใช้ตอนกดส่งแผน) อ่านจากแคชที่หน้าเว็บโหลดไว้ */
+function trainedOf_(person) { return (cacheGet_('trained_v1') || getTrained_([person]))[person.name] || []; }
 /** หลักสูตรของสำนักงาน ก.พ. ที่แต่ละคนอบรมแล้ว (จากชีท Data ในไฟล์ HRD) → { ชื่อในระบบ: [ชื่อหลักสูตรในระบบ] } */
 function courseKey_(n) { return String(n || '').replace(/\(\s*e-?learning\s*\)/ig, '').replace(/[\s:：\-–]+/g, '').toLowerCase(); }
 function getTrained_(staff) {
@@ -695,7 +729,8 @@ function getTrained_(staff) {
 }
 
 function getInitData() {
-  const staff = getEligibleStaff_(), regs = getRegistrations_(), registered = {}, plans = {}, needUpdate = {};
+  const staff = getEligibleStaff_(), regs = getRegistrations_(), registered = {}, plans = {}, needUpdate = {}, trained = getTrained_(staff);
+  cacheSet_('trained_v1', trained, CACHE_LONG);
   Object.keys(regs).forEach(function (n) { registered[n] = regs[n].skills; plans[n] = regs[n].plan; if (regs[n].need) needUpdate[n] = true; });
   return {
     plans: plans, skillCourses: skillCourses_(), oldPlan: OLD_PLAN, min: CONFIG.MIN_SKILLS,
@@ -703,9 +738,9 @@ function getInitData() {
     staff: staff, mandatory: { label: skillLabel_(CONFIG.MANDATORY_TAB), tab: CONFIG.MANDATORY_TAB },
     groups: skillGroups_(), registered: registered, max: CONFIG.MAX_SKILLS, otherLabel: CONFIG.OTHER_LABEL,
     hasAdmin: true, adminPin: !!CONFIG.ADMIN_PIN,
-    digital: { courses: FDA_DIGITAL.map(function (x) { return x.name; }), deadline: thaiDate_(CONFIG.DIGITAL_DEADLINE) },
+    digital: { courses: FDA_DIGITAL.map(function (x) { return x.name; }), only: FDA_DIGITAL.filter(function (x) { return x.note; }).map(function (x) { return x.name; }), deadline: thaiDate_(CONFIG.DIGITAL_DEADLINE) },
     pickDeadline: thaiDate_(CONFIG.PICK_DEADLINE), pickOpen: pickOpen_(), fiscalYear: CONFIG.FISCAL_YEAR, appName: CONFIG.APP_NAME,
-    trained: getTrained_(staff),
+    trained: trained,
   };
 }
 
@@ -866,6 +901,7 @@ function getDashboard(pin) {
     groups[p.group].push({
       name: p.name, position: p.position, role: p.role, group: p.group, rank: p.rank,
       done: !!r, need: !!(r && r.need), time: r ? r.time : '',
+      courses: r ? r.plan.map(function (it) { return (it.courses || []).map(function (c) { return c.name; }); }) : [], // หลักสูตรของแต่ละทักษะ (ลำดับเดียวกับ skills)
       skills: r ? r.skills : base.slice(), // ยังไม่ส่งแผน = มีทักษะบังคับ 2 ทักษะรอไว้แล้ว
     });
   });
@@ -940,19 +976,19 @@ function submitPlanFor(pin, name, plan) {
   return savePlan_(name, plan, true);
 }
 function savePlan_(name, plan, byAdmin) {
+  MEMO_.saving = true; // ใช้หลักสูตรชุดที่แคชไว้
   const person = eligiblePerson_(name);
   plan = plan || {};
   const valid = validSkillLabels_(), mandatory = skillLabel_(CONFIG.MANDATORY_TAB), sc = skillCourses_();
   const clip = function (t) { return String(t || '').replace(/\s+/g, ' ').trim().slice(0, 200); };
-  const items = [], seen = {}, done = getTrained_([person])[person.name] || [];
+  const items = [], seen = {}, done = trainedOf_(person);
   // ทักษะโน้มน้าว: ระบบใส่ทักษะและหลักสูตรให้เอง ไม่รับค่าจากหน้าเว็บ
   // ทักษะดิจิทัล: ไม่ต้องเลือกหลักสูตร (อย. จัดอบรม) · ผู้ที่เคยเลือกหลักสูตรไว้ก่อนหน้านี้ คงหลักสูตรเดิมไว้
   const rawItems = (plan.items || []).filter(function (it) { return it && it.skill !== CONFIG.LOCKED_SKILL && it.skill !== mandatory; });
-  const before = getRegistrations_()[person.name], oldDg = before && before.plan.filter(function (it) { return it.skill === mandatory; })[0];
   // ผู้ดูแลระบบแก้หลักสูตรดิจิทัลให้ได้ (กรณีแจ้งขออบรมหลักสูตรอื่น) · ไม่ส่งมา = คงเดิม · ส่งรายการว่าง = เอาออก
   const dgIn = byAdmin && (plan.items || []).filter(function (it) { return it && it.skill === mandatory; })[0];
   if (dgIn && ((dgIn.courses || []).length || clip(dgIn.other))) rawItems.unshift(dgIn);
-  else items.push(!dgIn && oldDg || { skill: mandatory, courses: [] });
+  else items.push({ skill: mandatory, courses: [] }); // ไม่ส่งมา: writePlan_ ใส่หลักสูตรเดิมกลับให้
   rawItems.forEach(function (it) {
     const skill = String((it && it.skill) || '').trim();
     if (seen[skill] || (valid.indexOf(skill) < 0 && skill !== mandatory)) return;
@@ -979,9 +1015,9 @@ function savePlan_(name, plan, byAdmin) {
     items.push({ skill: skill, courses: [{ name: cs, other: true }] });
   });
   const all = withLocked_(items, lockedCourse_());
-  if (all.length < CONFIG.MIN_SKILLS) throw new Error('กรุณาเลือกทักษะเพิ่มเติมอย่างน้อย 1 หลักสูตร');
+  if (all.length < CONFIG.MIN_SKILLS) throw new Error('กรุณาเลือกทักษะเพิ่มเติมอย่างน้อย 1 ทักษะ (ไม่เกิน ' + (CONFIG.MAX_SKILLS - 2) + ' ทักษะ)');
   if (all.length > CONFIG.MAX_SKILLS) throw new Error('เลือกทักษะเพิ่มเติมได้ไม่เกิน ' + (CONFIG.MAX_SKILLS - 2) + ' ทักษะ');
-  return writePlan_(person, all, byAdmin ? 'แอดมินเลือกทักษะแทน' : 'เลือกทักษะ (โน้มน้าว + ดิจิทัล + ทักษะเพิ่มเติม)', byAdmin);
+  return writePlan_(person, all, byAdmin ? 'แอดมินเลือกทักษะแทน' : 'เลือกทักษะ (โน้มน้าว + ดิจิทัล + ทักษะเพิ่มเติม)', byAdmin, !dgIn);
 }
 
 /**
@@ -1026,7 +1062,8 @@ function resetPlan(pin, name) {
 
 function eligiblePerson_(name) {
   name = String(name || '').trim();
-  const person = getEligibleStaff_().filter(function (p) { return p.name === name; })[0];
+  const find = function (list) { return (list || []).filter(function (p) { return p.name === name; })[0]; };
+  const person = find(cacheGet_('staff_v1')) || find(getEligibleStaff_()); // ไม่พบในแคช จึงอ่านชีทรายชื่อ
   if (!person) throw new Error('ไม่พบชื่อนี้ในรายชื่อผู้มีสิทธิ์ลงทะเบียน');
   return person;
 }
@@ -1037,30 +1074,32 @@ function planText_(items) {
   }).join('\n');
 }
 
-function writePlan_(person, items, source, byAdmin) {
+/** อ่านชีทลงทะเบียนครั้งเดียวขณะล็อก (กันส่งซ้ำ) แล้วเขียนแผนและประวัติ · keepDigital = คงหลักสูตรดิจิทัลเดิมในแผน */
+function writePlan_(person, items, source, byAdmin, keepDigital) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   let type;
   try {
     const now = Utilities.formatDate(new Date(), 'Asia/Bangkok', 'd/M/yyyy HH:mm:ss');
-    const skills = items.map(function (it) { return it.skill; });
-    const pairs = skillCoursePairs_(items), json = JSON.stringify(items);
-    const sh = getRegSheet_(), existing = getRegistrations_()[person.name];
+    const sh = getRegSheet_(), regs = getRegistrations_(), existing = regs[person.name];
     // เจ้าของแผน: ส่งได้ครั้งเดียวภายในกำหนด (ยกเว้นแผนเดิมที่ยังไม่ครบตามหลักเกณฑ์ ให้ปรับได้) · ผู้ดูแลระบบแก้ไขได้ตลอด
     if (!byAdmin && existing && !existing.need) throw new Error('ท่านส่งแผนแล้ว ไม่สามารถแก้ไขเองได้ หากต้องการแก้ไข โปรดติดต่อกลุ่มพัฒนาระบบ กอง คบ.');
     if (!byAdmin && !pickOpen_()) throw new Error('หมดเวลาเลือกทักษะและหลักสูตรแล้ว (ภายในวันที่ ' + thaiDate_(CONFIG.PICK_DEADLINE) + ') โปรดติดต่อกลุ่มพัฒนาระบบ กอง คบ.');
-    const W = REG_HEADERS.length;
+    const mand = skillLabel_(CONFIG.MANDATORY_TAB), oldDg = keepDigital && existing && existing.plan.filter(function (it) { return it.skill === mand; })[0];
+    if (oldDg) items = items.map(function (it) { return it.skill === mand ? oldDg : it; });
+    const skills = items.map(function (it) { return it.skill; }), pairs = skillCoursePairs_(items), json = JSON.stringify(items);
+    const W = REG_HEADERS.length, hist = getBackupSheet_();
     if (existing) {
-      const firstTime = sh.getRange(existing.row, 1).getDisplayValue();
+      const firstTime = existing.first;
       sh.getRange(existing.row, 1, 1, W).setValues([[firstTime, person.name, person.position, person.group].concat(pairs, [skills.length, now, source, CONFIG.FISCAL_YEAR, json])]);
       type = 'แก้ไข';
     } else {
       sh.getRange(sh.getLastRow() + 1, 1, 1, W).setValues([[now, person.name, person.position, person.group].concat(pairs, [skills.length, now, source, CONFIG.FISCAL_YEAR, json])]);
       type = 'ลงทะเบียนใหม่';
     }
-    getBackupSheet_().appendRow([now, person.name, person.position, person.group].concat(pairs, [skills.length, type + ' · ' + source, CONFIG.FISCAL_YEAR]));
+    hist.appendRow([now, person.name, person.position, person.group].concat(pairs, [skills.length, type + ' · ' + source, CONFIG.FISCAL_YEAR]));
     SpreadsheetApp.flush(); CacheService.getScriptCache().remove('act_v1'); // ให้หน้าผู้ดูแลเห็นรายการใหม่ทันที
-    try { hideUnusedSkills_(sh, 11, 4, sh.getLastRow() - 1); const bk = getBackupSheet_(); hideUnusedSkills_(bk, 11, 4, bk.getLastRow() - 1); } catch (err) { Logger.log('ซ่อนคอลัมน์ไม่ได้: %s', err); }
+    if (items.length > 3) try { [sh, hist].forEach(function (x) { hideUnusedSkills_(x, 11, 4, 1, true); }); } catch (err) { Logger.log('แสดงคอลัมน์ไม่ได้: %s', err); }
   } finally {
     lock.releaseLock();
   }
@@ -1151,7 +1190,13 @@ function syncFollow_() {
       if (seen[n]) return; seen[n] = true; const o = old[n];
       push(o.slice(0, 3), o.slice(3, 3 + FOLLOW_MAX * 3).map(safeCell_), o[FOLLOW_COL.time - 1], o[FOLLOW_COL.year - 1]);
     });
-    if (rows.length) {
+    // ข้อมูลเหมือนในชีทอยู่แล้ว → ไม่เขียนซ้ำ (หน้าเปิดเร็วขึ้น และไม่กั้นคนที่กำลังส่งแผน)
+    const plain = function (v) { return String(v == null ? '' : v).replace(/^'/, ''); };
+    const same = rows.length === last - 1 && rows.every(function (r, i) {
+      const o = old[plain(r[0])];
+      return o && oldOrder[i] === plain(r[0]) && String(o[FOLLOW_COL.pct - 1]).trim() && r.every(function (v, j) { return (j >= FOLLOW_COL.pct - 1 && j < FOLLOW_COL.status) || plain(v) === plain(o[j]); });
+    });
+    if (rows.length && !same) {
       sh.getRange(2, 1, rows.length, W).setValues(rows);
       try {
         const rule = SpreadsheetApp.newDataValidation().requireValueInList([STATUS.pass, STATUS.fail], true).build();
@@ -1167,9 +1212,9 @@ function syncFollow_() {
   }
 }
 /** คอลัมน์ทักษะที่ 4-5: ซ่อนไว้เมื่อยังไม่มีข้อมูล และแสดงคืนเมื่อมีผู้เลือกเกิน 3 ทักษะ (ไม่ลบคอลัมน์) */
-function hideUnusedSkills_(sh, col, n, rows) {
+function hideUnusedSkills_(sh, col, n, rows, known) { // known = รู้อยู่แล้วว่ามีข้อมูล ไม่ต้องอ่านชีท
   const props = PropertiesService.getScriptProperties(), key = 'HIDE45_' + sh.getSheetId(), hidden = props.getProperty(key) === '1';
-  const used = rows > 0 && sh.getRange(2, col, rows, n).getDisplayValues().some(function (r) { return r.some(function (v) { return String(v).trim(); }); });
+  const used = known || rows > 0 && sh.getRange(2, col, rows, n).getDisplayValues().some(function (r) { return r.some(function (v) { return String(v).trim(); }); });
   if (used === !hidden) return;
   if (used) sh.showColumns(col, n); else sh.hideColumns(col, n);
   props.setProperty(key, used ? '0' : '1');
@@ -1284,7 +1329,7 @@ function setup() {
   Logger.log('ไฟล์ฐานข้อมูล: %s', hrd.getName());
   getRegSheet_();
   const backup = getBackupSheet_();
-  CacheService.getScriptCache().removeAll(['courses_v9', 'locked_v2', 'roster_v1']);
+  CacheService.getScriptCache().removeAll(['courses_v10', 'courses_last', 'staff_v1', 'trained_v1', 'locked_v2', 'roster_v1']);
   syncFollow_();
   if (typeof roster_ === 'function') getOjtSheet_();
   const skills = getCourseData_(), staff = getEligibleStaff_();
@@ -1292,7 +1337,7 @@ function setup() {
   Logger.log('ไฟล์ Backup (ลงทะเบียนทักษะ + ประวัติการส่ง): %s', backupSS_().getUrl());
 }
 
-function clearCache() { CacheService.getScriptCache().removeAll(['courses_v9', 'locked_v2', 'roster_v1', 'act_v1']); }
+function clearCache() { CacheService.getScriptCache().removeAll(['courses_v10', 'courses_last', 'staff_v1', 'trained_v1', 'locked_v2', 'roster_v1', 'act_v1']); }
 
 
 /* ===== แบบฟอร์มประเมินความรู้ OJT & CC · คำตอบเก็บในไฟล์ Backup แท็บ OJT_SHEET ===== */

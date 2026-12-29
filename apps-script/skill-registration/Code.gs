@@ -24,8 +24,9 @@ const CONFIG = {
   DIGITAL_DEADLINE: '2027-01-08',
   // หลักสูตรจากผู้ให้บริการเหล่านี้ไม่นำมาแสดงในระบบ (ตรวจจากลิงก์และชื่อหลักสูตร)
   EXCLUDE_COURSES: /localmooc|^\s*lmooc\s*\d/i,
-  // วันสุดท้ายที่แก้ไขทักษะที่ลงทะเบียนไว้ได้ (ปี ค.ศ.-เดือน-วัน · นับถึง 23:59 น. ของวันนั้น) · เว้นว่าง = แก้ไขได้ตลอด
-  EDIT_DEADLINE: '2027-01-06',
+  // วันสุดท้ายที่เลือกทักษะและหลักสูตร (ปี ค.ศ.-เดือน-วัน · นับถึง 23:59 น. ของวันนั้น) · เว้นว่าง = เลือกได้ตลอด
+  // ส่งแผนแล้วเจ้าของแผนแก้ไขเองไม่ได้ ผู้ดูแลระบบแก้ให้ได้ตลอด
+  PICK_DEADLINE: '2027-01-08',
   MIN_SKILLS: 3,
   ACTIVE_STATUS: 'ยังปฏิบัติงานอยู่',
   EXCLUDE_POSITION_WORDS: ['นักวิเคราะห์', 'ลูกจ้าง', 'พนักงานราชการ'],
@@ -703,7 +704,7 @@ function getInitData() {
     groups: skillGroups_(), registered: registered, max: CONFIG.MAX_SKILLS, otherLabel: CONFIG.OTHER_LABEL,
     hasAdmin: true, adminPin: !!CONFIG.ADMIN_PIN,
     digital: { courses: FDA_DIGITAL.map(function (x) { return x.name; }), deadline: thaiDate_(CONFIG.DIGITAL_DEADLINE) },
-    editDeadline: editDeadlineText_(), editOpen: editOpen_(), fiscalYear: CONFIG.FISCAL_YEAR, appName: CONFIG.APP_NAME,
+    pickDeadline: thaiDate_(CONFIG.PICK_DEADLINE), pickOpen: pickOpen_(), fiscalYear: CONFIG.FISCAL_YEAR, appName: CONFIG.APP_NAME,
     trained: getTrained_(staff),
   };
 }
@@ -916,12 +917,9 @@ function getActivity(pin) {
   return out;
 }
 
-function editOpen_() {
-  if (!CONFIG.EDIT_DEADLINE) return true;
-  return new Date().getTime() <= new Date(CONFIG.EDIT_DEADLINE + 'T23:59:59+07:00').getTime();
-}
-function editDeadlineText_() {
-  return thaiDate_(CONFIG.EDIT_DEADLINE);
+function pickOpen_() {
+  if (!CONFIG.PICK_DEADLINE) return true;
+  return new Date().getTime() <= new Date(CONFIG.PICK_DEADLINE + 'T23:59:59+07:00').getTime();
 }
 /** '2027-01-06' → '6 ม.ค. 70' */
 function thaiDate_(d) {
@@ -936,7 +934,7 @@ function thaiDate_(d) {
  * plan = { items: [{ skill, courses: [ชื่อหลักสูตร], other: 'หลักสูตรอื่นๆ ที่พิมพ์เอง' }], others: ['ทักษะ/หลักสูตรอื่นๆ ที่พิมพ์เอง'] }
  */
 function submitPlan(name, plan) { return savePlan_(name, plan, false); }
-/** ผู้ดูแลระบบเลือกหรือแก้ไขทักษะแทนบุคลากร (ทำได้แม้เลยกำหนดแก้ไข และบันทึกในประวัติว่าแอดมินเป็นผู้เลือก) */
+/** ผู้ดูแลระบบเลือกหรือแก้ไขทักษะแทนบุคลากร (ทำได้ตลอด แม้เลยกำหนดหรือเจ้าของแผนส่งแล้ว และบันทึกในประวัติว่าแอดมินเป็นผู้เลือก) */
 function submitPlanFor(pin, name, plan) {
   if (!verifyAdmin(pin)) throw new Error('หน้านี้สำหรับผู้ดูแลระบบเท่านั้น');
   return savePlan_(name, plan, true);
@@ -951,10 +949,13 @@ function savePlan_(name, plan, byAdmin) {
   // ทักษะดิจิทัล: ไม่ต้องเลือกหลักสูตร (อย. จัดอบรม) · ผู้ที่เคยเลือกหลักสูตรไว้ก่อนหน้านี้ คงหลักสูตรเดิมไว้
   const rawItems = (plan.items || []).filter(function (it) { return it && it.skill !== CONFIG.LOCKED_SKILL && it.skill !== mandatory; });
   const before = getRegistrations_()[person.name], oldDg = before && before.plan.filter(function (it) { return it.skill === mandatory; })[0];
-  items.push(oldDg || { skill: mandatory, courses: [] });
+  // ผู้ดูแลระบบแก้หลักสูตรดิจิทัลให้ได้ (กรณีแจ้งขออบรมหลักสูตรอื่น) · ไม่ส่งมา = คงเดิม · ส่งรายการว่าง = เอาออก
+  const dgIn = byAdmin && (plan.items || []).filter(function (it) { return it && it.skill === mandatory; })[0];
+  if (dgIn && ((dgIn.courses || []).length || clip(dgIn.other))) rawItems.unshift(dgIn);
+  else items.push(!dgIn && oldDg || { skill: mandatory, courses: [] });
   rawItems.forEach(function (it) {
     const skill = String((it && it.skill) || '').trim();
-    if (seen[skill] || valid.indexOf(skill) < 0) return;
+    if (seen[skill] || (valid.indexOf(skill) < 0 && skill !== mandatory)) return;
     seen[skill] = true;
     const list = sc[skill] || [], courses = [];
     (it.courses || []).forEach(function (n) {
@@ -1045,7 +1046,9 @@ function writePlan_(person, items, source, byAdmin) {
     const skills = items.map(function (it) { return it.skill; });
     const pairs = skillCoursePairs_(items), json = JSON.stringify(items);
     const sh = getRegSheet_(), existing = getRegistrations_()[person.name];
-    if (existing && !byAdmin && !editOpen_()) throw new Error('หมดเวลาแก้ไขแล้ว (แก้ไขได้ถึงวันที่ ' + editDeadlineText_() + ') หากต้องการแก้ไข กรุณาติดต่อทีม HRD');
+    // เจ้าของแผน: ส่งได้ครั้งเดียวภายในกำหนด (ยกเว้นแผนเดิมที่ยังไม่ครบตามหลักเกณฑ์ ให้ปรับได้) · ผู้ดูแลระบบแก้ไขได้ตลอด
+    if (!byAdmin && existing && !existing.need) throw new Error('ท่านส่งแผนแล้ว ไม่สามารถแก้ไขเองได้ หากต้องการแก้ไข โปรดติดต่อกลุ่มพัฒนาระบบ กอง คบ.');
+    if (!byAdmin && !pickOpen_()) throw new Error('หมดเวลาเลือกทักษะและหลักสูตรแล้ว (ภายในวันที่ ' + thaiDate_(CONFIG.PICK_DEADLINE) + ') โปรดติดต่อกลุ่มพัฒนาระบบ กอง คบ.');
     const W = REG_HEADERS.length;
     if (existing) {
       const firstTime = sh.getRange(existing.row, 1).getDisplayValue();

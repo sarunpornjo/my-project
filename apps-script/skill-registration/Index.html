@@ -645,6 +645,7 @@
   .me-sub.must { color: #be123c; font-weight: 600; }
   .me-sub.warn { color: #b45309; font-weight: 600; }
   .me-more { display: inline-flex; align-items: center; gap: 4px; padding: 7px 14px; border-radius: 99px; background: #eff6ff; color: var(--primary); font-weight: 700; font-size: .88rem; white-space: nowrap; }
+  .me-more { justify-content: center; min-width: 138px; } .me-res:not(.hidden) { justify-content: center; min-width: 106px; }
   .me-more svg.i { width: 16px; height: 16px; transition: transform .2s; }
   .me-row.open .me-more svg.i { transform: rotate(180deg); }
   .me-rb { display: flex; flex-direction: column; gap: 6px; padding: 4px 16px 14px 56px; }
@@ -1644,13 +1645,13 @@
 
   var currentPage = 'register';
   function go(page) {
-    currentPage = page;
+    var from = currentPage; currentPage = page;
     ['register', 'courses', 'dashboard', 'forms', 'knowledge', 'ojt', 'follow'].forEach(function (p) { $('page-' + p).classList.toggle('hidden', p !== page); });
     document.querySelectorAll('.side nav button').forEach(function (b) {
       if (b.dataset.page === (page === 'knowledge' || page === 'ojt' ? 'forms' : page)) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    if (page === 'courses') showCourses(); else state.openTab = '';
+    if (page === 'courses') { if (from === 'register') state.keepEdit = !$('st-2').classList.contains('hidden'); showCourses(); } // ไปดูหลักสูตรระหว่างเลือกทักษะ: กลับมาแล้วรายการที่เลือกยังอยู่
     if (page !== 'courses' && page !== 'register') state.keepEdit = false;
     if (page === 'dashboard') showDashboard();
     if (page === 'knowledge') showKnowledge();
@@ -1810,7 +1811,7 @@
     state.idx = m; return m;
   }
   /** สีประจำทักษะ (สีเดียวกับไอคอนของหมวด) ใช้กับป้ายชื่อทักษะ */
-  function skillTone(k) { return toneFor(k === state.init.locked.label ? 'การสื่อสาร' : skillItem(k).tab); }
+  function skillTone(k) { return k === state.init.locked.label ? ['#f5f3ff', '#7c3aed'] : toneFor(skillItem(k).tab); }
   function paintSkill(node, k) { if (!state.init) return node; var t = skillTone(k); node.style.background = t[0]; node.style.color = shade(t[1], .25); node.style.borderColor = t[1] + '66'; return node; }
   function isLocked(k) { return k === state.init.mandatory.label || k === state.init.locked.label; }
   var LOCK_NOTE = {
@@ -2007,7 +2008,7 @@
   /** ข้อความอธิบาย 3 ทักษะ ใช้ร่วมกันทั้งหน้าแรกและวิธีใช้งานขั้นที่ 2 */
   function askText() {
     var dg = state.init.digital, ol = el('ol', 'in-dg'), red = el('p', 'in-note red', 'หากต้องการอบรมหัวข้ออื่น โปรดแจ้งมายังกลุ่มพัฒนาระบบ ');
-    dg.courses.forEach(function (n) { ol.appendChild(el('li', null, n)); }); red.appendChild(el('span', 'nw', 'ภายในวันที่ ' + dg.deadline));
+    dg.courses.forEach(function (n) { var li = el('li'); li.appendChild(nameLines(n)); ol.appendChild(li); }); red.appendChild(el('span', 'nw', 'ภายในวันที่ ' + dg.deadline));
     return [
       { title: 'ทักษะที่จำเป็นสำหรับตำแหน่ง', parts: [el('p', 'in-note', 'กอง คบ. คือทักษะการสื่อสารโน้มน้าว มีอบรมออนไลน์ที่เว็บไซต์สำนักงาน ก.พ.'), el('p', 'in-note b', 'กลุ่มพัฒนาระบบได้จัดหาหลักสูตรให้แล้ว')] },
       { title: 'ทักษะด้านดิจิทัล', parts: [el('p', 'in-note', 'มีอบรมตามหัวข้อของศูนย์ IT อย. จัดอบรม ' + dg.courses.length + ' หลักสูตร ได้แก่'), ol, red] },
@@ -2048,17 +2049,17 @@
     go2.addEventListener('click', openEditor); card.appendChild(go2);
     box.appendChild(card);
   }
+  /** ชื่อหลักสูตรที่มีวงเล็บท้ายชื่อ: ไม่ตัดกลางวงเล็บ · br = ขึ้นบรรทัดใหม่ */
+  function nameLines(n, br) { var p = splitEn(n), b = el(br ? 'b' : 'span', null, p[0]); if (p[1]) { if (br) b.appendChild(el('br')); else txt(b, ' '); b.appendChild(el('span', 'nw', '(' + p[1] + ')')); } return b; }
   /** ทักษะดิจิทัล: แสดงหลักสูตรที่ อย. จัดอบรม (ไม่ต้องเลือกในระบบ) · keep = หลักสูตรที่เคยเลือกไว้ก่อนปรับระบบ */
   function digitalInfo(keep) {
     var d = state.init.digital, b = el('div', 'dg'), ol = el('ol', 'dg-list');
     b.appendChild(el('b', 'dg-h', 'อย. จะจัดอบรมจำนวน ' + d.courses.length + ' หลักสูตร ได้แก่'));
-    d.courses.forEach(function (n, i) { var li = el('li'); li.appendChild(el('span', 'dg-n', String(i + 1))); li.appendChild(el('b', null, n)); ol.appendChild(li); }); b.appendChild(ol);
+    d.courses.forEach(function (n, i) { var li = el('li'); li.appendChild(el('span', 'dg-n', String(i + 1))); li.appendChild(nameLines(n, true)); ol.appendChild(li); }); b.appendChild(ol);
     b.appendChild(el('p', 'dg-p', 'ข้าราชการทุกท่านสามารถเลือกเรียนหลักสูตรของ อย. ได้'));
     var w = el('p', 'dg-w'); w.appendChild(icon('i-alert')); w.appendChild(el('span', null, 'หากท่านใดต้องการอบรมหลักสูตรอื่น ขอให้แจ้งมายังกลุ่มพัฒนาระบบ ')); w.lastChild.appendChild(el('span', 'nw', 'ภายในวันที่ ' + d.deadline)); b.appendChild(w);
     if (keep && keep.length) { var k = el('p', 'dg-k'); k.appendChild(icon('i-check')); k.appendChild(el('span', null, 'หลักสูตรที่เลือกไว้เดิม: ' + keep.map(function (c) { return c.name; }).join(', '))); b.appendChild(k); }
-    var m = el('p', 'dg-m'); m.appendChild(el('span', null, 'มีหลักสูตรดิจิทัลแนะนำเพิ่มเติมในหน้า "หลักสูตรออนไลน์ทั้งหมด"'));
-    var a = el('button', 'go-sm'); a.type = 'button'; a.appendChild(icon('i-book')); txt(a, 'ดูหลักสูตรดิจิทัล'); a.appendChild(icon('i-arrow'));
-    a.addEventListener('click', function () { state.keepEdit = !$('st-2').classList.contains('hidden'); state.openTab = state.init.mandatory.tab; go('courses'); }); m.appendChild(a); b.appendChild(m);
+    b.appendChild(el('p', null, 'มีหลักสูตรดิจิทัลแนะนำเพิ่มเติมในหน้า "หลักสูตรออนไลน์ทั้งหมด"'));
     return b;
   }
   function savedDigital() { var it = (planOf(state.person.name) || []).filter(function (x) { return x.skill === state.init.mandatory.label; })[0]; return (it && it.courses) || []; }
@@ -2131,7 +2132,8 @@
       tw.appendChild(el('span', 'me-sub' + (isMand ? ' must' : (!courses.length ? ' warn' : '')), sub)); hb.appendChild(tw);
       if (isMand) { var lt2 = el('span', 'sk-locktag'); lt2.appendChild(icon('i-lock')); txt(lt2, 'ทักษะบังคับ'); hb.appendChild(lt2); }
       var rs = el('span', 'me-res'); slots.push({ skill: it.skill, node: rs }); hb.appendChild(rs);
-      var more = el('span', 'me-more'); txt(more, open ? 'ซ่อน' : 'ดูหลักสูตร' + (courses.length ? ' (' + courses.length + ')' : '')); more.appendChild(icon('i-down')); hb.appendChild(more);
+      var more = el('span', 'me-more'); var nC = courses.length + (it.skill === state.init.mandatory.label ? state.init.digital.courses.filter(function (n) { return !courses.some(function (c) { return c.name === n; }); }).length : 0);
+      txt(more, open ? 'ซ่อน' : 'ดูหลักสูตร' + (nC ? ' (' + nC + ')' : '')); more.appendChild(icon('i-down')); hb.appendChild(more);
       hb.addEventListener('click', function () { state.meOpen[key] = !state.meOpen[key]; renderMe(); });
       row.appendChild(hb);
       if (open) {
@@ -2279,7 +2281,7 @@
       function p(cls, ic, t) { var s = el('span', 'pill ' + cls); s.appendChild(icon(ic)); txt(s, t); pills.appendChild(s); }
       if (c.duration && c.duration !== '-') p('dur', 'i-clock', c.duration);
       var cp = certPill(c); if (cp) p(cp[0], cp[1], cp[2]); var dn = dpisNote(c); if (dn) pills.appendChild(dn);
-      if (pills.childNodes.length) r.appendChild(pills);
+      if (pills.childNodes.length) r.appendChild(pills); if (c.note) r.appendChild(el('b', 'in-red', 'หมายเหตุ: ' + c.note));
       var ft = el('div', 'cp-foot'), ss = selState(on); if (isDone) { clear(ss.s); ss.s.appendChild(icon('i-check')); txt(ss.s, 'ผ่านการอบรมแล้ว'); ss.s.className = 'cp-sel done'; } ft.appendChild(ss.s);
       if (!isDone && c.link && /^https:\/\//.test(c.link)) { var a = el('a', 'cp-link'); a.href = c.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; txt(a, 'ดูหลักสูตร'); a.appendChild(icon('i-ext')); a.addEventListener('click', function (e) { e.stopPropagation(); }); ft.appendChild(a); }
       r.appendChild(ft);
@@ -2474,6 +2476,7 @@
     pl.others.forEach(function (t) { items.push({ skill: otherPrefix() + ' ' + t.skill, courses: [{ name: t.course, other: true }] }); });
     return items;
   }
+  function cfFda() { var d = el('div', 'cf-c'); d.appendChild(icon('i-book')); d.appendChild(el('span', 'grow', 'หลักสูตรที่ อย. จัดอบรม')); return d; }
   function cfList(items) {
     var box = el('div', 'cf-list');
     items.forEach(function (it, i) {
@@ -2489,7 +2492,7 @@
         var cl = el('div', 'cf-c'); cl.appendChild(icon(c.other ? 'i-pencil' : 'i-book')); cl.appendChild(el('span', 'grow', c.name + (c.other ? ' (ระบุเอง)' : '')));
         var meta = [c.provider, c.duration].filter(Boolean).join(' · '); if (meta) cl.appendChild(el('small', null, meta)); w.appendChild(cl);
       });
-      if (!(it.courses || []).length) w.appendChild(it.skill === state.init.mandatory.label ? el('div', 'cf-c', 'หลักสูตรที่ อย. จัดอบรม') : el('div', 'cf-c warn', 'ยังไม่ได้เลือกหลักสูตร'));
+      if (!(it.courses || []).length) w.appendChild(it.skill === state.init.mandatory.label ? cfFda() : el('div', 'cf-c warn', 'ยังไม่ได้เลือกหลักสูตร'));
       row.appendChild(w); box.appendChild(row);
     });
     return box;
@@ -2927,11 +2930,10 @@
   // ===== หน้า 2: หลักสูตร =====
   function showCourses() {
     clear($('course-gate')); $('course-main').classList.remove('hidden');
-    if (state.courses) { showTab(); return; }
+    if (state.courses) { renderSkillTiles(); return; }
     loading($('course-view'), 'กำลังโหลดหลักสูตรออนไลน์…');
-    call('getCourses', [], function (d) { state.courses = d; showTab(); }, function (e) { showError($('course-view'), e); });
+    call('getCourses', [], function (d) { state.courses = d; renderSkillTiles(); }, function (e) { showError($('course-view'), e); });
   }
-  function showTab() { var t = state.openTab, s = t && state.courses.filter(function (x) { return x.tab === t; })[0]; state.openTab = ''; renderSkillTiles(); if (s) openCourses(s); }
   function skillTile(s) {
     var b = el('button', 'skill-tile'); b.type = 'button';
     b.appendChild(skillIcon(s.tab, s.mandatory)); b.appendChild(el('span', 't', splitEn(s.label)[0]));
@@ -2959,7 +2961,7 @@
     var box = $('course-view'), h = el('div', 'crs-head'), bk = el('button', 'ph-back'), w = el('div', 'grow'), body = el('div', 'crs');
     clear(box); $('courses-head').classList.add('hidden');
     bk.type = 'button'; bk.id = 'crs-back'; bk.setAttribute('aria-label', 'กลับไปหน้าหลักสูตรทั้งหมด'); bk.title = 'ย้อนกลับ'; bk.appendChild(icon('i-back'));
-    bk.addEventListener('click', function () { if (state.keepEdit) { go('register'); return; } renderSkillTiles(); window.scrollTo({ top: state.crsY, behavior: 'instant' }); });
+    bk.addEventListener('click', function () { renderSkillTiles(); window.scrollTo({ top: state.crsY, behavior: 'instant' }); });
     h.appendChild(bk); h.appendChild(skillIcon(s.tab, s.mandatory));
     w.appendChild(el('h1', null, splitEn(s.label)[0])); w.appendChild(el('p', 'sub', s.total + ' หลักสูตร' + (s.categories.length > 1 ? ' · ' + s.categories.length + ' หมวด' : ''))); h.appendChild(w);
     box.appendChild(h); box.appendChild(body); renderSkillCourses(body, s);
@@ -3009,7 +3011,7 @@
     if (c.about) {
       var ab = el('button', 'ab-btn'); ab.type = 'button'; ab.appendChild(icon('i-info')); txt(ab, 'เกี่ยวกับหลักสูตร'); ab.appendChild(icon('i-arrow', 'dn')); ab.disabled = !!done; ab.addEventListener('click', function () { showAbout(c); }); d.appendChild(ab);
     } else d.appendChild(el('div', 'ab-btn none'));
-    if (!done && !c.link && c.fda) { var nt = el('span', 'fda-n'); nt.appendChild(icon('i-alert')); txt(nt, 'หมายเหตุ: ไม่ต้องส่งหลักฐานการอบรม'); d.appendChild(nt); }
+    if (!done && !c.link && c.fda) { var nt = el('span', 'fda-n'); nt.appendChild(icon('i-alert')); var ns = el('span', null, 'หมายเหตุ: ' + (c.note || '')); if (c.note) ns.appendChild(el('br')); txt(ns, 'ไม่ต้องส่งหลักฐานการอบรม'); nt.appendChild(ns); d.appendChild(nt); }
     else if (done || !c.link) d.appendChild(el('span', 'btn sm off', done ? 'อบรมแล้ว' : 'รอลิงก์หลักสูตร'));
     else { var a = el('a', 'btn sm'); a.href = c.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; txt(a, 'เปิดหลักสูตร'); a.appendChild(icon('i-ext')); d.appendChild(a); }
     return d;

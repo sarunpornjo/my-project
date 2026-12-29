@@ -396,14 +396,14 @@ const RECOMMEND = [
 ];
 function recIndex_(c) { return RECOMMEND.map(courseKey_).indexOf(courseKey_(c.name)); }
 function markBest_(list) {
-  const fda = list.filter(function (c) { return c.fda; }), own = byLevel_(list.filter(isOcsc_));
+  const fda = list.filter(function (c) { return c.fda && !c.note; }), own = byLevel_(list.filter(isOcsc_));
   const named = list.filter(function (c) { return recIndex_(c) >= 0; }).sort(function (a, b) { return recIndex_(a) - recIndex_(b); });
   const best = fda.length ? fda : named.length ? named : own.slice(0, 1);
   const rest = list.filter(function (c) { return best.indexOf(c) < 0; });
   return best.map(function (c) { return Object.assign({}, c, { best: true }); }).concat(byLevel_(rest.map(function (c) { return Object.assign({}, c, { best: false }); })));
 }
 function isFda_(c) { return /อย\.|คณะกรรมการอาหารและยา/.test(String((c && c.provider) || '')); }
-function recRank_(c) { return c.best ? 0 : isOcsc_(c) ? 1 : 2; }
+function recRank_(c) { return c.best ? 0 : c.fda || isOcsc_(c) ? 1 : 2; }
 function byLevel_(list) {
   return list.map(function (c, i) { return { c: c, i: i }; })
     .sort(function (a, b) { return (recRank_(a.c) - recRank_(b.c)) || (courseLevelRank_(a.c.level) - courseLevelRank_(b.c.level)) || (a.i - b.i); })
@@ -412,7 +412,7 @@ function byLevel_(list) {
 
 function getCourseData_() {
   const cache = CacheService.getScriptCache();
-  const cached = cache.get('courses_v7');
+  const cached = cache.get('courses_v8');
   if (cached) return JSON.parse(cached);
 
   const ss = SpreadsheetApp.openById(CONFIG.COURSE_SPREADSHEET_ID);
@@ -458,7 +458,7 @@ function getCourseData_() {
     });
   });
   skills.sort(function (a, b) { return (b.mandatory ? 1 : 0) - (a.mandatory ? 1 : 0); });
-  try { cache.put('courses_v7', JSON.stringify(skills), 60); } catch (err) { }
+  try { cache.put('courses_v8', JSON.stringify(skills), 60); } catch (err) { }
   return skills;
 }
 
@@ -605,7 +605,7 @@ function skillGroups_() {
 function skillCourses_() {
   const out = {}, byKey = {}, courses = getCourses();
   courses.forEach(function (s) { s.categories.forEach(function (c) { byKey[s.tab + '|' + c.name] = c.courses; }); });
-  const pick = function (c) { return { name: c.name, link: c.link || '', provider: c.provider || '', duration: c.duration || '', cert: c.cert || '', level: c.level || '', best: !!c.best, fda: !!c.fda }; };
+  const pick = function (c) { return { name: c.name, link: c.link || '', provider: c.provider || '', duration: c.duration || '', cert: c.cert || '', level: c.level || '', best: !!c.best, fda: !!c.fda, note: c.note || '' }; };
   const mand = courses.filter(function (s) { return s.mandatory; })[0];
   out[skillLabel_(CONFIG.MANDATORY_TAB)] = mand ? [].concat.apply([], mand.categories.map(function (c) { return c.courses.map(function (x) { const o = pick(x); o.cat = c.name; return o; }); })) : [];
   skillGroupDefs_().forEach(function (g) {
@@ -820,7 +820,7 @@ const FDA_PROVIDER = 'สำนักงานคณะกรรมการอ�
 const FDA_CERT = 'บันทึกประวัติลง DPIS';
 const FDA_ABOUT = 'หลักสูตรที่ อย. จัดอบรมในปีงบประมาณ พ.ศ. ' + CONFIG.FISCAL_YEAR + '\nบันทึกประวัติลง DPIS ไม่ต้องทำแบบฟอร์ม\nกลุ่มพัฒนาระบบจะรวบรวมรายชื่อผู้ผ่านการอบรมจากศูนย์ข้อมูลและสารสนเทศ';
 const FDA_DIGITAL = [
-  { cat: 'FDA Workspace', name: 'FDA Workspace Hackathon & Showcase', link: '', duration: '' },
+  { cat: 'AI', name: 'FDA Workspace Hackathon & Showcase', link: '', duration: '', note: 'เฉพาะคนแข่ง' }, // note = หมายเหตุสีแดงในกล่องหลักสูตร และไม่ขึ้นป้ายแนะนำ
   { cat: 'AI', name: 'GenAI', link: '', duration: '' },
   { cat: 'Cyber Security', name: 'Cyber Security Awareness (e-Learning)', link: '', duration: '' },
   { cat: 'Data Governance', name: 'Data Governance', link: '', duration: '' },
@@ -831,7 +831,7 @@ function withFdaDigital_(categories) {
     let cat = out.filter(function (c) { return c.name === x.cat; })[0];
     if (!cat) { cat = { name: x.cat, courses: [] }; out.push(cat); }
     if (cat.courses.some(function (c) { return isFda_(c) && courseKey_(c.name) === courseKey_(x.name); })) return;
-    cat.courses.unshift({ name: x.name, level: '', provider: FDA_PROVIDER, duration: x.duration, cert: FDA_CERT, end: '', access: '', rec: true, link: x.link, about: FDA_ABOUT, fda: true });
+    cat.courses.unshift({ name: x.name, level: '', provider: FDA_PROVIDER, duration: x.duration, cert: FDA_CERT, end: '', access: '', rec: true, link: x.link, about: FDA_ABOUT, fda: true, note: x.note || '' });
   });
   // ด้านที่มีหลักสูตรของ อย. ขึ้นก่อน ตามลำดับใน FDA_DIGITAL
   const rank = function (c) { const i = FDA_DIGITAL.findIndex(function (x) { return x.cat === c.name; }); return i < 0 ? FDA_DIGITAL.length : i; };
@@ -1284,7 +1284,7 @@ function setup() {
   Logger.log('ไฟล์ฐานข้อมูล: %s', hrd.getName());
   getRegSheet_();
   const backup = getBackupSheet_();
-  CacheService.getScriptCache().removeAll(['courses_v7', 'locked_v2', 'roster_v1']);
+  CacheService.getScriptCache().removeAll(['courses_v8', 'locked_v2', 'roster_v1']);
   syncFollow_();
   if (typeof roster_ === 'function') getOjtSheet_();
   const skills = getCourseData_(), staff = getEligibleStaff_();
@@ -1292,7 +1292,7 @@ function setup() {
   Logger.log('ไฟล์ Backup (ลงทะเบียนทักษะ + ประวัติการส่ง): %s', backupSS_().getUrl());
 }
 
-function clearCache() { CacheService.getScriptCache().removeAll(['courses_v7', 'locked_v2', 'roster_v1', 'act_v1']); }
+function clearCache() { CacheService.getScriptCache().removeAll(['courses_v8', 'locked_v2', 'roster_v1', 'act_v1']); }
 
 
 /* ===== แบบฟอร์มประเมินความรู้ OJT & CC · คำตอบเก็บในไฟล์ Backup แท็บ OJT_SHEET ===== */

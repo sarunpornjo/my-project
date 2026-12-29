@@ -19,6 +19,7 @@ const CONFIG = {
   // ทักษะที่ อย. กำหนดให้ทุกคนต้องมี (ระบบล็อกทักษะและหลักสูตรให้ ไม่ต้องเลือก) · หลักสูตรอ่านจากไฟล์หลักสูตร ถ้าอ่านไม่ได้ใช้ข้อมูลด้านล่าง
   LOCKED_SKILL: 'ทักษะการโน้มน้าว (Persuasion)',
   LOCKED_COURSE: { name: 'ทักษะการสื่อสารโน้มน้าว', provider: 'สำนักงาน ก.พ.', duration: '4 ชั่วโมง', cert: 'มีใบประกาศ', link: 'https://learningportal.ocsc.go.th/learningspace/courses/1113' },
+  MAX_COURSES: 3, // หลักสูตรที่เลือกเองรวมทุกทักษะ (ไม่นับโน้มน้าวและดิจิทัล)
   MAX_SKILLS: 5, // โน้มน้าว (บังคับ) + ดิจิทัล (บังคับ) + เลือกเพิ่มอย่างน้อย 1 ทักษะ (ชีทมีช่องรวม 5 ทักษะ)
   // วันสุดท้ายที่แจ้งกลุ่มพัฒนาระบบ หากต้องการอบรมหลักสูตรดิจิทัลอื่นนอกจากที่ อย. จัด
   DIGITAL_DEADLINE: '2027-01-08',
@@ -736,7 +737,7 @@ function getInitData() {
     plans: plans, skillCourses: skillCourses_(), oldPlan: OLD_PLAN, min: CONFIG.MIN_SKILLS,
     needUpdate: needUpdate, locked: { label: CONFIG.LOCKED_SKILL, course: lockedCourse_() },
     staff: staff, mandatory: { label: skillLabel_(CONFIG.MANDATORY_TAB), tab: CONFIG.MANDATORY_TAB },
-    groups: skillGroups_(), registered: registered, max: CONFIG.MAX_SKILLS, otherLabel: CONFIG.OTHER_LABEL,
+    groups: skillGroups_(), registered: registered, max: CONFIG.MAX_SKILLS, maxCourses: CONFIG.MAX_COURSES, otherLabel: CONFIG.OTHER_LABEL,
     hasAdmin: true, adminPin: !!CONFIG.ADMIN_PIN,
     digital: { courses: FDA_DIGITAL.map(function (x) { return x.name; }), only: FDA_DIGITAL.filter(function (x) { return x.note; }).map(function (x) { return x.name; }), deadline: thaiDate_(CONFIG.DIGITAL_DEADLINE) },
     pickDeadline: thaiDate_(CONFIG.PICK_DEADLINE), pickOpen: pickOpen_(), fiscalYear: CONFIG.FISCAL_YEAR, appName: CONFIG.APP_NAME,
@@ -1017,6 +1018,8 @@ function savePlan_(name, plan, byAdmin) {
   const all = withLocked_(items, lockedCourse_());
   if (all.length < CONFIG.MIN_SKILLS) throw new Error('กรุณาเลือกทักษะเพิ่มเติมอย่างน้อย 1 ทักษะ (ไม่เกิน ' + (CONFIG.MAX_SKILLS - 2) + ' ทักษะ)');
   if (all.length > CONFIG.MAX_SKILLS) throw new Error('เลือกทักษะเพิ่มเติมได้ไม่เกิน ' + (CONFIG.MAX_SKILLS - 2) + ' ทักษะ');
+  const picked = items.reduce(function (n, it) { return n + (it.skill === mandatory ? 0 : it.courses.length); }, 0);
+  if (picked > CONFIG.MAX_COURSES) throw new Error('เลือกหลักสูตรของทักษะเพิ่มเติมรวมได้ไม่เกิน ' + CONFIG.MAX_COURSES + ' หลักสูตร (ขณะนี้เลือก ' + picked + ' หลักสูตร)');
   return writePlan_(person, all, byAdmin ? 'แอดมินเลือกทักษะแทน' : 'เลือกทักษะ (โน้มน้าว + ดิจิทัล + ทักษะเพิ่มเติม)', byAdmin, !dgIn);
 }
 

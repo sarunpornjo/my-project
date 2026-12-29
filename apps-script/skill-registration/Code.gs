@@ -412,7 +412,7 @@ function byLevel_(list) {
 
 function getCourseData_() {
   const cache = CacheService.getScriptCache();
-  const cached = cache.get('courses_v8');
+  const cached = cache.get('courses_v9');
   if (cached) return JSON.parse(cached);
 
   const ss = SpreadsheetApp.openById(CONFIG.COURSE_SPREADSHEET_ID);
@@ -458,7 +458,7 @@ function getCourseData_() {
     });
   });
   skills.sort(function (a, b) { return (b.mandatory ? 1 : 0) - (a.mandatory ? 1 : 0); });
-  try { cache.put('courses_v8', JSON.stringify(skills), 60); } catch (err) { }
+  try { cache.put('courses_v9', JSON.stringify(skills), 60); } catch (err) { }
   return skills;
 }
 
@@ -820,7 +820,7 @@ const FDA_PROVIDER = 'สำนักงานคณะกรรมการอ�
 const FDA_CERT = 'บันทึกประวัติลง DPIS';
 const FDA_ABOUT = 'หลักสูตรที่ อย. จัดอบรมในปีงบประมาณ พ.ศ. ' + CONFIG.FISCAL_YEAR + '\nบันทึกประวัติลง DPIS ไม่ต้องทำแบบฟอร์ม\nกลุ่มพัฒนาระบบจะรวบรวมรายชื่อผู้ผ่านการอบรมจากศูนย์ข้อมูลและสารสนเทศ';
 const FDA_DIGITAL = [
-  { cat: 'AI', name: 'FDA Workspace Hackathon & Showcase', link: '', duration: '', note: 'เฉพาะคนแข่ง' }, // note = หมายเหตุสีแดงในกล่องหลักสูตร และไม่ขึ้นป้ายแนะนำ
+  { cat: 'AI', name: 'FDA Workspace Hackathon & Showcase', link: '', duration: '', note: 'หลักสูตรนี้เฉพาะคนที่ลงทะเบียนแข่งเท่านั้น' }, // note = หมายเหตุสีแดงในกล่องหลักสูตร และไม่ขึ้นป้ายแนะนำ
   { cat: 'AI', name: 'GenAI', link: '', duration: '' },
   { cat: 'Cyber Security', name: 'Cyber Security Awareness (e-Learning)', link: '', duration: '' },
   { cat: 'Data Governance', name: 'Data Governance', link: '', duration: '' },
@@ -1284,7 +1284,7 @@ function setup() {
   Logger.log('ไฟล์ฐานข้อมูล: %s', hrd.getName());
   getRegSheet_();
   const backup = getBackupSheet_();
-  CacheService.getScriptCache().removeAll(['courses_v8', 'locked_v2', 'roster_v1']);
+  CacheService.getScriptCache().removeAll(['courses_v9', 'locked_v2', 'roster_v1']);
   syncFollow_();
   if (typeof roster_ === 'function') getOjtSheet_();
   const skills = getCourseData_(), staff = getEligibleStaff_();
@@ -1292,7 +1292,7 @@ function setup() {
   Logger.log('ไฟล์ Backup (ลงทะเบียนทักษะ + ประวัติการส่ง): %s', backupSS_().getUrl());
 }
 
-function clearCache() { CacheService.getScriptCache().removeAll(['courses_v8', 'locked_v2', 'roster_v1', 'act_v1']); }
+function clearCache() { CacheService.getScriptCache().removeAll(['courses_v9', 'locked_v2', 'roster_v1', 'act_v1']); }
 
 
 /* ===== แบบฟอร์มประเมินความรู้ OJT & CC · คำตอบเก็บในไฟล์ Backup แท็บ OJT_SHEET ===== */

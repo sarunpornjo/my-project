@@ -553,7 +553,7 @@
   .f-th > div:nth-child(3), .f-th > div:nth-child(5) { text-align: center; }
   .f-nc { display: flex; flex-direction: column; align-items: center; gap: 4px; } .nc-t { display: flex; gap: 8px; white-space: nowrap; font-size: .86rem; color: var(--text-2); } .nc-t b { font-size: 1.1rem; color: var(--text); } .nc-t.zero, .nc-t.zero b { color: var(--muted); } .f-ncl { display: none; } .f-cb { white-space: nowrap; }
   @media (max-width: 1320px) { .f-nc { flex-direction: row; gap: 10px; flex-wrap: wrap; } .f-ncl { display: inline; color: var(--text-2); font-size: .88rem; } }
-  .pc { display: grid; gap: 14px; } .pc section { display: grid; gap: 8px; } .pc-h { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; } .pc-no { margin: 0; color: #92400e; font-weight: 600; } table.ans-table .td-cn { text-align: center; } table.ans-table th.td-cn { white-space: normal; }
+  .pc { width: 100%; border-collapse: collapse; } .pc th, .pc td { padding: 10px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); line-height: 1.6; overflow-wrap: anywhere; } .pc th { background: #f1f5f9; color: var(--text-2); font-size: .88rem; } .pc tr:last-child td { border-bottom: 0; } .pc-s { width: 38%; font-weight: 700; } .pc .pc-no { color: #92400e; font-weight: 600; } table.ans-table .td-cn { text-align: center; } table.ans-table th.td-cn { white-space: normal; }
   .f-table .f-row { padding: 10px 14px; }
   .f-who span { display: block; }
   .f-dcell { display: flex; justify-content: center; }
@@ -1282,7 +1282,7 @@
   <section id="page-courses" class="hidden">
     <div class="page-head" id="courses-head">
       <span class="ph-ico"><svg class="i"><use href="#i-book"/></svg></span>
-      <div class="grow"><h1>หลักสูตรออนไลน์ทั้งหมด</h1><p class="sub">รวบรวมโดยกลุ่มพัฒนาระบบ กอง คบ. · เลือกทักษะเพื่อดูหลักสูตร</p></div>
+      <div class="grow"><h1>หลักสูตรออนไลน์ทั้งหมด</h1><p class="sub">กลุ่มพัฒนาระบบได้จัดหาหลักสูตรออนไลน์ไว้ให้ในแต่ละทักษะ</p></div>
       <div class="rn-top"><svg class="i"><use href="#i-alert"/></svg><span>หลักสูตรที่ไม่มีใบประกาศนียบัตร โปรดไปที่เมนู "แบบฟอร์ม" เพื่อจัดทำแบบฟอร์มตามรูปแบบที่ท่านเรียนรู้</span></div>
     </div>
     <div class="admin-links hidden" data-admin="courses"></div>
@@ -3183,18 +3183,16 @@
     d.appendChild(el('span', 'f-ncl', 'เลือกเพิ่มเติม')); [[n[0], 'ทักษะ'], [n[1], 'หลักสูตร']].forEach(function (x) { var s = el('span'); s.appendChild(el('b', null, String(x[0]))); txt(s, ' ' + x[1]); t.appendChild(s); }); d.appendChild(t);
     b.setAttribute('aria-label', 'ดูหลักสูตรของ ' + p.name); b.addEventListener('click', function () { personCourses(p); }); d.appendChild(b); return d;
   }
-  /** หลักสูตรของแต่ละคน (หน้าติดตามผลและหน้าผู้ดูแล) พร้อมลิงก์หลักสูตร */
+  /** หลักสูตรของแต่ละคน (หน้าติดตามผลและหน้าผู้ดูแล) : ทักษะ + ชื่อหลักสูตร */
   function personCourses(p) {
-    var b = el('div', 'pc'), n = moreCount(p);
+    var t = el('table', 'pc'), hr = el('tr'), n = moreCount(p); ['ทักษะ', 'หลักสูตร'].forEach(function (x) { hr.appendChild(el('th', null, x)); }); t.appendChild(hr);
     p.skills.forEach(function (x) {
-      var isO = x.skill.indexOf(otherPrefix()) === 0, lk = x.skill === state.init.locked.label, g = el('section'), h = el('div', 'pc-h'), all = lk ? [state.init.locked.course] : isO ? [] : coursesFor(x.skill);
-      h.appendChild(skillIcon(skillItem(x.skill).tab, isLocked(x.skill))); h.appendChild(el('b', null, isO ? x.skill : shortSk(x.skill))); if (isLocked(x.skill)) h.appendChild(lockTag()); g.appendChild(h);
-      (x.courses || []).forEach(function (c) { g.appendChild(courseLine(all.filter(function (y) { return y.name === c; })[0] || { name: c, other: true })); });
-      if (!(x.courses || []).length) g.appendChild(cfFda());
-      b.appendChild(g);
+      var r = el('tr'), td = el('td'), cs = x.courses || []; r.appendChild(el('td', 'pc-s', x.skill.indexOf(otherPrefix()) === 0 ? x.skill : shortSk(x.skill)));
+      if (!cs.length) td.appendChild(el('div', null, 'หลักสูตรที่ อย. จัดอบรม อย่างน้อย 1 หลักสูตร')); cs.forEach(function (c, i) { td.appendChild(el('div', null, (cs.length > 1 ? (i + 1) + '. ' : '') + c)); });
+      r.appendChild(td); t.appendChild(r);
     });
-    if (!p.registered) b.appendChild(el('p', 'pc-no', 'ยังไม่เลือกทักษะที่มีความจำเป็นเพิ่มเติม'));
-    openPop({ icon: 'i-book', title: 'หลักสูตรของ ' + p.name, sub: 'เลือกเพิ่มเติม ' + n[0] + ' ทักษะ ' + n[1] + ' หลักสูตร', body: b });
+    if (!p.registered) { var e = el('tr'), et = el('td', 'pc-no', 'ยังไม่เลือกทักษะที่มีความจำเป็นเพิ่มเติม'); et.colSpan = 2; e.appendChild(et); t.appendChild(e); }
+    openPop({ icon: 'i-book', title: 'หลักสูตรของ ' + p.name, sub: 'เลือกเพิ่มเติม ' + n[0] + ' ทักษะ ' + n[1] + ' หลักสูตร', body: t });
   }
   /** หลักสูตรที่เลือกเอง แยกตามทักษะ (ไม่รวมหลักสูตรที่ระบบกำหนดให้) */
   function pickedList(p) {

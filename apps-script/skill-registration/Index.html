@@ -3300,7 +3300,7 @@
     var t = el('table', 'pc'), hr = el('tr'), n = allCount(p); ['ทักษะ', 'หลักสูตร'].forEach(function (x) { hr.appendChild(el('th', null, x)); }); t.appendChild(hr);
     p.skills.forEach(function (x) {
       var r = el('tr'), td = el('td'), cs = x.courses || []; if (!cs.length && x.skill === state.init.locked.label) cs = [state.init.locked.course.name]; r.appendChild(el('td', 'pc-s', x.skill.indexOf(otherPrefix()) === 0 ? x.skill : shortSk(x.skill)));
-      if (!cs.length) td.appendChild(el('div', null, 'หลักสูตรที่ อย. จัดอบรมปีนี้')); cs.forEach(function (c, i) { td.appendChild(el('div', null, (cs.length > 1 ? (i + 1) + '. ' : '') + c)); });
+      if (!cs.length) td.appendChild(el('div', null, 'หลักสูตรที่ อย. จัดอบรมปีนี้ หรือหลักสูตร Online')); cs.forEach(function (c, i) { td.appendChild(el('div', null, (cs.length > 1 ? (i + 1) + '. ' : '') + c)); });
       r.appendChild(td); t.appendChild(r);
     });
     if (!p.registered) { var e = el('tr'), et = el('td', 'pc-no', 'ยังไม่เลือกทักษะที่มีความจำเป็นเพิ่มเติม'); et.colSpan = 2; e.appendChild(et); t.appendChild(e); }

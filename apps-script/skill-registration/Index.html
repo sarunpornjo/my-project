@@ -672,7 +672,7 @@
   @keyframes spin { to { transform: rotate(360deg); } }
   .error { display: flex; gap: 10px; align-items: flex-start; background: var(--rose-soft); border: 1px solid var(--rose-border); color: #be123c; border-radius: 14px; padding: 14px 16px; font-weight: 500; margin-top: 14px; font-size: .92rem; }
   .fade { animation: fade .2s var(--ease); }
-  @keyframes fade { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } } /* ห้ามใส่ transform: แถบปุ่มล่างที่ตรึงขอบจอจะกระโดดไปกลางจอระหว่างเล่น */
 
   /* Knowledge form */
   .sk-groups.locked { pointer-events: none; opacity: .75; }
@@ -1724,7 +1724,7 @@
     document.querySelectorAll('.side nav button').forEach(function (b) {
       if (b.dataset.page === (page === 'knowledge' || page === 'ojt' ? 'forms' : page)) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'instant' });
     if (page === 'courses') { if (from === 'register') state.keepEdit = !$('st-2').classList.contains('hidden'); showCourses(); } // ไปดูหลักสูตรระหว่างเลือกทักษะ: กลับมาแล้วรายการที่เลือกยังอยู่
     if (page !== 'courses' && page !== 'register') state.keepEdit = false;
     if (page === 'dashboard') showDashboard();
@@ -1856,7 +1856,7 @@
   }
 
   var VIEWS = ['v-people', 'v-login', 'v-ask', 'v-me', 'st-2'];
-  function showView(v) { VIEWS.forEach(function (id) { $(id).classList.toggle('hidden', id !== v); }); $('ph-back').classList.toggle('hidden', !(v === 'v-ask' || (v === 'st-2' && state.backTo))); $('how-btn').classList.toggle('hidden', v !== 'st-2'); $('page-register').classList.toggle('on-me', v === 'v-me'); $('page-register').classList.toggle('on-pick', v === 'st-2'); fillPhPerson(v === 'st-2' || v === 'v-ask'); $('ph-drive').classList.toggle('hidden', v !== 'v-ask'); if (v === 'v-ask' && state.person) fillDrive($('ph-drive'), state.person.name); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  function showView(v) { VIEWS.forEach(function (id) { $(id).classList.toggle('hidden', id !== v); }); $('ph-back').classList.toggle('hidden', !(v === 'v-ask' || (v === 'st-2' && state.backTo))); $('how-btn').classList.toggle('hidden', v !== 'st-2'); $('page-register').classList.toggle('on-me', v === 'v-me'); $('page-register').classList.toggle('on-pick', v === 'st-2'); fillPhPerson(v === 'st-2' || v === 'v-ask'); $('ph-drive').classList.toggle('hidden', v !== 'v-ask'); if (v === 'v-ask' && state.person) fillDrive($('ph-drive'), state.person.name); window.scrollTo({ top: 0, behavior: 'instant' }); }
 
   function loadInit() {
     // ข้อมูลที่ฝังมากับหน้าเว็บ: ใช้ได้ทันที ไม่ต้องรอเรียกข้อมูล

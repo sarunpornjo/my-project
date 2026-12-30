@@ -14,6 +14,8 @@ const CONFIG = {
   TRAINED_SHEET: 'Data', // ชีทประวัติการอบรมในไฟล์ HRD (ใช้ล็อกหลักสูตร ก.พ. ที่อบรมแล้ว)
   MANDATORY_TAB: 'เทคโนโลยี',
   MANDATORY_LABEL: 'ทักษะดิจิทัล (Digital Skills)',
+  // ทักษะดิจิทัลที่เลือกพัฒนาเพิ่มในขั้นที่ 3: เลือกเฉพาะทักษะ ไม่ต้องเลือกหลักสูตร (นับเป็น 1 หลักสูตร)
+  DIGITAL_MORE: { label: 'ทักษะดิจิทัลเพิ่มเติม (Digital Skills)', course: 'หลักสูตรดิจิทัลออนไลน์ที่สนใจ' },
   OTHER_TAB: 'อื่นๆ',
   OTHER_LABEL: 'อื่นๆ',
   // ทักษะที่ อย. กำหนดให้ทุกคนต้องมี (ระบบล็อกทักษะและหลักสูตรให้ ไม่ต้องเลือก) · หลักสูตรอ่านจากไฟล์หลักสูตร ถ้าอ่านไม่ได้ใช้ข้อมูลด้านล่าง
@@ -627,8 +629,8 @@ function thaiOf_(label) { return String(label).replace(/\s*\([^)]*\)\s*$/, '').t
 
 /** หมวดทักษะสำหรับหน้าเลือกทักษะ (ไม่ส่งข้อมูลภายในไปหน้าเว็บ) */
 function skillGroups_() {
-  const sc = skillCourses_();
-  return skillGroupDefs_().map(function (g) {
+  const sc = skillCourses_(), more = CONFIG.DIGITAL_MORE.label;
+  return [{ tab: CONFIG.MANDATORY_TAB, label: more, hint: '', items: [{ label: more, tab: CONFIG.MANDATORY_TAB, cat: '' }] }].concat(skillGroupDefs_()).map(function (g) {
     // ทักษะที่ยังไม่มีหลักสูตรออนไลน์ → ไม่แสดงให้เลือก
     const items = g.items.filter(function (it) { return (sc[it.label] || []).length > 0; });
     return { tab: g.tab, label: g.label, hint: g.hint, items: items.map(function (it) { return { label: it.label, desc: it.desc || '', tab: it.tab, cat: it.cat }; }) };
@@ -643,6 +645,7 @@ function makeSkillCourses_() {
   const pick = function (c) { return { name: c.name, link: c.link || '', provider: c.provider || '', duration: c.duration || '', cert: c.cert || '', level: c.level || '', best: !!c.best, fda: !!c.fda, note: c.note || '' }; };
   const mand = courses.filter(function (s) { return s.mandatory; })[0];
   out[skillLabel_(CONFIG.MANDATORY_TAB)] = mand ? [].concat.apply([], mand.categories.map(function (c) { return c.courses.map(function (x) { const o = pick(x); o.cat = c.name; return o; }); })) : [];
+  out[CONFIG.DIGITAL_MORE.label] = [pick({ name: CONFIG.DIGITAL_MORE.course })];
   skillGroupDefs_().forEach(function (g) {
     g.items.forEach(function (it) { out[it.label] = (byKey[g.tab + '|' + it.cat] || []).map(pick); });
   });
@@ -741,7 +744,7 @@ function getInitData() {
     staff: staff, mandatory: { label: skillLabel_(CONFIG.MANDATORY_TAB), tab: CONFIG.MANDATORY_TAB },
     groups: skillGroups_(), registered: registered, max: CONFIG.MAX_SKILLS, maxCourses: CONFIG.MAX_COURSES, otherLabel: CONFIG.OTHER_LABEL,
     hasAdmin: true, adminPin: !!CONFIG.ADMIN_PIN,
-    digital: { courses: FDA_DIGITAL.map(function (x) { return x.name; }), only: FDA_DIGITAL.filter(function (x) { return x.note; }).map(function (x) { return x.name; }), deadline: thaiDate_(CONFIG.DIGITAL_DEADLINE) },
+    digital: { more: CONFIG.DIGITAL_MORE.label, courses: FDA_DIGITAL.map(function (x) { return x.name; }), only: FDA_DIGITAL.filter(function (x) { return x.note; }).map(function (x) { return x.name; }), deadline: thaiDate_(CONFIG.DIGITAL_DEADLINE) },
     pickDeadline: thaiDate_(CONFIG.PICK_DEADLINE), pickOpen: pickOpen_(), fiscalYear: CONFIG.FISCAL_YEAR, appName: CONFIG.APP_NAME,
     trained: trained,
   };

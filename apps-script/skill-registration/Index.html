@@ -282,6 +282,7 @@
   .rec-popup { position: absolute; top: -15px; left: 16px; display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg,#f59e0b,#d97706); color: #fff; font-size: 0.8rem; font-weight: 700; padding: 4px 12px; border-radius: 99px; box-shadow: 0 4px 12px rgba(217,119,6,.35); }
   .rec-popup::after { content: ""; position: absolute; bottom: -5px; left: 18px; width: 10px; height: 10px; background: #d97706; transform: rotate(45deg); border-radius: 1px; z-index: -1; }
   .rec-popup svg.i { width: 14px; height: 14px; fill: #fff; }
+  @media (max-width: 480px) { .course.must .rec-popup { left: 10px; padding: 4px 10px; gap: 4px; font-size: 0.72rem; white-space: nowrap; } }
   .course .t { font-weight: 700; font-size: 1rem; line-height: 1.45; margin-bottom: 10px; color: var(--text); }
   .meta { display: grid; gap: 5px; color: var(--muted); font-size: .86rem; margin-bottom: 12px; }
   .meta span { display: flex; align-items: center; gap: 8px; }
@@ -1521,6 +1522,7 @@
 <div class="tip hidden" id="tip" role="tooltip"></div>
 <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
+<script type="application/json" id="boot"><?!= boot ?></script>
 <script>
   var START_PAGE = '<?= startPage ?>', OTHER = '__other__', STORE_KEY = 'idp_me_v1', ADMIN_STORE = 'idp_admin_v2';
   var state = {
@@ -1857,8 +1859,13 @@
   function showView(v) { VIEWS.forEach(function (id) { $(id).classList.toggle('hidden', id !== v); }); $('ph-back').classList.toggle('hidden', !(v === 'v-ask' || (v === 'st-2' && state.backTo))); $('how-btn').classList.toggle('hidden', v !== 'st-2'); $('page-register').classList.toggle('on-me', v === 'v-me'); $('page-register').classList.toggle('on-pick', v === 'st-2'); fillPhPerson(v === 'st-2' || v === 'v-ask'); $('ph-drive').classList.toggle('hidden', v !== 'v-ask'); if (v === 'v-ask' && state.person) fillDrive($('ph-drive'), state.person.name); window.scrollTo({ top: 0, behavior: 'smooth' }); }
 
   function loadInit() {
+    // ข้อมูลที่ฝังมากับหน้าเว็บ: ใช้ได้ทันที ไม่ต้องรอเรียกข้อมูล
+    var boot = null; try { boot = JSON.parse($('boot').textContent); } catch (e) { }
+    if (boot && boot.staff) { startInit(boot); return; }
     loading($('login-box'), 'กำลังโหลดรายชื่อบุคลากร…');
-    call('getInitData', [], function (data) {
+    call('getInitData', [], startInit, function (e) { clear($('login-box')); showError($('init-msg'), e); });
+  }
+  function startInit(data) {
       state.init = data; state.idx = null;
       fillHelpAsk();
       
@@ -1868,8 +1875,39 @@
         if (sessionStorage.getItem(ADMIN_STORE) === '1') { state.admin = true; state.me = ''; state.pin = sessionStorage.getItem(ADMIN_STORE + '_pin') || ''; }
         var sl = sessionStorage.getItem(ADMIN_STORE + '_links'); if (state.admin && sl) state.adminLinks = JSON.parse(sl);
       } catch (e) { }
-      refreshMe(); navSave(true); go(currentPage); loadForms(); if (state.admin) actStart();
-    }, function (e) { clear($('login-box')); showError($('init-msg'), e); });
+      refreshMe(); navSave(true); go(currentPage); if (state.admin) actStart();
+      loadMore(); if (data.stale) freshInit();
+  }
+  /** อ่านชีทจริงใหม่เบื้องหลัง แล้วปรับข้อมูลบนหน้าจอเฉพาะเมื่อมีการเปลี่ยนแปลง */
+  function freshInit() {
+    var rev = state.planRev || 0;
+    call('getInitFresh', [], function (d) {
+      if (rev !== (state.planRev || 0)) return; // มีการส่งหรือล้างแผนระหว่างโหลด: ใช้ข้อมูลบนจอที่ใหม่กว่า
+      var keys = ['staff', 'registered', 'plans', 'needUpdate', 'trained', 'skillCourses', 'groups', 'locked'].filter(function (k) { return JSON.stringify(d[k]) !== JSON.stringify(state.init[k]); });
+      if (!keys.length) return;
+      keys.forEach(function (k) { state.init[k] = d[k]; }); state.idx = null;
+      if (keys.indexOf('skillCourses') >= 0) { state.courses = null; if (currentPage === 'courses') showCourses(); }
+      if (currentPage !== 'register') return;
+      if (!$('v-people').classList.contains('hidden')) { if (state.peopleDraw) state.peopleDraw(); }
+      else if (!$('v-me').classList.contains('hidden') && state.person) renderMe();
+      else if (!$('v-ask').classList.contains('hidden') && state.person && isRegistered(state.person.name)) route();
+    }, function () { });
+  }
+  function preFollow() {
+    var plan = state.planRev || 0;
+    call('getFollowup', [state.admin ? state.pin : '', true], function (d) { if (!state.follow && plan === (state.planRev || 0) && !!d.admin === !!state.admin) state.follow = d; }, function () { });
+  }
+  /** เตรียมหน้าหลักสูตร แบบฟอร์ม และหน้าติดตามไว้ล่วงหน้า กดเข้าแล้วขึ้นทันที */
+  function loadMore() {
+    if (loadForms.busy || FORMS.k.data) return;
+    loadForms.busy = true; state.crsBusy = true;
+    call('getMore', [state.admin ? state.pin : ''], function (d) {
+      loadForms.busy = false; state.crsBusy = false;
+      if (!state.courses) { state.courses = d.courses; if (currentPage === 'courses') drawCourses(); }
+      if (d.follow && !state.follow && !!d.follow.admin === !!state.admin) state.follow = d.follow;
+      if (!d.follow && !state.follow && currentPage !== 'follow') preFollow();
+      if (d.forms) formsIn(d.forms); else formsFail(new Error(d.formsError));
+    }, function (e) { state.crsBusy = false; loadForms.busy = false; formsFail(e); if (currentPage === 'courses' && !state.courses) showCourses(); });
   }
 
   function otherPrefix() { return state.init.otherLabel + ':'; }
@@ -2258,7 +2296,7 @@
     state.meDraw();
   }
   function onSaved(res) {
-    state.init.registered[res.name] = res.skills; state.init.plans[res.name] = res.plan; state.dash = null; state.follow = null; delete state.init.needUpdate[res.name];
+    state.init.registered[res.name] = res.skills; state.init.plans[res.name] = res.plan; state.dash = null; state.follow = null; state.dashRun = (state.dashRun || 0) + 1; state.planRev = (state.planRev || 0) + 1; delete state.init.needUpdate[res.name]; call('warmPlans', [], function () { }, function () { });
     delete (state.myRes || {})[res.name];
     if (state.admin) { state.person = staffOf(res.name); openMe(); toast('บันทึกทักษะของ ' + res.name + ' แล้ว', 'i-check'); return; } // ผู้ดูแลเลือกแทน: ไม่เปลี่ยนเป็นผู้ใช้คนนั้น
     setMe(res.name); state.person = meP(); openMe(); celebrate(res);
@@ -2659,15 +2697,17 @@
     if (loadForms.busy || FORMS.k.data) return;
     loadForms.busy = true;
     call('getFormsInit', [], function (d) {
-      loadForms.busy = false;
+      loadForms.busy = false; formsIn(d);
+    }, function (e) { loadForms.busy = false; formsFail(e); });
+  }
+  function formsIn(d) {
       [[FORMS.k, d.knowledge], [FORMS.o, d.ojt]].forEach(function (x) {
         x[0].data = Object.assign({ people: d.people }, x[1]);
         kfWith(x[0], function () { kfBuild(kfId('root')); kfPrefillMe(); }); x[0].waiting = false;
       });
-    }, function (e) {
-      loadForms.busy = false;
+  }
+  function formsFail(e) {
       [FORMS.k, FORMS.o].forEach(function (F) { if (F.waiting) { F.waiting = false; kfWith(F, function () { showError(kfId('root'), e); }); } });
-    });
   }
   function kfSelect(name, options, placeholder) {
     var w = el('div', 'select-wrap'), s = el('select', 'ctrl'); s.name = name;
@@ -3036,7 +3076,8 @@
     clear($('course-gate')); $('course-main').classList.remove('hidden');
     if (state.courses) { drawCourses(); return; }
     loading($('course-view'), 'กำลังโหลดหลักสูตรออนไลน์…');
-    call('getCourses', [], function (d) { state.courses = d; drawCourses(); }, function (e) { showError($('course-view'), e); });
+    if (state.crsBusy || !state.init) return; // กำลังโหลดอยู่แล้ว ข้อมูลมาถึงจะแสดงเอง
+    call('getCourses', [], function (d) { if (state.courses) return; state.courses = d; if (currentPage === 'courses') drawCourses(); }, function (e) { showError($('course-view'), e); });
   }
   function drawCourses() { var s = state.crsTab && state.courses.filter(function (x) { return x.tab === state.crsTab; })[0]; renderSkillTiles(); if (s) openCourses(s, true); }
   function leaveCourses() { go('register'); }
@@ -3101,7 +3142,7 @@
   function courseCard(c, rec, done) {
     var d = el('div', 'course' + (done ? ' done' : c.must ? ' must' : rec ? ' civil-rec' : '')); if (done) d.setAttribute('aria-disabled', 'true');
     if (done) { var dp = el('span', 'rec-popup'); dp.appendChild(icon('i-check')); txt(dp, 'ท่านอบรมแล้ว'); d.appendChild(dp); }
-    else if (c.must || rec) { var rp = el('span', 'rec-popup'); rp.appendChild(icon(c.must ? 'i-lock' : 'i-star')); txt(rp, c.must ? 'อย. กำหนดให้ทุกคนต้องมี' : recText(c)); d.appendChild(rp); }
+    else if (c.must || rec) { var rp = el('span', 'rec-popup'); rp.appendChild(icon(c.must ? 'i-lock' : 'i-star')); txt(rp, c.must ? 'กอง คบ. ต้องอบรมหลักสูตรนี้ตามแผน IDP ปี 70' : recText(c)); d.appendChild(rp); }
     d.appendChild(el('div', 't', c.name));
     var meta = el('div', 'meta');
     function m(ic, t) { if (!t) return; var s = el('span'); s.appendChild(icon(ic)); s.appendChild(el('span', null, t)); meta.appendChild(s); }
@@ -3148,9 +3189,12 @@
   function actSave() { try { localStorage.setItem(ACT_SEEN, String(state.actSeen)); } catch (e) { } }
   function actNew() { return state.act ? state.act.items.filter(function (x) { return x.row > state.actSeen && !x.admin; }) : []; }
   /** โหลดตารางใหม่โดยคงตำแหน่งหน้าจอและช่องค้นหาไว้ */
+  function sameData(a, b) { function t(x) { return JSON.stringify(x, function (k, v) { return k === 'updated' || k === 'age' || k === 'no' ? undefined : v; }); } return t(a) === t(b); }
   function dashSilent() {
+    var run = state.dashRun = (state.dashRun || 0) + 1;
     call('getDashboard', [state.pin], function (d) {
-      state.dash = d; if (currentPage !== 'dashboard' || !state.admin) return;
+      if (run !== state.dashRun || !state.admin) return;
+      var same = state.dash && sameData(state.dash, d); state.dash = d; if (same || currentPage !== 'dashboard') return;
       var a = document.activeElement, typing = a && a.type === 'search' && $('dash-body').contains(a), y = window.scrollY;
       $('dash-body').classList.add('still'); renderDashboard(); window.scrollTo({ top: y, behavior: 'instant' });
       if (typing) { var q = $('dash-body').querySelector('input[type=search]'); q.focus({ preventScroll: true }); q.setSelectionRange(q.value.length, q.value.length); }
@@ -3189,8 +3233,14 @@
   function showDashboard() {
     drawAct(); if (!state.admin) { $('dash-body').classList.add('hidden'); toAdminLogin(); return; }
     clear($('dash-gate')); $('dash-body').classList.remove('hidden', 'still');
-    if (state.dash) renderDashboard(); else loading($('dash-body'), 'กำลังโหลดข้อมูลแดชบอร์ด…');
-    call('getDashboard', [state.pin], function (d) { state.dash = d; renderDashboard(); if (state.dashY) { window.scrollTo({ top: state.dashY, behavior: 'instant' }); state.dashY = 0; } }, function (e) { adminFail(e, $('dash-body')); });
+    if (state.dash) { renderDashboard(); dashSilent(); return; }
+    loading($('dash-body'), 'กำลังโหลดข้อมูลแดชบอร์ด…');
+    // ขึ้นชุดที่ระบบจำไว้ก่อน แล้วตรวจกับชีทจริงต่อเบื้องหลัง
+    call('getDashboard', [state.pin, true], function (d) {
+      if (!state.admin) return;
+      state.dash = d; if (currentPage !== 'dashboard') return;
+      renderDashboard(); if (state.dashY) { window.scrollTo({ top: state.dashY, behavior: 'instant' }); state.dashY = 0; } dashSilent();
+    }, function (e) { adminFail(e, $('dash-body')); });
   }
   function kpi(ic, bg, fg, v, l, onClick) {
     var t = el(onClick ? 'button' : 'div', 'kpi' + (onClick ? ' clickable' : ''));
@@ -3254,7 +3304,7 @@
       yes.disabled = no.disabled = true; yes.textContent = 'กำลังล้างผล…'; clear(msg);
       call('resetPlan', [state.pin, p.name], function (d) {
         [state.init.registered, state.init.plans, state.init.needUpdate].forEach(function (m) { if (m) delete m[p.name]; });
-        state.dash = d; state.follow = null; closePop();
+        state.dash = d; state.dashRun = (state.dashRun || 0) + 1; state.planRev = (state.planRev || 0) + 1; state.follow = null; closePop();
         var y = window.scrollY; if (currentPage === 'dashboard') { renderDashboard(); window.scrollTo({ top: y, behavior: 'instant' }); }
         toast('ล้างผลการเลือกของ ' + p.name + ' แล้ว', 'i-check');
       }, function (e) { yes.disabled = no.disabled = false; yes.textContent = 'ยืนยันล้างผล'; showError(msg, e); });
@@ -3457,12 +3507,18 @@
   // ===== ติดตามผล IDP ปี 70 (เฉพาะผู้ดูแล) =====
   function showFollow() {
     clear($('follow-gate')); $('follow-body').classList.remove('hidden');
-    var rev = state.fRev;
-    if (state.follow && !!state.follow.admin === !!state.admin) renderFollow(); else loading($('follow-body'), 'กำลังโหลดข้อมูลติดตามผล…');
-    call('getFollowup', [state.admin ? state.pin : ''], function (d) {
-      if (state.follow && rev !== state.fRev && !!state.follow.admin === !!d.admin) return; // มีการแก้ผลระหว่างโหลด: ใช้ข้อมูลบนจอที่ใหม่กว่า
-      state.follow = d; renderFollow();
-    }, function (e) { showError($('follow-body'), e); });
+    var rev = state.fRev, plan = state.planRev || 0, has = !!(state.follow && !!state.follow.admin === !!state.admin);
+    if (has) renderFollow(); else loading($('follow-body'), 'กำลังโหลดข้อมูลติดตามผล…');
+    // any = ขึ้นชุดที่ระบบจำไว้ก่อน แล้วตรวจกับชีทจริงต่อเบื้องหลัง (วาดหน้าใหม่เฉพาะเมื่อข้อมูลเปลี่ยน)
+    (function get(any) {
+      call('getFollowup', [state.admin ? state.pin : '', any], function (d) {
+        if (plan !== (state.planRev || 0) || !!d.admin !== !!state.admin) return;
+        if (state.follow && rev !== state.fRev && !!state.follow.admin === !!d.admin) return; // มีการแก้ผลระหว่างโหลด: ใช้ข้อมูลบนจอที่ใหม่กว่า
+        var same = state.follow && !any && sameData(state.follow, d); state.follow = d;
+        if (!same && currentPage === 'follow') renderFollow();
+        if (any && d.age > 60) get(false);
+      }, function (e) { if (!state.follow && currentPage === 'follow') showError($('follow-body'), e); });
+    })(!has);
   }
   function fSkillKey(k) { return k.indexOf(otherPrefix()) === 0 ? state.init.otherLabel : k; }
   var FST = [['pass', 'ผ่าน', 'g'], ['fail', 'ไม่ผ่าน', 'r']];

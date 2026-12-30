@@ -254,6 +254,44 @@ function cacheGet_(key) {
   } catch (err) { return null; }
 }
 
+/*
+ * แคชของข้อมูลที่ระบบเขียนเอง (แผนที่ส่ง, ผลการอบรม): ผูกกับ "เลขรุ่น" ทุกครั้งที่มีการบันทึก เลขรุ่นจะเปลี่ยน ของเก่าจึงใช้ไม่ได้ทันที
+ * อ่านเลขรุ่นก่อนอ่านชีทเสมอ ถ้ามีคนบันทึกระหว่างอ่าน ชุดที่อ่านได้จะไม่ถูกนำไปใช้ต่อ · maxAge = อายุสูงสุดที่ยอมรับ (วินาที) เผื่อมีการแก้ในชีทโดยตรง
+ */
+function rev_(keys) {
+  const c = CacheService.getScriptCache();
+  return keys.map(function (k) {
+    let v = c.get('rev_' + k);
+    if (!v) { v = newRev_(); try { c.put('rev_' + k, v, CACHE_LONG); } catch (err) { } }
+    return v;
+  }).join('|');
+}
+function newRev_() { return Date.now() + '_' + Math.floor(Math.random() * 1e9); }
+function bump_(keys) {
+  const c = CacheService.getScriptCache();
+  keys.forEach(function (k) { try { c.put('rev_' + k, newRev_(), CACHE_LONG); } catch (err) { c.remove('rev_' + k); } });
+}
+function snapGet_(key, keys, maxAge) {
+  const hit = cacheGet_(key);
+  return hit && hit.rev === rev_(keys) && (Date.now() - hit.at) / 1000 <= maxAge ? hit : null;
+}
+function snapPut_(key, rev, data) { const x = { rev: rev, at: Date.now(), data: data }; cacheSet_(key, x, CACHE_LONG); return x; }
+/** แผนที่ส่งแล้วของทุกคน สำหรับแสดงผล (ตอนบันทึกแผนใช้ getRegistrations_ ซึ่งอ่านชีทจริงเสมอ) */
+function regs_(maxAge) {
+  return memo_('regs', function () {
+    const hit = snapGet_('regs_v1', ['reg'], maxAge || CACHE_LONG);
+    if (hit) return hit.data;
+    const rev = rev_(['reg']);
+    return snapPut_('regs_v1', rev, getRegistrations_()).data;
+  });
+}
+/** รายชื่อ และหลักสูตรที่อบรมแล้ว: ใช้ชุดที่จำไว้ก่อน (หน้าเว็บสั่งอ่านชีทใหม่เบื้องหลังด้วย getInitFresh) */
+function staff_() { return memo_('staff', function () { return cacheGet_('staff_v2') || getEligibleStaff_(); }); }
+function trained_(staff) {
+  return cacheGet_('trained_v2') || readTrained_(staff);
+}
+function readTrained_(staff) { const t = getTrained_(staff); cacheSet_('trained_v2', t, CACHE_LONG); return t; }
+
 function hrdSS_() { return memo_('hrd', function () { return SpreadsheetApp.openById(CONFIG.HRD_SPREADSHEET_ID); }); }
 
 function doGet(e) {
@@ -262,10 +300,19 @@ function doGet(e) {
   const p2 = page === 'me' ? 'register' : page;
   t.startPage = ['register', 'courses', 'dashboard', 'forms', 'knowledge', 'ojt', 'follow'].indexOf(p2) >= 0 ? p2 : 'register';
   t.appUrl = ScriptApp.getService().getUrl();
+  t.boot = boot_();
   return t.evaluate()
     .setTitle(CONFIG.APP_NAME + ' ปีงบประมาณ ' + CONFIG.FISCAL_YEAR)
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+/** ข้อมูลหน้าแรกฝังมากับหน้าเว็บเลย (เฉพาะเมื่อมีในแคชครบ) รายชื่อจึงขึ้นทันทีโดยไม่ต้องเรียกข้อมูลอีกรอบ */
+function boot_() {
+  try {
+    if (!cacheGet_('courses_v12') || !cacheGet_('staff_v2') || !cacheGet_('trained_v2') || !snapGet_('regs_v1', ['reg'], CACHE_LONG)) return '';
+    return JSON.stringify(getInitData()).replace(/</g, '\\u003c').replace(/\//g, '\\/').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+  } catch (err) { Logger.log('ฝังข้อมูลหน้าแรกไม่ได้: %s', err); return ''; }
 }
 
 function normalizeGroup_(raw) {
@@ -372,7 +419,7 @@ function getEligibleStaff_() {
     if (a > b && b >= 0 && out[a].group === out[b].group) out.splice(b, 0, out.splice(a, 1)[0]);
   });
   out.forEach(function (p, i) { p.rank = i + 1; delete p._k; });
-  cacheSet_('staff_v1', out, CACHE_LONG); // ใช้ตอนกดส่งแผน (อัปเดตทุกครั้งที่มีคนเปิดระบบ)
+  cacheSet_('staff_v2', out, CACHE_LONG); // ใช้ตอนกดส่งแผน (อัปเดตทุกครั้งที่มีคนเปิดระบบ)
   return out;
 }
 
@@ -443,9 +490,9 @@ function byLevel_(list) {
     .map(function (x) { return x.c; });
 }
 
-/** หน้าเว็บอ่านหลักสูตรจากแคช 1 นาที · ตอนกดส่งแผน (MEMO_.saving) ใช้ชุดล่าสุดที่หน้าเว็บอ่านไว้ ไม่ต้องเปิดไฟล์หลักสูตรใหม่ */
+/** หลักสูตรชุดล่าสุดที่จำไว้ · getInitFresh อ่านไฟล์หลักสูตรใหม่เบื้องหลังเมื่อมีคนเปิดระบบ */
 function getCourseData_() {
-  return memo_('courses', function () { return cacheGet_('courses_v11') || (MEMO_.saving && cacheGet_('courses_last')) || readCourseData_(); });
+  return memo_('courses', function () { return cacheGet_('courses_v12') || readCourseData_(); });
 }
 function readCourseData_() {
   const ss = SpreadsheetApp.openById(CONFIG.COURSE_SPREADSHEET_ID);
@@ -491,7 +538,7 @@ function readCourseData_() {
     });
   });
   skills.sort(function (a, b) { return (b.mandatory ? 1 : 0) - (a.mandatory ? 1 : 0); });
-  cacheSet_('courses_v11', skills, 60); cacheSet_('courses_last', skills, CACHE_LONG);
+  cacheSet_('courses_v12', skills, CACHE_LONG);
   return skills;
 }
 
@@ -707,7 +754,7 @@ function validSkillLabels_() {
 }
 
 /** หลักสูตรที่คนนี้อบรมแล้ว (ใช้ตอนกดส่งแผน) อ่านจากแคชที่หน้าเว็บโหลดไว้ */
-function trainedOf_(person) { return (cacheGet_('trained_v1') || getTrained_([person]))[person.name] || []; }
+function trainedOf_(person) { return (cacheGet_('trained_v2') || getTrained_([person]))[person.name] || []; }
 /** หลักสูตรของสำนักงาน ก.พ. ที่แต่ละคนอบรมแล้ว (จากชีท Data ในไฟล์ HRD) → { ชื่อในระบบ: [ชื่อหลักสูตรในระบบ] } */
 function courseKey_(n) { return String(n || '').replace(/\(\s*e-?learning\s*\)/ig, '').replace(/[\s:：\-–]+/g, '').toLowerCase(); }
 function getTrained_(staff) {
@@ -734,9 +781,37 @@ function getTrained_(staff) {
   return out;
 }
 
-function getInitData() {
-  const staff = getEligibleStaff_(), regs = getRegistrations_(), registered = {}, plans = {}, needUpdate = {}, trained = getTrained_(staff);
-  cacheSet_('trained_v1', trained, CACHE_LONG);
+const FRESH_AFTER = 60, DRIVE_AFTER = 600; // วินาที
+function freshAge_() { return (Date.now() - Number(CacheService.getScriptCache().get('fresh_at') || 0)) / 1000; }
+/** อ่านชีทจริงใหม่ทั้งหมด (หน้าเว็บเรียกเบื้องหลังหลังแสดงผลแล้ว) · ถ้าเพิ่งอ่านไปไม่ถึง 1 นาที จะใช้ชุดนั้น จึงไม่อ่านซ้ำเมื่อเปิดพร้อมกันหลายคน */
+function getInitFresh() {
+  if (freshAge_() > FRESH_AFTER) {
+    CacheService.getScriptCache().put('fresh_at', String(Date.now()), CACHE_LONG);
+    try {
+      const c = readCourseData_(); MEMO_.courses = c; CacheService.getScriptCache().remove('locked_v2');
+      const staff = getEligibleStaff_(); MEMO_.staff = staff; readTrained_(staff);
+      delete MEMO_.regs; regs_(1);
+    } catch (err) { CacheService.getScriptCache().remove('fresh_at'); throw err; }
+  }
+  return initData_();
+}
+/** อุ่นแคชไว้ล่วงหน้า: ตั้งทริกเกอร์ให้เรียกทุก 1 ชั่วโมงได้ (ไม่ตั้งก็ใช้งานได้ปกติ) คนแรกของวันจะไม่ต้องรอ */
+function warmCache() { getInitFresh(); rosterCached_(); driveLinks_(DRIVE_AFTER); }
+/** เตรียมข้อมูลหน้าอื่นไว้ล่วงหน้าหลังเปิดระบบ (แบบฟอร์ม หลักสูตร และหน้าติดตามผลถ้ามีในแคช) */
+function getMore(pin) {
+  const out = { courses: getCourses(), follow: null };
+  try { out.forms = getFormsInit(); } catch (err) { out.formsError = String(err && err.message || err); }
+  try { if (followHit_(CACHE_LONG)) out.follow = getFollowup(pin, true); } catch (err) { }
+  try { driveLinks_(DRIVE_AFTER); } catch (err) { }
+  return out;
+}
+/** หลังส่งแผน: เตรียมแคชแผนชุดใหม่ไว้ให้คนถัดไป */
+function warmPlans() { regs_(); return true; }
+
+/** ข้อมูลหน้าแรก: ใช้ชุดที่จำไว้ก่อน · ยังไม่มีเลย (เช่น คนแรกของวัน) จึงอ่านชีท */
+function getInitData() { return cacheGet_('staff_v2') && cacheGet_('courses_v12') ? initData_() : getInitFresh(); }
+function initData_() {
+  const staff = staff_(), regs = regs_(), registered = {}, plans = {}, needUpdate = {}, trained = trained_(staff);
   Object.keys(regs).forEach(function (n) { registered[n] = regs[n].skills; plans[n] = regs[n].plan; if (regs[n].need) needUpdate[n] = true; });
   return {
     plans: plans, skillCourses: skillCourses_(), oldPlan: OLD_PLAN, min: CONFIG.MIN_SKILLS,
@@ -746,7 +821,7 @@ function getInitData() {
     hasAdmin: true, adminPin: !!CONFIG.ADMIN_PIN,
     digital: { more: CONFIG.DIGITAL_MORE.label, courses: FDA_DIGITAL.map(function (x) { return x.name; }), only: FDA_DIGITAL.filter(function (x) { return x.note; }).map(function (x) { return x.name; }), deadline: thaiDate_(CONFIG.DIGITAL_DEADLINE) },
     pickDeadline: thaiDate_(CONFIG.PICK_DEADLINE), pickOpen: pickOpen_(), fiscalYear: CONFIG.FISCAL_YEAR, appName: CONFIG.APP_NAME,
-    trained: trained,
+    trained: trained, stale: freshAge_() > FRESH_AFTER,
   };
 }
 
@@ -758,6 +833,8 @@ function verifyAdmin(pinOrName, maybePin) {
 /** ลิงก์ไปชีทหลังบ้าน (เฉพาะผู้ดูแลที่ใส่รหัสถูก) */
 function getAdminLinks(pin) {
   if (!verifyAdmin(pin)) return null;
+  const kept = cacheGet_('links_v1');
+  if (kept) return kept;
   const hrd = hrdSS_();
   const link = function (ss, sh) { return ss.getUrl() + (sh ? '#gid=' + sh.getSheetId() : ''); };
   const reg = getRegSheet_(), staff = hrd.getSheetByName(CONFIG.STAFF_SHEET), backup = getBackupSheet_();
@@ -765,7 +842,7 @@ function getAdminLinks(pin) {
   const backupLink = { label: 'ประวัติการส่ง (Backup)', url: link(backupSS_(), backup) };
   const staffLink = { label: 'ชีทรายชื่อบุคลากร', url: link(hrd, staff) };
   const courseLink = { label: 'ไฟล์หลักสูตร', url: SpreadsheetApp.openById(CONFIG.COURSE_SPREADSHEET_ID).getUrl() };
-  return {
+  const out = {
     register: [regLink, staffLink, backupLink],
     courses: [courseLink],
     dashboard: [regLink, staffLink, backupLink],
@@ -773,6 +850,8 @@ function getAdminLinks(pin) {
     knowledge: knowledgeLinks_(),
     ojt: ojtLinks_(),
   };
+  cacheSet_('links_v1', out, CACHE_LONG);
+  return out;
 }
 
 function knowledgeLinks_() {
@@ -834,7 +913,7 @@ function getCourses() {
       if (src) src.categories.forEach(function (c) {
         if (it.srcCats.indexOf(c.name) >= 0) { used[it.srcTab + '|' + c.name] = true; c.courses.forEach(add); }
       });
-      cats.push({ name: it.cat, courses: it.label === CONFIG.LOCKED_SKILL ? courses.map(function (c) { return Object.assign({}, c, { must: true }); }) : markBest_(courses) }); // must = อย. กำหนดให้ทุกคนต้องมี
+      cats.push({ name: it.cat, courses: it.label === CONFIG.LOCKED_SKILL ? courses.map(function (c) { return Object.assign({}, c, { must: true }); }) : markBest_(courses) }); // must = กอง คบ. ต้องอบรมหลักสูตรนี้ตามแผน IDP ปี 70
     });
     groups.push({ g: g, cats: cats });
   });
@@ -897,9 +976,10 @@ const EXTRA_COURSES = {
   ],
 };
 
-function getDashboard(pin) {
+/** any = ใช้ชุดที่จำไว้ได้ทุกอายุ (แสดงก่อน แล้วหน้าเว็บเรียกอีกครั้งเพื่อตรวจกับชีทจริง) */
+function getDashboard(pin, any) {
   if (!verifyAdmin(pin)) throw new Error('หน้านี้สำหรับผู้ดูแลระบบเท่านั้น');
-  const staff = getEligibleStaff_(), regs = getRegistrations_(), groups = {}, order = [];
+  const staff = staff_(), regs = regs_(any ? CACHE_LONG : 30), groups = {}, order = [];
   const base = [CONFIG.LOCKED_SKILL, skillLabel_(CONFIG.MANDATORY_TAB)];
   staff.forEach(function (p) {
     if (!groups[p.group]) { groups[p.group] = []; order.push(p.group); }
@@ -946,7 +1026,7 @@ function getActivity(pin) {
   const sh = getBackupSheet_(), last = sh.getLastRow(), from = Math.max(2, last - 149), items = [];
   const must = [skillLabel_(CONFIG.MANDATORY_TAB), CONFIG.LOCKED_SKILL].map(thaiOf_);
   const rows = last >= from ? sh.getRange(from, 1, last - from + 1, BACKUP_HEADERS.length).getDisplayValues() : [];
-  const reg = getRegistrations_(), cleared = {}; // ข้อมูลที่ถูกล้างแล้วไม่แสดงในหน้าเว็บ (ยังอยู่ในชีทประวัติ)
+  const reg = regs_(), cleared = {}; // ข้อมูลที่ถูกล้างแล้วไม่แสดงในหน้าเว็บ (ยังอยู่ในชีทประวัติ)
   for (let i = rows.length - 1; i >= 0 && items.length < 30; i--) {
     const v = rows[i], src = v[15];
     if (src.indexOf('แอดมินล้าง') === 0) cleared[v[1]] = true;
@@ -1061,7 +1141,7 @@ function resetPlan(pin, name) {
       fs.getRange(k, FOLLOW_COL.time).setValue('');
     }
     mine.reverse().forEach(function (x) { sh.deleteRow(x.row); });
-    SpreadsheetApp.flush(); CacheService.getScriptCache().remove('act_v1');
+    SpreadsheetApp.flush(); bump_(['reg', 'fol']); CacheService.getScriptCache().remove('act_v1');
   } finally {
     lock.releaseLock();
   }
@@ -1071,7 +1151,7 @@ function resetPlan(pin, name) {
 function eligiblePerson_(name) {
   name = String(name || '').trim();
   const find = function (list) { return (list || []).filter(function (p) { return p.name === name; })[0]; };
-  const person = find(cacheGet_('staff_v1')) || find(getEligibleStaff_()); // ไม่พบในแคช จึงอ่านชีทรายชื่อ
+  const person = find(cacheGet_('staff_v2')) || find(getEligibleStaff_()); // ไม่พบในแคช จึงอ่านชีทรายชื่อ
   if (!person) throw new Error('ไม่พบชื่อนี้ในรายชื่อผู้มีสิทธิ์ลงทะเบียน');
   return person;
 }
@@ -1106,7 +1186,7 @@ function writePlan_(person, items, source, byAdmin, keepDigital) {
       type = 'ลงทะเบียนใหม่';
     }
     hist.appendRow([now, person.name, person.position, person.group].concat(pairs, [skills.length, type + ' · ' + source, CONFIG.FISCAL_YEAR]));
-    SpreadsheetApp.flush(); CacheService.getScriptCache().remove('act_v1'); // ให้หน้าผู้ดูแลเห็นรายการใหม่ทันที
+    SpreadsheetApp.flush(); bump_(['reg']); CacheService.getScriptCache().remove('act_v1'); // ให้หน้าผู้ดูแลเห็นรายการใหม่ทันที
     if (items.length > 3) try { [sh, hist].forEach(function (x) { hideUnusedSkills_(x, 11, 4, 1, true); }); } catch (err) { Logger.log('แสดงคอลัมน์ไม่ได้: %s', err); }
   } finally {
     lock.releaseLock();
@@ -1161,10 +1241,12 @@ function followPct_(skills) {
 }
 /** จัดชีทให้มีข้าราชการครบทุกคน (เรียงตามรายชื่อ) อัปเดตทักษะ/หลักสูตรล่าสุด และคงผลรายทักษะเดิมไว้ */
 function syncFollow_() {
-  const staff = getEligibleStaff_(), regs = getRegistrations_(), W = FOLLOW_HEADERS.length, drive = getDriveLinks_(), base = withLocked_([], lockedCourse_());
+  const staff = staff_(), W = FOLLOW_HEADERS.length, drive = driveLinks_(DRIVE_AFTER), base = withLocked_([], lockedCourse_());
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
+    const just = followHit_(15); if (just) return just; // คนอื่นเพิ่งอ่านเสร็จระหว่างรอคิว: ใช้ชุดเดียวกัน
+    const rev = rev_(FOLLOW_REV), regs = getRegistrations_(); // อ่านแผนจากชีทจริงขณะล็อก ก่อนเขียนชีทผล
     const sh = getFollowSheet_(), last = sh.getLastRow(), old = {}, oldOrder = [];
     if (last > 1) sh.getRange(2, 1, last - 1, W).getDisplayValues().forEach(function (r) {
       const n = String(r[0]).trim(); if (!n) return; old[n] = r; oldOrder.push(n);
@@ -1214,7 +1296,7 @@ function syncFollow_() {
         hideUnusedSkills_(sh, 13, 6, rows.length);
       } catch (err) { Logger.log('จัดรูปแบบชีทผลการอบรมไม่ได้: %s', err); }
     }
-    return people;
+    return snapPut_('follow_v1', rev, people);
   } finally {
     lock.releaseLock();
   }
@@ -1237,17 +1319,23 @@ function followColors_(sh) {
   const mk = function (text, bg, fg) { return SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(text).setBackground(bg).setFontColor(fg).setRanges(ranges).build(); };
   sh.setConditionalFormatRules([mk(STATUS.pass, '#dcfce7', '#14532d'), mk(STATUS.fail, '#ffe4e6', '#881337')]);
 }
-/** ทุกคนดูกราฟ รายชื่อ และลิงก์ไดรฟ์ได้ · แอดมินเท่านั้นที่เปลี่ยนสถานะได้ */
-function getFollowup(pin) {
-  const admin = !!(pin && verifyAdmin(pin)), people = syncFollow_();
+const FOLLOW_REV = ['reg', 'fol'];
+function followHit_(maxAge) { return snapGet_('follow_v1', FOLLOW_REV, maxAge); }
+/**
+ * ทุกคนดูกราฟ รายชื่อ และลิงก์ไดรฟ์ได้ · แอดมินเท่านั้นที่เปลี่ยนสถานะได้
+ * any = ใช้ชุดที่จำไว้ได้ทุกอายุ (แสดงก่อน) · ปกติใช้ชุดที่จำไว้ไม่เกิน 1 นาที เก่ากว่านั้นอ่านชีทใหม่
+ */
+function getFollowup(pin, any) {
+  const admin = !!(pin && verifyAdmin(pin)), snap = followHit_(any ? CACHE_LONG : 60) || syncFollow_(), people = snap.data;
+  const age = Math.round((Date.now() - snap.at) / 1000), updated = Utilities.formatDate(new Date(snap.at), 'Asia/Bangkok', 'd/M/yyyy HH:mm');
   if (!admin) {
     // ผู้ใช้ทั่วไป: ดูกราฟและรายชื่อได้ (อ่านอย่างเดียว) รวมลิงก์ไดรฟ์รายบุคคล · ไม่ส่งลิงก์ชีท
     return { admin: false, statusLabels: STATUS, fiscalYear: CONFIG.FISCAL_YEAR,
       people: people.map(function (p) { return { name: p.name, position: p.position, role: p.role, group: p.group, registered: p.registered, need: p.need, percent: p.percent, status: p.status, pass: p.pass, drive: p.drive, skills: p.skills }; }),
-      updated: Utilities.formatDate(new Date(), 'Asia/Bangkok', 'd/M/yyyy HH:mm') };
+      age: age, updated: updated };
   }
   return { admin: true, people: people, statusLabels: STATUS, fiscalYear: CONFIG.FISCAL_YEAR, driveSheetUrl: 'https://docs.google.com/spreadsheets/d/' + CONFIG.DRIVE_SHEET_ID + '/edit#gid=' + CONFIG.DRIVE_SHEET_GID,
-    updated: Utilities.formatDate(new Date(), 'Asia/Bangkok', 'd/M/yyyy HH:mm') };
+    age: age, updated: updated };
 }
 /** บันทึกผล (เฉพาะผู้ดูแล) · status = 'pass' | 'fail' · ระบุ skill = เฉพาะทักษะนั้น, ไม่ระบุ = ทุกทักษะของคนนั้น */
 function setTrained(pin, name, status, skill) {
@@ -1271,6 +1359,7 @@ function setTrained(pin, name, status, skill) {
     }
     if (!hit) throw new Error('แผนของบุคลากรมีการเปลี่ยนแปลง กรุณาโหลดหน้าใหม่');
     sh.getRange(k + 2, FOLLOW_COL.time).setValue(Utilities.formatDate(new Date(), 'Asia/Bangkok', 'd/M/yyyy HH:mm'));
+    SpreadsheetApp.flush(); bump_(['fol']);
     const pct = followPct_(skills);
     return { name: person.name, percent: pct, status: pct === 100 ? 'pass' : 'fail', pass: pct === 100 };
   } finally {
@@ -1281,6 +1370,15 @@ function setTrained(pin, name, status, skill) {
 /* ===== ลิงก์ Google Drive รายบุคคล จากชีท "ไดรฟ์ IDP" ===== */
 function normName_(n) {
   return String(n || '').replace(/^(นางสาว|นาง|นาย|น\.ส\.|ดร\.|ว่าที่ร้อยตรี|ว่าที่ ร\.ต\.)\s*/, '').replace(/\s+/g, ' ').trim();
+}
+/** ลิงก์ไดรฟ์จากแคช (ชุดที่ว่างไม่เก็บ เผื่ออ่านชีทไม่สำเร็จ) */
+function driveLinks_(maxAge) {
+  const hit = cacheGet_('drive_v1');
+  if (hit && (Date.now() - hit.at) / 1000 <= (maxAge || CACHE_LONG)) return hit.data;
+  const map = getDriveLinks_();
+  if (!Object.keys(map).length && hit) return hit.data;
+  if (Object.keys(map).length) snapPut_('drive_v1', '', map);
+  return map;
 }
 function getDriveLinks_() {
   const map = {};
@@ -1319,11 +1417,13 @@ function driveFor_(map, name) {
   return ks.length === 1 ? map[ks[0]] : '';
 }
 /** ลิงก์ไดรฟ์ของคนที่เข้าสู่ระบบ (หน้า "ข้อมูลของฉัน") */
-function getMyDrive(name) { return { name: name, url: driveFor_(getDriveLinks_(), eligiblePerson_(name).name) }; }
+function getMyDrive(name) { return { name: name, url: driveFor_(driveLinks_(), eligiblePerson_(name).name) }; }
 
 /** ผลการอบรมรายทักษะของคนที่เข้าสู่ระบบ (หน้า "ข้อมูลของฉัน") · อ่านอย่างเดียว ผลผูกกับทักษะ + หลักสูตรเหมือน syncFollow_ */
 function getMyResult(name) {
-  const person = eligiblePerson_(name), reg = getRegistrations_()[person.name], sh = getFollowSheet_(), last = sh.getLastRow(), prev = {};
+  const person = eligiblePerson_(name), snap = followHit_(60), mine = snap && snap.data.filter(function (p) { return p.name === person.name; })[0];
+  if (mine) return { name: mine.name, skills: mine.skills.map(function (x) { return { skill: x.skill, pass: x.pass }; }), total: Math.max(CONFIG.MIN_SKILLS, mine.skills.length), pass: mine.pass };
+  const reg = regs_()[person.name], sh = getFollowSheet_(), last = sh.getLastRow(), prev = {};
   const row = last > 1 ? sh.getRange(2, 1, last - 1, FOLLOW_HEADERS.length).getDisplayValues().filter(function (r) { return String(r[0]).trim() === person.name; })[0] : null;
   if (row) for (let i = 0; i < FOLLOW_MAX; i++) if (row[3 + i * 3]) prev[row[3 + i * 3] + '|' + row[4 + i * 3]] = statusKey_(row[5 + i * 3]) === 'pass';
   const skills = (reg ? reg.plan : withLocked_([], lockedCourse_())).slice(0, FOLLOW_MAX).map(function (it) {
@@ -1337,7 +1437,7 @@ function setup() {
   Logger.log('ไฟล์ฐานข้อมูล: %s', hrd.getName());
   getRegSheet_();
   const backup = getBackupSheet_();
-  CacheService.getScriptCache().removeAll(['courses_v11', 'courses_last', 'staff_v1', 'trained_v1', 'locked_v2', 'roster_v1']);
+  clearCache();
   syncFollow_();
   if (typeof roster_ === 'function') getOjtSheet_();
   const skills = getCourseData_(), staff = getEligibleStaff_();
@@ -1345,7 +1445,7 @@ function setup() {
   Logger.log('ไฟล์ Backup (ลงทะเบียนทักษะ + ประวัติการส่ง): %s', backupSS_().getUrl());
 }
 
-function clearCache() { CacheService.getScriptCache().removeAll(['courses_v11', 'courses_last', 'staff_v1', 'trained_v1', 'locked_v2', 'roster_v1', 'act_v1']); }
+function clearCache() { MEMO_ = {}; CacheService.getScriptCache().removeAll(['courses_v12', 'staff_v2', 'trained_v2', 'regs_v1', 'follow_v1', 'drive_v1', 'links_v1', 'fresh_at', 'rev_reg', 'rev_fol', 'locked_v2', 'roster_v1', 'act_v1']); }
 
 
 /* ===== แบบฟอร์มประเมินความรู้ OJT & CC · คำตอบเก็บในไฟล์ Backup แท็บ OJT_SHEET ===== */

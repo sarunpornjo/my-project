@@ -1185,10 +1185,12 @@
   @media (min-width: 1200px) and (max-width: 1340px) { #v-ask .in-do { gap: 10px; padding: 8px 12px; } #v-ask .in-do .btn.in-go { padding: 0 14px; font-size: 1.1rem; } #v-ask .in-do .in-steps { font-size: .86rem; } #v-ask .in-do .in-who { gap: 2px 28px; padding-left: 16px; } }
   @media (max-width: 999px) { #v-ask .in-do { flex-direction: column; align-items: stretch; gap: 14px; padding: 16px 14px; } #v-ask .in-do .btn.in-go { width: 100%; min-height: 64px; font-size: 1.3rem; } }
   @media (max-width: 820px) { #v-ask .in-do { display: contents; } #v-ask .in-do > .grow { margin-top: 14px; padding: 14px; border: 2px solid var(--primary); border-radius: 16px; background: #eaf2ff; } #v-ask .in-do .btn.in-go { position: sticky; margin-top: 14px; } }
+  .cat-b { position: relative; } .cat-b.dg-t small { display: block; line-height: 1.35; }
+  @media (max-width: 1500px) { .cat-b.dg-t > svg.i { display: none; } .cat-b.dg-t small { font-size: .8rem; } .cat-b .sg-badge { position: absolute; top: -9px; right: 10px; } }
   @media (min-width: 1000px) and (max-width: 1420px) { #v-ask .in-h { font-size: clamp(1rem, 1.42vw, 1.3rem); } }
   @media (min-width: 1000px) and (max-height: 700px) { #v-ask .in-link { min-height: 34px; padding-top: 4px; padding-bottom: 4px; } }
   @media (min-width: 1000px) and (max-height: 760px) { #help .ha { line-height: 1.32; } }
-  @media (min-width: 821px) { .cat-b.wide { grid-column: span 2; } } .th-cur.dg .grow b { white-space: normal; overflow: visible; }
+  .th-cur.dg .grow b { white-space: normal; overflow: visible; }
   @media (min-width: 821px) and (max-width: 1240px) { .stp-p:has(> .br-h) .cp-hw { position: static !important; margin-top: 10px !important; } }
   /* แถบด้านล่างของหน้าเลือกทักษะ: คอมตัวใหญ่ */
   @media (min-width: 821px) { .action-bar { padding: 14px 32px; } .bar-left { gap: 16px; } .bar-status { width: 54px; height: 54px; } .bar-status svg.i { width: 28px; height: 28px; } .counter .c { font-size: 1.3rem; gap: 12px; } .counter .m { font-size: 1.08rem; color: var(--text-2); } .dots span { width: 30px; height: 9px; } .action-bar .btn { min-height: 58px; padding: 0 34px; font-size: 1.25rem; } .step2-wrap { padding-bottom: 110px; } }
@@ -2531,7 +2533,7 @@
     var dm = dgMore(), dOn = kk.indexOf(dm) >= 0;
     if (dm) tile(state.init.mandatory.tab, 'ทักษะดิจิทัล', DGM_NOTE, dOn, function () {
       if (dOn) dropExtra(dm); else { if (isFull()) return; useExtra({ skill: dm, courses: coursesFor(dm) }); } renderSkills();
-    }); if (dm) g.lastChild.classList.add('wide');
+    }); if (dm) g.lastChild.classList.add('dg-t');
     groups3().forEach(function (x) { if (x.items[0].label === dm) return; tile(x.tab, x.label, x.items.length + ' ทักษะ', x.items.some(function (it) { return kk.indexOf(it.label) >= 0; })); });
     tile('อื่นๆ', 'ทักษะอื่นๆ (Others)', 'ระบุทักษะที่ไม่มีในรายการ', !!state.others.length);
     pn.appendChild(g);

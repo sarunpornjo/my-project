@@ -1009,7 +1009,7 @@
   .in-top { display: flex; align-items: center; gap: 10px; } .in-top .ico { flex: none; }
   .in-n { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--primary); color: #fff; font-weight: 700; flex: none; } .in-it.must .in-n { background: var(--rose); } .in-n.sm { width: 26px; height: 26px; font-size: .86rem; }
   .ico.in-own { background: #eff6ff; color: var(--primary); }
-  .in-t { font-size: 1.25rem; line-height: 1.4; min-width: 0; } .in-note { margin: 0; font-size: 1.1rem; line-height: 1.6; color: var(--text); } .in-note.b { font-weight: 700; } .in-note.red { color: #be123c; font-weight: 700; } .in-red { color: #be123c; } .nw, .in-red { white-space: nowrap; } .in-link { align-self: flex-start; }
+  .in-t { font-size: 1.25rem; line-height: 1.4; min-width: 0; } .in-note { margin: 0; font-size: 1.1rem; line-height: 1.6; color: var(--text); } .in-note.b { font-weight: 700; } .in-red { color: #be123c; } .nw, .in-red { white-space: nowrap; } .in-link { align-self: flex-start; }
   .in-dg { margin: 0; padding-left: 26px; font-weight: 600; font-size: 1.1rem; } .in-dg li { margin: 2px 0; }
   @container (max-width: 800px) { .in-grid { grid-template-columns: minmax(0,1fr); } }
   .ha p { margin: 0; } .ha .in-note, .ha .in-dg { font-size: inherit; line-height: inherit; } .ha-l { margin: 4px 0 0; padding-left: 18px; } .ha-l > li { margin-top: 3px; } .ha-l > li::marker { font-weight: 700; } .ha .in-dg { padding-left: 18px; font-weight: 500; } .ha .in-dg li { margin: 0; }
@@ -1174,6 +1174,7 @@
     .main:has(#st-2:not(.hidden)) .pc-tip { display: none; }
   }
   @media (min-width: 1000px) and (max-height: 700px) { .in-it .in-note, .in-it .in-dg { line-height: 1.34; } #v-ask .in-steps { gap: 1px; } #v-ask .in-card { padding-top: 6px; padding-bottom: 6px; } #v-ask .in-sh { margin: 5px 0 3px; } }
+  @media (min-width: 1000px) and (max-width: 1420px) { #v-ask .in-h { font-size: clamp(1rem, 1.42vw, 1.3rem); } }
   @media (min-width: 1000px) and (max-height: 700px) { #v-ask .in-link { min-height: 34px; padding-top: 4px; padding-bottom: 4px; } }
   @media (min-width: 1000px) and (max-height: 760px) { #help .ha { line-height: 1.32; } }
   @media (min-width: 821px) { .cat-b.wide { grid-column: span 2; } } .th-cur.dg .grow b { white-space: normal; overflow: visible; }
@@ -2115,7 +2116,7 @@
     var t = el('span', null, (isRegistered(state.person.name) ? 'หากต้องการแก้ไข ' : '') + 'โปรดติดต่อกลุ่มพัฒนาระบบ กอง คบ. '); t.appendChild(el('span', 'any1', 'คนใดคนหนึ่งใน 3 คนนี้')); w.appendChild(t);
     var o = el('ol', 'cb-who'); o.setAttribute('data-who', ''); w.appendChild(o); d.appendChild(w); fillGuide(d); return d;
   }
-  var ASK_H = 'ปีงบประมาณ พ.ศ. 2570 ข้าราชการต้องมี IDP อย่างน้อย 3 หลักสูตร แต่ไม่เกิน 5 หลักสูตร';
+  var ASK_H = 'ปีงบประมาณ พ.ศ. 2570 ข้าราชการต้องมี IDP ครอบคลุมทั้ง 3 ทักษะ รวมอย่างน้อย 3 หลักสูตร แต่ไม่เกิน 5 หลักสูตร';
   /** '8 ม.ค. 70' → '8 มกราคม 2570' */
   function fullDate(d) {
     var m = String(d || '').split(' '), i = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'].indexOf(m[1]);
@@ -2127,11 +2128,11 @@
   function coursesBtn(t, tab, cls) { var b = el('button', cls || 'btn sm in-link'); b.type = 'button'; txt(b, t); b.appendChild(icon('i-arrow')); b.addEventListener('click', function () { visitCourses(tab); }); return b; }
   /** ข้อความอธิบาย 3 ทักษะ ใช้ร่วมกันทั้งหน้าแรกและวิธีใช้งานขั้นที่ 2 */
   function askText() {
-    var dg = state.init.digital, ol = el('ol', 'in-dg'), red = el('p', 'in-note red', 'หากเรียนหลักสูตรของ อย. อย่างน้อย 1 หัวข้อก็จะผ่าน IDP ทักษะดิจิทัล');
+    var dg = state.init.digital, ol = el('ol', 'in-dg');
     dg.courses.forEach(function (n) { var li = el('li'); li.appendChild(nameLines(n)); if (onlyFor(n)) li.appendChild(el('span', 'dg-only', ' (เฉพาะคนที่ลงทะเบียนแข่ง)')); ol.appendChild(li); });
     return [
       { title: 'ทักษะที่จำเป็นสำหรับตำแหน่ง (ทักษะการสื่อสารโน้มน้าว)', parts: [el('p', 'in-note', 'กอง คบ. ต้องอบรมทักษะการสื่อสารโน้มน้าว ตามคู่มือมาตรฐานความรู้ความสามารถ ทักษะและสมรรถนะที่จำเป็นสำหรับตำแหน่งข้าราชการ อย.'), el('p', 'in-note', 'มีอบรมออนไลน์ที่เว็บไซต์สำนักงาน ก.พ.')] },
-      { title: 'ทักษะดิจิทัล', parts: [el('p', 'in-note', 'ปีนี้ศูนย์ IT อย. มีจัดอบรม ' + dg.courses.length + ' หลักสูตร ได้แก่'), ol, red, tabNote('หากท่านใดประสงค์จะอบรมทักษะดิจิทัลนอกเหนือจากของ อย. สามารถดูหลักสูตรทักษะดิจิทัลแบบ Online ได้ที่')] },
+      { title: 'ทักษะดิจิทัล', parts: [el('p', 'in-note', 'ปีนี้ศูนย์ IT อย. มีจัดอบรม ' + dg.courses.length + ' หลักสูตร ได้แก่'), ol, tabNote('หากท่านใดประสงค์จะอบรมทักษะดิจิทัลนอกเหนือจากของ อย. สามารถดูหลักสูตรทักษะดิจิทัลแบบ Online ได้ที่')] },
       { title: 'ทักษะที่มีความจำเป็นเพิ่มเติม', parts: [el('p', 'in-note', 'ขอให้ข้าราชการทุกท่านเลือกทักษะที่ต้องการพัฒนาเพิ่มเติมอย่างน้อย 1 หลักสูตร แต่ไม่เกิน ' + maxCourses() + ' หลักสูตร'), el('p', 'in-note', 'ทั้งนี้ กลุ่มพัฒนาระบบได้รวบรวมหลักสูตรออนไลน์ไว้ในระบบ IDP กอง คบ. แล้ว ในแท็บ "หลักสูตรออนไลน์"')] },
     ];
   }

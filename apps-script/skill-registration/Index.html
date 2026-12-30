@@ -1002,7 +1002,7 @@
   /* ===== หน้าคำชี้แจง 3 ทักษะ ===== */
   .in-h { margin: 0 0 16px; font-size: 1.3rem; color: #1e3a8a; } .in-sh { margin: 22px 0 10px; font-size: 1.05rem; }
   .in-card { container-type: inline-size; } .in-must { margin: -6px 0 14px; font-weight: 700; color: #be123c; }
-  .in-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+  .in-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.42fr) minmax(0,1fr); gap: 14px; }
   .in-it { display: flex; flex-direction: column; gap: 8px; padding: 16px; border: 1.5px solid var(--line-strong); border-radius: 16px; background: #fff; } .in-it.must { border-color: var(--rose-border); background: #fff9fa; } .in-it.own { border-color: var(--primary-border); background: #f8fbff; }
   .in-top { display: flex; align-items: center; gap: 10px; } .in-top .ico { flex: none; }
   .in-n { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--primary); color: #fff; font-weight: 700; flex: none; } .in-it.must .in-n { background: var(--rose); } .in-n.sm { width: 26px; height: 26px; font-size: .86rem; }
@@ -1011,7 +1011,7 @@
   .in-dg { margin: 0; padding-left: 26px; font-weight: 600; font-size: 1.1rem; } .in-dg li { margin: 2px 0; }
   @container (max-width: 800px) { .in-grid { grid-template-columns: minmax(0,1fr); } }
   .ha p { margin: 0; } .ha .in-note, .ha .in-dg { font-size: inherit; line-height: inherit; } .ha-l { margin: 4px 0 0; padding-left: 18px; } .ha-l > li { margin-top: 3px; } .ha-l > li::marker { font-weight: 700; } .ha .in-dg { padding-left: 18px; font-weight: 500; } .ha .in-dg li { margin: 0; }
-  @media (min-width: 1000px) { #help .hl-steps { grid-template-columns: 1fr 1.15fr 1.75fr 1.12fr 1.28fr; } #help .hl-steps .td-pic svg { height: 140px; width: 100%; } }
+  @media (min-width: 1000px) { #help .hl-steps { grid-template-columns: .92fr 1.1fr 2.25fr 1.05fr 1.32fr; } #help .hl-steps .td-pic svg { height: 140px; width: 100%; } }
   @media (min-width: 1000px) and (max-width: 1500px) { #help .ha-l, #help .hl-lock { margin-left: -43px; } #help #help-pick .ha-l { margin-top: 14px; } }
   @media (min-width: 1000px) and (max-height: 800px) { #help .hl-steps .td-pic svg { height: 92px; } #help .hl-steps { font-size: .92em; } #help .ha { font-size: .86rem; line-height: 1.45; } #help .modal { max-height: calc(100vh - 20px); } #help .ha-l > li { margin-top: 1px; } }
   .hw-t p.hl-lock { margin: 10px 0 0; padding: 8px 11px; border-radius: 12px; background: #fff1f2; border: 1.5px solid #fda4af; color: #be123c; font-weight: 600; } .hw-t .hl-lock b { display: block; font-size: 1.1em; color: #be123c; }
@@ -1168,6 +1168,7 @@
     .pc-tip { display: flex; gap: 8px; align-items: center; margin: 0 0 12px; padding: 9px 12px; border: 1px solid #fde68a; border-radius: 12px; background: #fffbeb; color: #92400e; font-size: .86rem; font-weight: 600; line-height: 1.4; } .pc-tip svg.i { flex: none; }
     .main:has(#st-2:not(.hidden)) .pc-tip { display: none; }
   }
+  @media (min-width: 1000px) and (max-height: 700px) { .in-it .in-note, .in-it .in-dg { line-height: 1.34; } #v-ask .in-steps { gap: 1px; } #v-ask .in-card { padding-top: 6px; padding-bottom: 6px; } #v-ask .in-sh { margin: 5px 0 3px; } }
 </style>
 </head>
 <body>
@@ -1458,7 +1459,7 @@
   </ol>
 </template>
 <template id="tpl-how">
-  <p class="hw-rule"><b>ข้าราชการทุกคนต้องอบรม</b><span>1. ทักษะที่จำเป็นสำหรับตำแหน่ง (ทักษะการสื่อสารโน้มน้าว) 2. ทักษะดิจิทัล 3. ทักษะที่มีความจำเป็นเพิ่มเติม ไม่เกิน 3 ทักษะ และรวมไม่เกิน 3 หลักสูตร</span></p>
+  <p class="hw-rule"><b>ข้าราชการทุกคนต้องอบรม</b><span>1. ทักษะที่จำเป็นสำหรับตำแหน่ง (ทักษะการสื่อสารโน้มน้าว) 2. ทักษะดิจิทัล 3. ทักษะที่มีความจำเป็นเพิ่มเติม 1 - 3 หัวข้อ และรวมไม่เกิน 3 หลักสูตร</span></p>
   <ol class="hw-grid">
     <li>
       <div class="hw-pic p1" aria-hidden="true">
@@ -1479,7 +1480,7 @@
         <div class="hw-flow"><small>หมวดหมู่</small><small>ทักษะ</small><small>หลักสูตร</small><span class="a">การสื่อสาร</span><span class="b">การนำเสนอ</span><span class="c"><u></u><s></s></span></div>
         <svg class="hw-cur" viewBox="0 0 24 24"><path d="M5 2l14 11-6.5 1 3.8 6.9-2.8 1.5-3.7-7L5 20z"/></svg>
       </div>
-      <div class="hw-t"><span class="hl-n">3</span><div><b>ทักษะที่มีความจำเป็นเพิ่มเติม</b><p>เลือกอย่างน้อย 1 ทักษะ แต่ไม่เกิน 3 ทักษะ และรวมไม่เกิน 3 หลักสูตร โดยเลือกหมวดหมู่ ทักษะ และหลักสูตรตามลำดับ หากไม่มีทักษะที่ต้องการ โปรดเลือก "ทักษะอื่นๆ"</p></div></div>
+      <div class="hw-t"><span class="hl-n">3</span><div><b>ทักษะที่มีความจำเป็นเพิ่มเติม</b><p>เลือกทักษะที่ต้องการพัฒนาเพิ่มเติมอย่างน้อย 1 หัวข้อ แต่ไม่เกิน 3 หัวข้อ และรวมไม่เกิน 3 หลักสูตร โดยเลือกหมวดหมู่ ทักษะ และหลักสูตรตามลำดับ หากไม่มีทักษะที่ต้องการ โปรดเลือก "ทักษะอื่นๆ"</p></div></div>
     </li>
     <li>
       <div class="hw-pic p4" aria-hidden="true">
@@ -2047,14 +2048,19 @@
     var o = el('ol', 'cb-who'); o.setAttribute('data-who', ''); w.appendChild(o); d.appendChild(w); fillGuide(d); return d;
   }
   var ASK_H = 'ปีงบประมาณ พ.ศ. 2570 ข้าราชการต้องมีอย่างน้อย 3 หัวข้อการอบรม ครอบคลุม 3 ทักษะ', ASK_M = 'ข้อ 1 - 2 อย. กำหนดให้ข้าราชการต้องมี';
+  /** '8 ม.ค. 70' → '8 มกราคม 2570' */
+  function fullDate(d) {
+    var m = String(d || '').split(' '), i = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'].indexOf(m[1]);
+    return m.length === 3 && i >= 0 ? m[0] + ' ' + ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'][i] + ' ' + (m[2].length === 2 ? '25' : '') + m[2] : d;
+  }
   /** ข้อความอธิบาย 3 ทักษะ ใช้ร่วมกันทั้งหน้าแรกและวิธีใช้งานขั้นที่ 2 */
   function askText() {
-    var dg = state.init.digital, ol = el('ol', 'in-dg'), red = el('p', 'in-note red', 'หากต้องการอบรมหัวข้ออื่น โปรดแจ้งมายังกลุ่มพัฒนาระบบ ');
-    dg.courses.forEach(function (n) { var li = el('li'); li.appendChild(nameLines(n)); if (onlyFor(n)) li.appendChild(el('span', 'dg-only', ' (เฉพาะคนที่ลงทะเบียนแข่ง)')); ol.appendChild(li); }); red.appendChild(el('span', 'nw', 'ภายในวันที่ ' + dg.deadline));
+    var dg = state.init.digital, ol = el('ol', 'in-dg'), red = el('p', 'in-note red', 'หากเรียนหลักสูตรของ อย. อย่างน้อย 1 หัวข้อก็จะผ่าน IDP ทักษะดิจิทัล หากท่านใดประสงค์อบรมทักษะดิจิทัลหัวข้ออื่น โปรดแจ้งมายังกลุ่มพัฒนาระบบ ');
+    dg.courses.forEach(function (n) { var li = el('li'); li.appendChild(nameLines(n)); if (onlyFor(n)) li.appendChild(el('span', 'dg-only', ' (เฉพาะคนที่ลงทะเบียนแข่ง)')); ol.appendChild(li); }); red.appendChild(el('span', 'nw', 'ภายในวันที่ ' + fullDate(dg.deadline)));
     return [
-      { title: 'ทักษะที่จำเป็นสำหรับตำแหน่ง (ทักษะการสื่อสารโน้มน้าว)', parts: [el('p', 'in-note', 'กอง คบ. ต้องอบรมทักษะการสื่อสารโน้มน้าว ตามคู่มือมาตรฐานความรู้ความสามารถ ทักษะและสมรรถนะที่จำเป็นสำหรับตำแหน่งข้าราชการ อย.'), el('p', 'in-note', 'มีอบรมออนไลน์ที่เว็บไซต์สำนักงาน ก.พ.'), el('p', 'in-note b', 'กลุ่มพัฒนาระบบได้จัดหาหลักสูตรให้แล้ว')] },
+      { title: 'ทักษะที่จำเป็นสำหรับตำแหน่ง (ทักษะการสื่อสารโน้มน้าว)', parts: [el('p', 'in-note', 'กอง คบ. ต้องอบรมทักษะการสื่อสารโน้มน้าว ตามคู่มือมาตรฐานความรู้ความสามารถ ทักษะและสมรรถนะที่จำเป็นสำหรับตำแหน่งข้าราชการ อย.'), el('p', 'in-note', 'มีอบรมออนไลน์ที่เว็บไซต์สำนักงาน ก.พ.')] },
       { title: 'ทักษะดิจิทัล', parts: [el('p', 'in-note', 'ศูนย์ IT อย. จัดอบรม ' + dg.courses.length + ' หลักสูตร'), el('p', 'in-note b', 'เลือกอบรมได้อย่างน้อย 1 หลักสูตร ได้แก่'), ol, red] },
-      { title: 'ทักษะที่มีความจำเป็นเพิ่มเติม', parts: [el('p', 'in-note', 'ข้าราชการกอง คบ. ต้องเลือกอย่างน้อย 1 ทักษะ แต่ไม่เกิน ' + maxExtra() + ' ทักษะ'), el('p', 'in-note b', 'รวมทุกทักษะไม่เกิน ' + maxCourses() + ' หลักสูตร')] },
+      { title: 'ทักษะที่มีความจำเป็นเพิ่มเติม', parts: [el('p', 'in-note', 'ขอให้ข้าราชการทุกท่านเลือกทักษะที่ต้องการพัฒนาเพิ่มเติมอย่างน้อย 1 หัวข้อ แต่ไม่เกิน ' + maxExtra() + ' หัวข้อ'), el('p', 'in-note', 'ทั้งนี้ กลุ่มพัฒนาระบบได้รวบรวมหลักสูตรออนไลน์ไว้ในระบบ IDP กอง คบ. แล้ว')] },
     ];
   }
   /** หลักสูตร อย. ที่ไม่ได้เปิดให้ทุกคน (เช่น เฉพาะคนที่ลงทะเบียนแข่ง) */
@@ -2067,7 +2073,7 @@
       var ol = el('ol', 'ha-l'); box.appendChild(ol);
       askText().forEach(function (x, i) {
         var li = el('li'); li.appendChild(el('b', null, x.title)); ol.appendChild(li); if (box === a) return;
-        x.parts.forEach(function (n) { li.appendChild(n); }); if (i === 2 && dl) li.appendChild(el('span', 'st-dl', 'ภายในวันที่ ' + dl));
+        x.parts.forEach(function (n) { li.appendChild(n); }); if (i === 2 && dl) li.appendChild(el('span', 'st-dl', 'ภายในวันที่ ' + fullDate(dl)));
       });
     });
   }
@@ -2091,7 +2097,7 @@
     if (!canPick(p.name)) { card.appendChild(contactNote('หมดเวลาเลือกทักษะและหลักสูตรแล้ว' + (dl ? ' (ภายในวันที่ ' + dl + ')' : ''))); box.appendChild(card); return; }
     card.appendChild(el('h3', 'in-sh', 'ขั้นตอนการดำเนินการ'));
     var st = el('ol', 'in-steps');
-    ['กดปุ่ม "ไปที่หน้าเลือกทักษะ" ด้านล่าง', ['เลือกทักษะที่มีความจำเป็นเพิ่มเติม ไม่เกิน ' + maxExtra() + ' ทักษะ และรวมไม่เกิน ' + maxCourses() + ' หลักสูตร ', dl ? 'ภายในวันที่ ' + dl : ''], 'ตรวจสอบข้อมูลให้ถูกต้อง แล้วกดปุ่ม "ตรวจสอบและยืนยัน" เพื่อส่งแผน', ['', 'ส่งแล้วไม่สามารถแก้ไขเองได้', ' หากต้องการแก้ไข โปรดติดต่อกลุ่มพัฒนาระบบ กอง คบ. คนใดคนหนึ่งใน 3 คนนี้']].forEach(function (t, i) {
+    ['กดปุ่ม "ไปที่หน้าเลือกทักษะ" ด้านล่าง', ['เลือกทักษะที่ต้องการพัฒนาเพิ่มเติมอย่างน้อย 1 หัวข้อ แต่ไม่เกิน ' + maxExtra() + ' หัวข้อ และรวมไม่เกิน ' + maxCourses() + ' หลักสูตร ', dl ? 'ภายในวันที่ ' + fullDate(dl) : ''], 'ตรวจสอบข้อมูลให้ถูกต้อง แล้วกดปุ่ม "ตรวจสอบและยืนยัน" เพื่อส่งแผน', ['', 'ส่งแล้วไม่สามารถแก้ไขเองได้', ' หากต้องการแก้ไข โปรดติดต่อกลุ่มพัฒนาระบบ กอง คบ. คนใดคนหนึ่งใน 3 คนนี้']].forEach(function (t, i) {
       var li = el('li'), w = el('div', 'grow'); li.appendChild(el('span', 'in-n sm', String(i + 1))); t = [].concat(t); txt(w, t[0]); if (t[1]) w.appendChild(el('b', 'in-red', t[1])); if (t[2]) txt(w, t[2]);
       if (i === 3) { var o = el('ol', 'cb-who in-who'); o.setAttribute('data-who', ''); w.appendChild(o); }
       li.appendChild(w); st.appendChild(li);
